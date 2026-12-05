@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Магическое Сражение</title>
+<style>
+:root{--bg:#eeeaf6;--card:#fff;--tx:#1d1b2e;--mu:#6b6880;--ac:#6c3fd1;--bd:#d6d0e6;--bar:#e3deef;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12101e;--card:#1f1c33;--tx:#ece9f7;--mu:#9a96b5;--ac:#9b79f0;--bd:#37325a;--bar:#2c2848}}
+:root[data-theme="dark"]{--bg:#12101e;--card:#1f1c33;--tx:#ece9f7;--mu:#9a96b5;--ac:#9b79f0;--bd:#37325a;--bar:#2c2848}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:900px;margin:0 auto;padding:10px}
+#top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;font-weight:600;margin-bottom:8px}
+#top span{white-space:nowrap}
+button{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;font:inherit;cursor:pointer}
+button.p,button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+button:disabled{opacity:.45;cursor:default}
+input,select,textarea{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:6px;font:inherit;width:100%;box-sizing:border-box}
+small,label{color:var(--mu);font-size:13px;display:block}
+.t{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:8px 0}
+.t button{padding:12px 6px;position:relative}
+.t button b{display:block;font-size:24px}
+.t .l{opacity:.45}
+.dot{position:absolute;top:4px;right:6px;width:10px;height:10px;border-radius:5px;background:#e33}
+.big{width:100%;padding:16px;font-size:20px;font-weight:700;background:#c93b3b;color:#fff;border-color:#c93b3b}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:8px 0}
+.c{border:2px solid var(--bd);border-radius:10px;padding:6px;font-size:13px;background:var(--card);text-align:center}
+.c.s1{border-color:#4a78c9}.c.s2{border-color:#d9a31c}.c.s3{border-color:#e8851e;box-shadow:0 0 6px #e8851e}.c.s4{border-color:#e33;box-shadow:0 0 10px #e33}
+.c .e{font-size:34px}
+.c div{display:flex;gap:4px;margin-top:4px}.c div button{flex:1;padding:4px;font-size:12px}
+.c.x{opacity:.4}
+.bar{height:8px;background:var(--bar);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:#3fae6a}.bar i.r{background:#d94b4b}
+.bf{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.u{padding:5px;border:1px solid var(--bd);border-radius:8px;margin:4px 0;background:var(--card);font-size:13px}
+.u.d{opacity:.3}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.f{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
+.n{background:var(--card);border:1px dashed var(--ac);border-radius:8px;padding:8px;margin-bottom:8px}
+[hidden]{display:none!important}
+.ov{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(10,8,20,.75);overflow:auto}
+#auth{background:var(--bg)}
+.mb{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:12px;padding:16px;width:100%;max-width:440px;box-sizing:border-box;max-height:100%;overflow:auto}
+.mb h2,.mb h3{margin:0 0 10px}
+.mb p{margin:6px 0}
+.mb label{margin-top:8px;margin-bottom:2px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.er{border:1px solid #d94b4b;background:rgba(217,75,75,.12);border-radius:8px;padding:8px;margin-top:10px;font-size:14px}
+.cn{display:inline-block;width:1em;height:1em;box-sizing:border-box;border-radius:50%;border:1px solid #9a6a10;background:radial-gradient(circle at 35% 30%,#fff1a8,#e8b53a 55%,#b9801a);vertical-align:-.13em}
+</style></head>
+<body>
+<div class="w" id="gw" hidden><div id="top"></div><main id="main"></main></div>
+
+<!-- Экран входа и регистрации -->
+<div id="auth" class="ov" hidden>
+ <div class="mb" style="max-width:380px">
+  <h2 style="text-align:center">⚔️ Магическое Сражение</h2>
+  <div id="au-form" hidden>
+   <div class="tabs">
+    <button id="tab-in" class="on" type="button" onclick="Auth.tab('in')">Вход</button>
+    <button id="tab-up" type="button" onclick="Auth.tab('up')">Регистрация</button>
+   </div>
+   <form onsubmit="Auth.submit(event);return false" novalidate>
+    <div id="g-nick" hidden>
+     <label for="au-nick">Имя героя (3–20 символов)</label>
+     <input id="au-nick" maxlength="20" autocomplete="nickname">
+    </div>
+    <label for="au-mail">Email</label>
+    <input id="au-mail" type="email" autocomplete="email" inputmode="email">
+    <label for="au-pass">Пароль (минимум 6 символов)</label>
+    <input id="au-pass" type="password" autocomplete="current-password">
+    <div id="g-pass2" hidden>
+     <label for="au-pass2">Повторите пароль</label>
+     <input id="au-pass2" type="password" autocomplete="new-password">
+    </div>
+    <button id="au-go" class="p" style="width:100%;margin-top:12px">Войти</button>
+   </form>
+   <div id="au-msg" hidden></div>
+   <p style="text-align:center"><small>Прогресс хранится в облаке и привязан к вашему аккаунту.</small></p>
+  </div>
+  <div id="au-st" hidden></div>
+ </div>
+</div>
+
+<!-- Окно сообщений и подтверждений -->
+<div id="ov" class="ov" hidden><div class="mb"><h3 id="ovt"></h3><div id="ovb"></div><div id="ovf" class="f" style="margin-top:12px"></div></div></div>
+
+<!-- Официальный JS SDK Supabase через CDN (запасной адрес — unpkg) -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.97.0"></script>
+<script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.97.0"><\/script>')</script>
+<script>
+/* ═══════════════════════════════════════════════════════════════════
+   НАСТРОЙКИ SUPABASE — ВСТАВЬТЕ СВОИ ДАННЫЕ ВМЕСТО ЗАГЛУШЕК НИЖЕ
+
+   Где взять: supabase.com → ваш проект → кнопка «Connect»
+   (или Settings → API Keys).
+
+   SUPABASE_URL      — Project URL, например https://abcdefgh.supabase.co
+   SUPABASE_ANON_KEY — ПУБЛИЧНЫЙ ключ: «Publishable key» (sb_publishable_...)
+                       или старый «anon public» (eyJ...). Подходит любой.
+
+   ⚠ Никогда не вставляйте сюда secret / service_role ключ: он обходит
+     защиту базы. Игра сама откажется запускаться с таким ключом.
+   ═══════════════════════════════════════════════════════════════════ */
+const SUPABASE_URL='https://icreauoptaorikkerpob.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_eaJRwnb_6mQRLr3OVg5hXQ_pAB8ciQP';
+
+/* ——— ниже ничего менять не нужно ——— */
+const CFG_OK=/^https?:\/\/\S+$/.test(SUPABASE_URL)&&SUPABASE_ANON_KEY.length>20&&!/ВАШ/.test(SUPABASE_URL+SUPABASE_ANON_KEY);
+const keyRole=k=>{try{return JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role}catch(e){return''}};
+const KEY_SECRET=/^sb_secret_/.test(SUPABASE_ANON_KEY)||keyRole(SUPABASE_ANON_KEY)==='service_role';
+const $=id=>document.getElementById(id);
+const EL=[['Свет','✨'],['Тьма','💀'],['Гром','⚡'],['Огонь','🔥'],['Вода','💧'],['Лес','🌿']];
+const HN='Айрис Сэйра Лумен Тео Морвен Крау Нокс Висп Райден Зэйн Искра Волт Эльрик Пирра Эмбер Кайро Нерея Таллан Лайя Мор Силва Брэн Фейра Корн'.split(' ');
+const HE='👼 🌷 🕊️ 🌞 😈 🦇 🌑 👁️ 🧙 🌩️ ✴️ 🔋 🔥 🌋 🕯️ 🧨 🧜 🐚 💧 🐟 🌳 🍄 🌸 🌱'.split(' ');
+const RN=['R','SR','SSR','UR','UR+'],RB=[[30,300],[50,480],[80,700],[150,1300],[240,2100]];
+const HL=HN.map((x,i)=>i>>2),HQ=HN.map((x,i)=>[2,1,0,0][i&3]);
+'Серафима😇 Аврора🌅 Кассиэль🔆 Люси🌼 Орин⭐ Эйр🦋 Некрос☠️ Вельда🦉 Арахна🕷️ Грим👻 Тень🐺 Мракус🧛 Громовар🦅 Бликс🔱 Шторм🌪️ Аркус🏹 Динамо⚙️ Магнус🧲 Игнис🐲 Саламандра🦎 Вулкан⛰️ Жара☀️ Уголёк💡 Факельщик🔦 Левиафан🐋 Мариса🐹 Глубина🐙 Прибой🏄 Иней❄️ Капля🔵 Древень🌲 Дриада🦌 Шипа🌵 Лист🍃 Мох🍀 Берри🍓'.split(' ').forEach((s,k)=>{const m=s.match(/^([А-Яа-яЁё]+)(.+)$/);HN.push(m[1]);HE.push(m[2]);HL.push(k/6|0);HQ.push([2,1,1,0,0,0][k%6])});
+const URN=[['Аэтерна','🌠',0,'h'],['Нихилус','🕳️',1,'l'],['Вольтарис','🌀',2,'c'],['Пирофос','🌞',3,'b'],['Талассия','🐳',4,'w'],['Йггдра','🌲',5,'r']],URD={h:'Исцеляет весь отряд на 4% HP каждый раунд',l:'Вампиризм: возвращает 25% нанесённого урона',c:'Каждая атака рикошетит во второго врага (60%)',b:'Игнорирует штраф стихий, каждый раунд сжигает 3% макс. HP всех врагов',w:'Весь отряд получает на 25% меньше урона',r:'Один раз за бой воскрешает павшего союзника'};
+URN.forEach(u=>{HN.push(u[0]);HE.push(u[1]);HL.push(u[2]);HQ.push(4)});
+'Солара🌟 Гелиос🏛️ Лаэлия🧚 Хиллиад⛩️ Эреб🌘 Мортис⚰️ Вирмос🐉 Сумрак🌫️ Зевран⛈️ Ампер🔌 Громорожд🦁 Эфир🛸 Феникс🐦 Кратер💥 Сурт👾 Агнис🎇 Мерцана🐬 Аквий🦀 Нептара🏝️ Лазурия🐠 Терна🌾 Мшанка🍂 Фрейра🌺 Ентар🐻'.split(' ').forEach((s,k)=>{const m=s.match(/^([А-Яа-яЁё]+)(.+)$/);HN.push(m[1]);HE.push(m[2]);HL.push(k>>2);HQ.push(k%4<2?2:3)});
+const gx=v=>{S.px+=v*(1+.03*AL(3));while(S.px>=30+6*S.pl){S.px-=30+6*S.pl;S.pl++}};
+const rc=r=>Math.floor(2e5*Math.pow(1+r,1.7)),rok=()=>S.pl>=500&&Object.values(S.hs).filter(o=>o.lv>=500).length>=5;
+const ref=x=>{let c=0;for(let l=0;l<x.l;l++)c+=Math.floor(100*Math.pow(1.3,l)*(1+x.t));return c},sv=x=>Math.floor(40*Math.pow(2,x.t)*Math.pow(1.02,N()))+ref(x);
+function hr(i){const o=S.hs[i];if(!ask('h'+i,'Сброс героя вернёт все затраты.'))return;let c=0,g=0,f=0;for(let l=1;l<o.lv;l++)c+=Math.floor(10*Math.pow(l,1.6));(o.ab||[1,0]).forEach((v,j)=>{for(let l=j?0:1;l<v;l++)g+=ac(l)});for(let s=1;s<o.s;s++)f+=s;S.cash+=c;S.gold+=g;o.lv=1;o.ab=[1,0];o.s=1;o.f=(o.f||0)+f;save();render()}
+function er(s){const x=S.hs[S.sel].eq[s];if(x&&ask('e'+s,'Сброс предмета вернёт затраты на улучшение.')){S.cash+=ref(x);x.l=0;save();render()}}
+function qs(t){let c=0;S.inv=S.inv.filter(x=>{if(x.t==t&&!x.sr){c+=sv(x);return false}return true});S.cash+=c;msg='Продано на '+fm(c)+' 💵';save();render()}
+function gp(){go('pf')}
+function grz(){go('rs')}
+function ru(n){for(let k=0;k<n;k++){const c=rc(S.res||0);if(S.cash<c)break;S.cash-=c;S.res=(S.res||0)+1}save();render()}
+function PF(){const x=S.sx,n=Object.keys(S.hs).length,m=Object.values(S.hs).filter(o=>o.lv>=500).length;
+ return'<p><b>👤 Профиль</b></p>'+ACC()+'<div class="n">Уровень профиля: <b>'+S.pl+'</b><div class="bar"><i style="width:'+Math.min(100,S.px/(30+6*S.pl)*100)+'%"></i></div><small>Опыт '+fm(S.px)+' / '+fm(30+6*S.pl)+' · за бои и получение дохода</small></div><div class="u">VIP: '+S.vip+'<br>Сила отряда: '+fm(tp())+'<br>Героев: '+n+' / '+HN.length+' (500 ур.: '+m+')<br>Резонанс: ур. '+(S.res||0)+'<br>Кампания: глава '+S.ch+' — '+S.st+'<br>Хроники: глава '+Math.min(S.sc+1,ST.length)+' из '+ST.length+'<br>Победы: '+x.w+' · поражения: '+x.l+'<br>Получено доходов: '+x.cl+'<br>Побед на арене: '+S.ar+'<br>Снаряжения: '+S.inv.length+'<br>💠 Эхо: '+(S.ec||0)+'</div>'+BAK()}
+function RS(){const m=Object.values(S.hs).filter(o=>o.lv>=500).length,ok=S.ru||rok();if(ok)S.ru=1;
+ return'<p><b>📡 Резонанс</b> · ур. '+(S.res||0)+'</p><small>Условие: профиль 500 ур. и 5 героев 500 ур. (сейчас профиль '+S.pl+'/500, героев '+m+'/5). Потолок героя 500 ур.; дальше он растёт только резонансом: каждый уровень резонанса даёт +1 уровень всем героям.</small>'+(ok?'<div class="row"><button class="p" onclick="ru(1)">+1 · '+fm(rc(S.res||0))+' 💵</button><button onclick="ru(10)">+10</button></div>':'<p>🔒 Заблокировано</p>')}
+function gin(){go('inf')}
+function gsc(){go('sc')}
+function ib2(){start('inf')}
+function infw(){tq('i',1);const t=++S.tr,k=Math.pow(1.02,20+3*t),st=Math.floor(10+t*.5);S.cash+=40*k;S.gold+=10*k;S.gems+=5;S.ks+=st;if(t%5==0)S.tk+=5;if(t%10==0){S.tk+=10;drop(2);S.as=(S.as||0)+15}if(t%25==0){const s=SSR[Math.random()*SSR.length|0];S.sh[s]=(S.sh[s]||0)+30}msg='Ярус '+t+' пройден: +'+fm(40*k)+' 💵, +'+st+' 🔮'+(t%5==0?', +билеты':'')}
+function INF(){const t=S.tr+1;let h='<p><b>♾️ Бесконечная битва</b><br><small>Пройдено ярусов: '+S.tr+' · 🔮 Камни стихий: '+fm(S.ks)+'</small></p><button class="p" style="width:100%" onclick="ib2()">Начать ярус '+t+(t%5==0?' (БОСС)':'')+'</button><p><b>Награды ярусов</b></p>';
+ for(let j=t+4;j>=t;j--){const k=Math.pow(1.02,20+3*j);h+='<div class="u">Ярус '+j+': 💵 '+fm(40*k)+' <i class="cn"></i> '+fm(10*k)+' 💎 5 🔮 '+Math.floor(10+j*.5)+(j%5==0?' 🎫 5':'')+(j%10==0?' 🎫 10 + снаряжение':'')+(j%25==0?' + 30 осколков SSR':'')+'</div>'}
+ return h}
+const ec2=l=>Math.floor(10*Math.pow(l+1,1.2));
+function eu2(k){const c=ec2(S.elv[k]);if(S.elv[k]<50&&S.ks>=c){S.ks-=c;S.elv[k]++;save();render()}}
+function SC(){let h='<p><b>🏫 Школа</b><br><small>Камни стихий 🔮 '+fm(S.ks)+' повышают класс стихии: каждый уровень даёт +2,5% к статам всех героев этой стихии (макс. 50).</small></p>';
+ EL.forEach((e,k)=>{const l=S.elv[k],c=ec2(l);h+='<div class="u">'+e[1]+' '+e[0]+' · ур. '+l+' (+'+l*2.5+'%) <button '+(l<50&&S.ks>=c?'':'disabled ')+'onclick="eu2('+k+')">Ур+ '+fm(c)+' 🔮</button></div>'});return h}
+let FM=1;
+const URG=HN.map((x,i)=>i).filter(i=>HQ[i]==3);
+const TD=[['w','Выиграть 10 боёв',10,20],['c','Получить доход 2 раза',2,15],['p','Сделать 5 призывов',5,20],['l','Прокачать героев 10 раз',10,15],['i','Пройти 3 яруса (бесконечная битва или схватка)',3,25]],TW=[['w','Выиграть 100 боёв',100,100],['c','Получить доход 10 раз',10,60],['p','Сделать 30 призывов',30,100],['l','Прокачать героев 100 раз',100,60],['i','Пройти 20 ярусов',20,120]];
+function chk(){const d=new Date().toDateString(),w=Math.floor(Date.now()/6048e5);if(S.dt.d!=d)S.dt={d,n:{},c:{}};if(S.wt.k!=w)S.wt={k:w,n:{},c:{}}}
+function tq(k,v){chk();S.dt.n[k]=(S.dt.n[k]||0)+v;S.wt.n[k]=(S.wt.n[k]||0)+v}
+function tcl(w,j){chk();const x=(w?TW:TD)[j],o=w?S.wt:S.dt;if((o.n[x[0]]||0)>=x[2]&&!o.c[j]){o.c[j]=1;S.pp+=x[3];S.gems+=w?50:10;save();render()}}
+function PR(L,p){const k=Math.pow(1.02,N());if(!p)return L%5==0?['🎫 5',()=>S.tk+=5]:L%3==0?['🔮 50',()=>S.ks+=50]:['💵 '+fm(120*L*k),()=>S.cash+=120*L*k];
+ return L==30?['осколки UR 100 + мифическое снаряжение',()=>{S.us=(S.us||0)+100;drop(6)}]:L%10==0?['снаряжение от эпического + 💎 500',()=>{drop(4);S.gems+=500}]:L%5==0?['осколки UR 20 + 🎫 5',()=>{S.us=(S.us||0)+20;S.tk+=5}]:L%2==0?['🔹 25 осколков артефактов + 💎 '+(250+L*20),()=>{S.as=(S.as||0)+25;S.gems+=250+L*20}]:['💎 '+(250+L*20),()=>S.gems+=250+L*20]}
+function pcl(L,p){const o=PR(L,p),k=p?'p':'f';if(S.pp>=L*100&&!S.pcl[k][L]&&(!p||S.pb)){S.pcl[k][L]=1;o[1]();save();render()}}
+function pbuy(){if(!S.pb&&S.gems>=7500){S.gems-=7500;S.pb=1;save();render()}}
+function dm1(){start('dem')}
+function gdm(){go('dm')}
+function gps(){go('ps')}
+function ddr(){const d=new Date().toDateString();if(S.dr!=d){S.dr=d;S.tk+=10;S.gems+=100;save();render()}}
+function demw(){tq('i',1);const t=++S.dm,r=ir(),u=t%20==0?10:0;S.us=(S.us||0)+u;S.gems+=50+t;S.ks+=15;if(t%3==0)S.tk+=5;if(t%4==0){S.cash+=r[0]*43200;S.gold+=r[1]*43200}msg='Ярус '+t+' пройден: '+(u?'+'+u+' осколков UR, ':'')+'+'+(50+t)+' 💎'}
+function mkD(){const x=mkA().slice(0,2),b=[];for(let j=0;j<4;j++){const u=x[j%x.length];if(u)b.push({...u,nm:'Союзник '+(j+1),em:'🤝',hp:u.mx*.7,mx:u.mx*.7,a:u.a*.7,tr:'',k:0,dr:0,w3:null,w6:null})}return x.concat(b)}
+function cu(i){if((S.us||0)>=80){S.us-=80;if(S.hs[i])S.hs[i].f=(S.hs[i].f||0)+1;else S.hs[i]={lv:1,s:1,f:0};save();render()}}
+function DM(){const t=S.dm+1,d=new Date().toDateString();let h='<p><b>😈 Демоническая схватка</b><br><small>Командный бой: вы с 2 бойцами (первые в отряде) + 2 союзных игрока, которых ведёт ИИ (бои с живыми игроками пока недоступны). Ярусов пройдено: '+S.dm+' · осколки UR: '+(S.us||0)+'</small></p><button class="p" style="width:100%" onclick="dm1()">Начать ярус '+t+(t%5==0?' (БОСС)':'')+'</button><button style="width:100%;margin:6px 0" '+(S.dr==d?'disabled ':'')+'onclick="ddr()">Ежедневная награда: 🎫 10, 💎 100</button><p><b>Награды ярусов</b></p>';
+ for(let j=t+4;j>=t;j--)h+='<div class="u">Ярус '+j+': 💎 '+(50+j)+' · 🔮 15'+(j%20==0?' · осколки UR 10':'')+(j%3==0?' · 🎫 5':'')+(j%4==0?' · сундук дохода 12 ч.':'')+'</div>';return h}
+function PS(){chk();const lv=Math.min(30,Math.floor(S.pp/100));let h='<p><b>🎟️ Пропуск</b> · ур. '+lv+'/30</p><div class="bar"><i style="width:'+(lv>=30?100:S.pp%100)+'%"></i></div><small>Опыт: '+S.pp+' · 100 на уровень, он даётся за задания</small>'+(S.pb?'<div class="n">Премиум-линия открыта</div>':'<button class="p" style="width:100%;margin:6px 0" onclick="pbuy()">Открыть премиум-линию — 💎 7500</button>');
+ [[0,TD,S.dt,'Ежедневные задания'],[1,TW,S.wt,'Еженедельные задания']].forEach(a=>{h+='<p><b>'+a[3]+'</b></p>'+a[1].map((x,j)=>{const n=Math.min(a[2].n[x[0]]||0,x[2]);return'<div class="u">'+x[1]+' ('+n+'/'+x[2]+') +'+x[3]+' оп. <button '+(n>=x[2]&&!a[2].c[j]?'class="p" ':'disabled ')+'onclick="tcl('+a[0]+','+j+')">'+(a[2].c[j]?'Получено':'Забрать')+'</button></div>'}).join('')});
+ h+='<p><b>Награды пропуска</b></p>';
+ for(let L=1;L<=30;L++){const f=PR(L,0),p=PR(L,1),ok=S.pp>=L*100;h+='<div class="u"><b>'+L+'</b> · Бесплатно: '+f[0]+' <button '+(ok&&!S.pcl.f[L]?'class="p" ':'disabled ')+'onclick="pcl('+L+',0)">'+(S.pcl.f[L]?'✔':'Взять')+'</button><br>Премиум: '+p[0]+' <button '+(ok&&S.pb&&!S.pcl.p[L]?'class="p" ':'disabled ')+'onclick="pcl('+L+',1)">'+(S.pcl.p[L]?'✔':'Взять')+'</button></div>'}
+ return h}
+const awb=o=>(o.aw>=1?.05:0)+(o.aw>=2?.1:0)+(o.aw>=4?.1:0)+(o.aw>=5?.1:0);
+const AWC=[1,1,3,1,1,3],AWT=['Скин (+5% урона и защиты)','+10% урона и защиты','Особая способность','+10% урона и защиты','+10% урона и защиты','Ультимейт'],AWX={H:'лечит отряд каждый раунд',B:'сжигает врагов каждый раунд',S:'снижает урон по отряду',C:'шанс крита ×2',E:'+60% урона по врагам <35% HP',L:'вампиризм',A:'удар задевает второго врага',D:'шанс двойной атаки'},AWY={N:'в 3-м раунде бьёт всех врагов',W:'в 3-м раунде воскрешает и лечит отряд',G:'в 3-м раунде даёт отряду защиту',F:'в 3-м раунде усиливает атаку героя'};
+const AWM={};['Венец света|H|3|Последний рассвет|W|0','Бездонный голод|L|.15|Чёрная дыра|N|6','Грозовой разряд|D|.3|Небесный суд|N|5','Солнечная корона|B|2|Солнцестояние|F|2.5','Приливная завеса|S|.1|Цунами|G|.35','Корни мира|H|4|Древо жизни|W|0','Благословение|H|2|Святой суд|N|4','Щит храма|S|.12|Священная стена|G|.35','Драконий коготь|C|.3|Пламя пустоты|N|5','Пелена тумана|S|.1|Затмение|F|2','Рёв грома|C|.35|Король грозы|F|2.5','Эфирный заряд|D|.25|Звёздный шторм|N|4','Адская метка|E|0|Испепеление мира|N|6','Огненный вихрь|A|.5|Праздник пламени|N|4','Морской бриз|H|2.5|Бездна вод|W|0','Лёдяной шип|E|0|Лёдяной шторм|G|.3','Цветение|H|3|Весна жизни|W|0','Медвежья хватка|C|.3|Ярость зверя|F|3'].forEach((s,k)=>{const a=s.split('|');AWM[k<6?60+k:URG[k-6]]=[a[0],a[1],+a[2],a[3],a[4],+a[5]]});
+const aw3=i=>{const o=S.hs[i],d=AWM[i];return o&&o.aw>=3&&d?[d[1],d[2]]:null},aw6=i=>{const o=S.hs[i],d=AWM[i];return o&&o.aw>=6&&d?[d[4],d[5]]:null};
+function wf(u,t){const w=u.w3;if(!w)return 1;if(w[0]=='C'&&Math.random()<w[1])return 2;if(w[0]=='E'&&t.hp<t.mx*.35)return 1.6;return 1}
+function wx(u,t,d,p){const w=u.w3;if(!w)return;if(w[0]=='L')u.hp=Math.min(u.mx,u.hp+d*w[1]);if(w[0]=='A'){const t2=p[1].find(v=>v.hp>0&&v!=t);if(t2)t2.hp-=d*w[1]}if(w[0]=='D'&&Math.random()<w[1]&&t.hp>0)t.hp-=d}
+function aw3f(u,A,C){const w=u.w3;if(w){if(w[0]=='H')A.forEach(v=>{if(v.hp>0)v.hp=Math.min(v.mx,v.hp+v.mx*w[1]/100)});if(w[0]=='B')C.forEach(v=>{if(v.hp>0)v.hp-=v.mx*w[1]/100})}
+ if(B.r==3&&u.w6&&!u.dn){u.dn=1;const c=u.w6[0],p=u.w6[1];if(c=='N')C.forEach(v=>{if(v.hp>0)v.hp-=u.a*p});if(c=='W')A.forEach(v=>{v.hp=v.hp<=0?v.mx*.5:Math.min(v.mx,v.hp+v.mx*.5)});if(c=='G')A.forEach(v=>v.dr=Math.min(.8,(v.dr||0)+p));if(c=='F')u.a*=p}}
+function awk(){const o=S.hs[S.sel],n=o.aw||0;if(n<6&&o.s>=10&&(S.aw||0)>=AWC[n]){S.aw-=AWC[n];o.aw=n+1;save();render()}}
+function AWH(i){const o=S.hs[i],n=o.aw||0,d=AWM[i];return'<b>Пробуждение</b> <small>(нужно ★10, осколков: '+(S.aw||0)+')</small>'+AWT.map((t,k)=>'<div class="u">'+(k<n?'✔ ':'')+(k+1)+'. '+(k==2&&d?d[0]+' — '+AWX[d[1]]:k==5&&d?d[3]+' — '+AWY[d[4]]:t)+' · осколков: '+AWC[k]+'</div>').join('')+(n<6?'<button class="p" '+(o.s>=10&&(S.aw||0)>=AWC[n]?'':'disabled ')+'onclick="awk()">Пробудить ('+AWC[n]+')</button>':'<div class="n">Полное пробуждение</div>')}
+function ge2(){go('ev2')}
+function ev2(){start('ev2')}
+function bw(n){const c=10000*n;if(evOn(1)&&(S.ed||0)>=c){S.ed-=c;S.aw=(S.aw||0)+n;save();render()}}
+function EV2(){const on=evOn(1);return'<p><b>🌅 Лабиринт Рассвета</b><br><small>'+(on?'Событие идёт!':'Идёт Пт–Вс через неделю (чередуется с «Испытанием Эха»).')+' Мощь врагов — от 5M.</small><br>🌅 Знаки рассвета: '+(S.ed||0)+' · осколки пробуждения: '+(S.aw||0)+'</p><button class="p" style="width:100%" '+(on?'':'disabled ')+'onclick="ev2()">В бой (+10 🌅, враги посильнее обычных) · '+(10-evN('ev2').length)+'/10 в час</button><p><small>Магазин: осколок пробуждения UR героев — 10 000 🌅. Для пробуждения герой должен быть ★10.</small></p><div class="row"><button '+(on&&(S.ed||0)>=10000?'':'disabled ')+'onclick="bw(1)">Осколок ×1 · 10 000 🌅</button><button '+(on&&(S.ed||0)>=100000?'':'disabled ')+'onclick="bw(10)">×10 · 100 000 🌅</button></div>'}
+const WBN=['Левиафан Бездны','Пожиратель Миров','Безымянный Титан','Колосс Печати'];
+function wbSlot(){const n=new Date(),h=n.getHours();if((h==12||h==20)&&n.getMinutes()<20)return{id:n.toDateString()+h,end:new Date(n.getFullYear(),n.getMonth(),n.getDate(),h,20).getTime()};return null}
+function wbD(){let p=0;S.team.filter(i=>S.hs[i]).forEach(i=>{const a=stt(i)[0];p+=a*(1+(.3+.05*(S.hs[i].ab||[1])[0])/3)});return p*120*(1+.03*AL(4))}
+function lootbox(){const L=['💎 500','🎫 10'];S.gems+=500;S.tk+=10;L.push(inm(drop(4)));S.as=(S.as||0)+40;L.push('🔹 осколки артефактов ×40');
+ for(let k=0;k<3;k++){const r=Math.random();if(r<.3){const s=SSR[Math.random()*SSR.length|0];S.sh[s]=(S.sh[s]||0)+25;L.push('осколки SSR ×25 ('+HN[s]+')')}else if(r<.55){S.us=(S.us||0)+10;L.push('осколки UR ×10')}else if(r<.7){S.aw=(S.aw||0)+1;L.push('осколок пробуждения ×1')}else if(r<.85){S.ks+=200;L.push('🔮 200')}else if(r<.95){S.pp+=100;L.push('опыт пропуска +100')}else L.push(inm(drop(6)))}
+ return L}
+function wbPay(w){if(w.cl)return;w.cl=1;if(w.st=='win')msg='🎁 Лутбокс мирового босса: '+lootbox().join(', ');else{const f=Math.min(1,w.td/w.max),r=ir();S.gems+=100+Math.floor(200*f);S.tk+=2;S.ks+=50;S.cash+=r[0]*3600*(.5+f);msg='Босс не повержен ('+Math.floor(f*100)+'% HP). Утешительный приз: 💎 '+(100+Math.floor(200*f))+', 🎫 2, 🔮 50 и доход за час'}save()}
+function wbHit(){const w=S.wb;if(!w||w.st!='act'||w.at||Date.now()>w.end)return;const d=wbD();if(d<=0)return;w.at=Date.now();w.ad=d*(.9+Math.random()*.2);save()}
+function wbTick(){const n=Date.now();let w=S.wb;
+ if(w){if(w.at&&n-w.at>=60000){if(w.at<w.end){w.hp-=w.ad;w.td+=w.ad}w.at=0;if(w.hp<=0){w.hp=0;w.st='win'}}if(w.st=='act'&&n>w.end&&!w.at)w.st='lose'}
+ const s=wbSlot();
+ if(s&&(!w||w.id!=s.id)){if(w&&!w.cl)wbPay(w);const d=Math.max(wbD(),1e3);S.wb=w={id:s.id,end:s.end,nm:WBN[Math.floor(s.end/12e5)%4],max:d*12,hp:d*12,st:'act',cl:0,at:0,ad:0,td:0};save()}
+ if(w&&w.st=='act'&&!w.at&&S.wa&&n<w.end)wbHit()}
+function gwb(){go('wb')}
+function wbh(){wbHit();render()}
+function wba(){S.wa=S.wa?0:1;save();render()}
+function wbc(){if(S.wb&&S.wb.st!='act')wbPay(S.wb);render()}
+function WB(){const w=S.wb,s=wbSlot(),n=Date.now();let h='<p><b>🐲 Мировой босс</b><br><small>Появляется в 12:00 и 20:00 (местное время) на 20 минут. Босс не атакует: бейте минуту всей командой, после минуты урон снимается с его HP. Убейте его до конца окна.</small></p>';
+ if(!w||(w.cl&&!s))return h+'<div class="n">Босса сейчас нет. Следующий — в 12:00 или 20:00.</div>';
+ const on=w.st=='act'&&n<w.end,left=Math.max(0,Math.floor((w.end-n)/1000)),D=wbD();
+ h+='<div class="n"><b>'+w.nm+'</b><br>HP: '+fm(w.hp)+' / '+fm(w.max)+'<div class="bar"><i class="r" style="width:'+w.hp/w.max*100+'%"></i></div>Нанесено: '+fm(w.td)+' · '+(on?'осталось '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):w.st=='win'?'повержен!':'время вышло')+'</div>';
+ if(on)h+='<p><small>Урон за минуту: ~'+fm(D)+'</small></p>'+(w.at?'<div class="bar"><i style="width:'+Math.min(100,(n-w.at)/600)+'%"></i></div><small>Атака идёт… (можно закрыть вкладку, урон засчитается)</small>':'<button class="p" style="width:100%" onclick="wbh()">Атаковать (1 минута)</button>')+'<button style="width:100%;margin-top:6px" class="'+(S.wa?'on':'')+'" onclick="wba()">Авто-атака: '+(S.wa?'вкл':'выкл')+'</button>';
+ if(w.st!='act'&&!w.cl)h+='<button class="p" style="width:100%;margin-top:6px" onclick="wbc()">'+(w.st=='win'?'🎁 Забрать лутбокс':'Забрать утешительный приз')+'</button>';
+ return h}
+const nd=x=>(x.sr||0)>=4?'макс':(x.sr?1:2)+'× '+TN[x.sr?x.t:Math.max(0,x.t-1)];
+function fuse(x){if((x.sr||0)>=4)return 0;const n=x.sr?1:2,t=x.sr?x.t:Math.max(0,x.t-1),f=S.inv.filter(y=>y!==x&&y.t==t&&!y.sr).sort((a,b)=>a.l-b.l).slice(0,n);if(f.length<n)return 0;f.forEach(y=>{S.cash+=ref(y);S.inv.splice(S.inv.indexOf(y),1)});x.sr=(x.sr||0)+1;return 1}
+function mg(k){const x=S.inv[k];if(x&&fuse(x)){save();render()}}
+function mge(s){const x=S.hs[S.sel].eq[s];if(x&&fuse(x)){save();render()}}
+function cf(t){const f=S.inv.filter(x=>x.t==t&&!x.sr).sort((a,b)=>a.l-b.l).slice(0,4);if(f.length<4)return;f.forEach(y=>{S.cash+=ref(y);S.inv.splice(S.inv.indexOf(y),1)});const it={s:f[0].s,t:t+1,l:0};S.inv.push(it);msg='Выковано: '+inm(it);save();render()}
+const ART=[['Печать Хранителей','🔱','урон отряда',2],['Сердце Бездны','💗','HP отряда',2],['Часы Эха','⏳','доход и награды 💵<i class="cn"></i>',3],['Кубок Рассвета','🏆','опыт профиля',3],['Клык Левиафана','🦷','урон по мировому боссу',3]];
+const AL=i=>S.af?S.af[i]||0:0,ac2=l=>5+3*l;
+function au2(i){S.af=S.af||[0,0,0,0,0];const l=S.af[i],c=ac2(l);if(l<20&&(S.as||0)>=c){S.as-=c;S.af[i]=l+1;save();render()}}
+function gaf(){go('af')}
+function AF(){S.af=S.af||[0,0,0,0,0];return'<p><b>🏺 Артефакты</b><br><small>🔹 Осколки: '+(S.as||0)+'. Падают из премиум-пропуска, лутбокса мирового босса и бесконечной битвы (каждые 10 ярусов). Максимум 20 ур.</small></p>'+ART.map((a,i)=>{const l=S.af[i],c=ac2(l);return'<div class="u">'+a[1]+' <b>'+a[0]+'</b> · ур. '+l+'/20 · '+a[2]+' +'+l*a[3]+'%<br><button '+(l<20&&(S.as||0)>=c?'class="p" ':'disabled ')+'onclick="au2('+i+')">Улучшить · '+c+' 🔹</button></div>'}).join('')}
+const evN=m=>((S.evu&&S.evu[m])||[]).filter(t=>Date.now()-t<36e5);
+function evUse(m){if(m=='ev'||m=='ev2'){S.evu=S.evu||{ev:[],ev2:[]};S.evu[m]=evN(m).concat(Date.now())}}
+function so(){S.inv.sort((a,b)=>b.t-a.t||(b.sr||0)-(a.sr||0)||b.l-a.l);save();render()}
+let SO='i',CK=null;
+const hso=(a,b)=>{if(SO=='i')return a-b;const oa=S.hs[a]?1:0,ob=S.hs[b]?1:0;if(oa!=ob)return ob-oa;if(SO=='r')return HQ[b]-HQ[a]||(ob?pw(b)-pw(a):0);return ob?pw(b)-pw(a):HQ[b]-HQ[a]};
+function so2(k){SO=['i','p','r'][k];render()}
+function SB(){return'<div class="f"><small>Сортировка:</small>'+[['i','по порядку'],['p','по силе'],['r','по редкости']].map((a,k)=>'<button class="'+(SO==a[0]?'on':'')+'" onclick="so2('+k+')">'+a[1]+'</button>').join('')+'</div>'}
+function ask(k,t){if(CK&&CK.k==k&&Date.now()-CK.t<5000){CK=null;return true}CK={k,t:Date.now()};msg=t+' Нажмите кнопку ещё раз в течение 5 секунд.';render();return false}
+const rr=i=>HQ[i],el=i=>HL[i],SSR=HN.map((x,i)=>i).filter(i=>HQ[i]==2);
+const evW=()=>Math.floor(Date.now()/6048e5)%2,evOn=k=>[5,6,0].includes(new Date().getDay())&&evW()==(k||0);
+function mkA(){const x=S.team.filter(i=>S.hs[i]).map(i=>{const[a,h]=stt(i);return{nm:HN[i],em:HE[i],e:el(i),hp:h,mx:h,a,k:(S.hs[i].ab||[1])[0],tr:i>=60&&i<66?URN[i-60][3]:'',dr:awb(S.hs[i]),w3:aw3(i),w6:aw6(i)}});if(x.some(u=>u.tr=='w'))x.forEach(u=>u.dr=Math.min(.8,(u.dr||0)+.25));x.forEach(u=>{if(u.w3&&u.w3[0]=='S')x.forEach(v=>v.dr=Math.min(.8,(v.dr||0)+u.w3[1]))});return x}
+function bg(){if(!S.team.some(i=>S.hs[i]))return;const sv=B;FM=1;B={mode:'camp',n:N(),run:true,end:0,r:0,auto:0,a:mkA(),b:foes(N(),S.st%10==0)};let g=0;while(!B.end&&g++<100)rnd();B=sv}
+function tb(){S.bg=S.bg?0:1;save();render()}
+function gi(){go('inv')}
+function ge(){go('ev')}
+function ev1(){start('ev')}
+function buy(t){const c=t?300:800;if(t?S.gems>=c:S.gold>=c){if(t)S.gems-=c;else S.gold-=c;msg='Куплено: '+inm(drop(t?2:0));save();render()}}
+function bs(i,n){const c=25*n;if(S.gems>=c){S.gems-=c;S.sh[i]=(S.sh[i]||0)+n;save();render()}}
+function cr(i){if((S.sh[i]||0)>=60){S.sh[i]-=60;if(S.hs[i])S.hs[i].f=(S.hs[i].f||0)+1;else S.hs[i]={lv:1,s:1,f:0};save();render()}}
+function sl(k){const x=S.inv.splice(k,1)[0];S.cash+=sv(x);save();render()}
+function bu(i){const c=3000;if(evOn()&&S.ec>=c){S.ec-=c;if(S.hs[i])S.hs[i].f=(S.hs[i].f||0)+1;else S.hs[i]={lv:1,s:1,f:0};save();render()}}
+function IV(){const L=SSR.filter(i=>S.sh[i]).map(i=>'<div class="u">'+HE[i]+' '+HN[i]+' · '+S.sh[i]+'/60 <button '+(S.sh[i]>=60?'class="p" ':'disabled ')+'onclick="cr('+i+')">Собрать копию</button></div>').join('');
+ return'<p><b>🎒 Инвентарь</b> · 💠 Эхо: '+(S.ec||0)+'</p><b>Осколки SSR</b>'+(L||'<br><small>Пусто. Осколки продаются в магазине.</small>')+'<br><br><b>Осколки UR на выбор</b> ('+(S.us||0)+') <small>80 шт. = 1 копия любого UR</small>'+URG.map(i=>'<div class="u">'+HE[i]+' '+HN[i]+' <button '+((S.us||0)>=80?'':'disabled ')+'onclick="cu('+i+')">Копия (80)</button></div>').join('')+'<br><br><b>Ковка</b> <small>4 предмета одного уровня → 1 предмет следующего (без звёзд)</small>'+[0,1,2,3,4,5].map(t=>{const c=S.inv.filter(x=>x.t==t&&!x.sr).length;return'<div class="u">'+c+'× '+TN[t]+' → 1× '+TN[t+1]+' <button '+(c>=4?'class="p" ':'disabled ')+'onclick="cf('+t+')">Ковать</button></div>'}).join('')+'<br><br><b>Снаряжение ('+S.inv.length+'/500)</b><div class="row"><button onclick="qs(0)">Продать обычное</button><button onclick="qs(1)">Продать необычное</button><button onclick="qs(2)">Продать редкое</button></div><button style="width:100%" onclick="so()">Сортировать по редкости</button>'+S.inv.map((x,k)=>'<div class="u">'+SL[x.s]+' · '+inm(x)+' <button onclick="mg('+k+')">★ ('+nd(x)+')</button> <button onclick="sl('+k+')">Продать '+fm(sv(x))+'</button></div>').join('')}
+function EV(){const on=evOn();let h='<p><b>🎪 Испытание Эха</b><br><small>'+(on?'Событие идёт!':'Идёт Пт–Вс через неделю (чередуется с «Лабиринтом Рассвета»).')+' Мощь врагов — от 5M.</small><br>💠 Эхо: '+(S.ec||0)+'</p><button class="p" style="width:100%" '+(on?'':'disabled ')+'onclick="ev1()">В бой (+25 💠) · '+(10-evN('ev').length)+'/10 в час</button><p><small>Магазин UR: герой и копия — по 3000 💠.</small></p><div class="g">';
+ URN.forEach((u,k)=>{const i=60+k,o=S.hs[i],c=3000,b='<button '+(on&&S.ec>=c?'':'disabled ')+'onclick="bu('+i+')">'+(o?'Копия':'Герой')+' '+c+' 💠</button>';
+  h+=o?card(i,b):'<div class="c s4"><div class="e">'+HE[i]+'</div><b>'+u[0]+'</b> '+EL[u[2]][1]+'<br><small>UR · '+URD[u[3]]+'</small><div>'+b+'</div></div>'});
+ return h+'</div>'}
+function def(){return{v:3,evu:{ev:[],ev2:[]},af:[0,0,0,0,0],as:0,wb:null,wa:0,dm:0,us:0,pp:0,pb:0,dr:'',pcl:{f:{},p:{}},dt:{d:'',n:{},c:{}},wt:{k:0,n:{},c:{}},tr:0,ks:0,elv:[0,0,0,0,0,0],ur:.5,pl:1,px:0,res:0,sx:{w:0,l:0,cl:0},ec:0,sh:{},bg:0,sr:25,inv:[],sel:0,sc:0,si:0,cash:500,gold:200,gems:1500,tk:5,ch:1,st:1,hs:{2:{lv:1,s:1},6:{lv:1,s:1},10:{lv:1,s:1},14:{lv:1,s:1},18:{lv:1,s:1}},team:[2,6,10,14,18],pity:0,spd:1,ssr:5,vip:10,imul:1,ar:0,it:Date.now()}}
+/* Проверка и приведение сохранения к рабочему виду (из облака, файла или старой локальной версии).
+   Заодно вычищает следы режима создателя: читы из старых сохранений не переносятся. */
+function norm(x){
+ if(!x||typeof x!='object'||Array.isArray(x)||!x.hs||typeof x.hs!='object'||!Array.isArray(x.team)||!Array.isArray(x.inv))return null;
+ const o=Object.assign(def(),x),d=def();
+ if((x.v||0)<3){o.ssr=5;o.sr=25;o.ur=.5;o.v=3}
+ delete o.god;delete o.evf;delete o.wbf;
+ o.imul=1;o.spd=1;o.ssr=d.ssr;o.sr=d.sr;o.ur=d.ur;o.vip=d.vip;
+ return o}
+/* Сохранение: локальный кэш аккаунта + отправка в облако (Supabase) с задержкой */
+function save(){S.ls=Date.now();if(PLAY)Cloud.stage(JSON.stringify(S))}
+let S=def(),V='home',B=null,F=-1,last=[],msg='',acc=0,pick=false,PLAY=false;
+const SU=['','K','M','B','T','Qa','Qi'];
+function fm(n){let k=0;while(n>=1000&&k<6){n/=1000;k++}return(k?n.toFixed(n<10?2:1):Math.floor(n))+SU[k]}
+const N=()=>(S.ch-1)*30+S.st;
+function stt(i){const o=S.hs[i],m=(1+.5*(o.lv+(S.res||0)-1))*(1+.4*(o.s-1))*(1+.06*(o.ab?o.ab[1]:0)),b=RB[rr(i)];let am=1,hm=1;(o.eq||[]).forEach(x=>{if(x){const q=ib(x);if(x.s==0)am+=q;else if(x.s==1)hm+=q;else{am+=q/2;hm+=q/2}}});const eb=1+.025*(S.elv?S.elv[el(i)]:0);return[b[0]*m*am*eb*(1+awb(o))*(1+.02*AL(0)),b[1]*m*hm*eb*(1+.02*AL(1))]}
+const pw=i=>{const[a,h]=stt(i);return a*3+h/3};
+function tp(){return S.team.filter(i=>S.hs[i]).reduce((s,i)=>s+pw(i),0)}
+const lc=i=>Math.floor(10*Math.pow(S.hs[i].lv,1.6));
+function lvup(i,n){for(let k=0;k<n;k++){const c=lc(i);if(S.cash<c||S.hs[i].lv>=500)break;S.cash-=c;S.hs[i].lv++;tq('l',1)}save();render()}
+function mu(a,d){if(a<2&&d<2&&a!=d)return 1.5;if(a<2||d<2)return 1;const c=[5,4,3,2],x=c.indexOf(a),y=c.indexOf(d);if((x+1)%4==y)return 1.5;if((y+1)%4==x)return .75;return 1}
+function ir(){const k=Math.pow(1.02,N())*S.imul*(1+.03*AL(2));return[2*k,.5*k]}
+function claim(){const s=Math.min((Date.now()-S.it)/1000,28800),r=ir();S.cash+=s*r[0];S.gold+=s*r[1];S.it=Date.now();gx(20);S.sx.cl++;tq('c',1);msg='Доход получен: +'+fm(s*r[0])+' 💵 +'+fm(s*r[1])+' <i class="cn"></i>';save();render()}
+function foes(n,boss){const k=Math.pow(1.02,n);return[0,1,2,3,4].map(j=>{const b=boss&&j==4,q=!b&&(boss||n%5<1)&&j==2,m=b?3:q?2:1;return{nm:b?'БОСС':q?'Элита':'Проклятие',em:b?'👹':q?'👿':'👺',e:Math.random()*6|0,hp:250*k*m*(FM||1),mx:250*k*m*(FM||1),a:25*k*(b?1.6:q?1.3:1)}})}
+function start(mode,n0,bs0){mode=mode||'camp';FM=mode=='dem'?3:mode=='ev'?.6:mode=='ev2'?.8:1;if((mode=='ev'||mode=='ev2')&&evN(mode).length>=10){msg=('Лимит событий: 10 боёв в час. Следующий бой через '+Math.ceil((evN(mode)[0]+36e5-Date.now())/6e4)+' мин.');render();return}if((mode=='ev'&&!evOn())||(mode=='ev2'&&!evOn(1))){msg='Событие сейчас не идёт (Пт–Вс, события чередуются по неделям).';render();return}if(mode=='story'&&n0===undefined&&B){n0=B.n;bs0=B.bs}const t=S.team.filter(i=>S.hs[i]);if(!t.length){msg='Соберите отряд';V='her';return render()}
+ const n=mode=='story'?n0:mode=='dem'?80+8*(S.dm+1):mode=='inf'?20+3*(S.tr+1):mode=='ev'?70:mode=='ev2'?100:mode=='arena'?N()*(.8+Math.random()*.5):N();
+ B={mode,n,bs:bs0,run:false,end:0,r:0,auto:mode!='story'&&B?B.auto:false,a:mode=='dem'?mkD():mkA(),b:evMin(mode,foes(n,mode=='story'?bs0:mode=='ev2'||mode=='inf'&&(S.tr+1)%5==0||mode=='dem'&&(S.dm+1)%5==0||mode=='camp'&&S.st%10==0))};V='bat';render()}
+const EVMIN=5e6;
+function evMin(mode,f){if(mode!='ev'&&mode!='ev2')return f;const p=f.reduce((s,u)=>s+u.a*3+u.mx/3,0);if(p<EVMIN){const k=EVMIN*1.000001/p;f.forEach(u=>{u.a*=k;u.hp*=k;u.mx*=k})}return f}
+function rnd(){const A=B.a,C=B.b;[[A,C],[C,A]].forEach(p=>p[0].forEach(u=>{if(u.hp<=0)return;const t=p[1].find(v=>v.hp>0);if(t){const d=u.a*(u.tr=='b'?Math.max(1,mu(u.e,t.e)):mu(u.e,t.e))*(.9+Math.random()*.2)*(1-(t.dr||0))*wf(u,t);t.hp-=d;wx(u,t,d,p);if(u.tr=='l')u.hp=Math.min(u.mx,u.hp+d*.25);if(u.tr=='c'){const t2=p[1].find(v=>v.hp>0&&v!=t);if(t2)t2.hp-=d*.6}}if(u.k&&B.r%3==2)p[1].forEach(v=>{if(v.hp>0)v.hp-=u.a*(.3+.05*u.k)*mu(u.e,v.e)})}));
+ B.r++;A.forEach(u=>{if(u.hp<=0)return;aw3f(u,A,C);if(u.tr=='h')A.forEach(v=>{if(v.hp>0)v.hp=Math.min(v.mx,v.hp+v.mx*.04)});if(u.tr=='b')C.forEach(v=>{if(v.hp>0)v.hp-=v.mx*.03});if(u.tr=='r'&&!B.rv){const d=A.find(v=>v.hp<=0);if(d){d.hp=d.mx*.5;B.rv=1}}});
+ const wa=A.some(u=>u.hp>0),wb=C.some(u=>u.hp>0);
+ if(!wb){B.end=1;evUse(B.mode);const k=Math.pow(1.02,N())*(1+.03*AL(2)),bs=B.mode=='camp'&&S.st%10==0?5:1;
+  if(B.mode=='camp'){S.cash+=30*k*bs;S.gold+=8*k*bs;S.gems+=bs>1?20:2;if(bs>1)S.tk++;S.st++;if(S.st>30){S.st=1;S.ch++}}else if(B.mode=='ev2'){S.ed=(S.ed||0)+10;S.gems+=5}else if(B.mode=='dem'){demw()}else if(B.mode=='inf'){infw()}else if(B.mode=='ev'){S.ec=(S.ec||0)+25;S.gems+=5}else if(B.mode=='story'){S.cash+=60*Math.pow(1.02,B.n);S.gems+=10;S.si++}else{S.ar++;S.gems+=15;S.cash+=60*k}
+  gx(12+N()*.5);S.sx.w++;tq('w',1);B.drop=Math.random()<.6?drop():null;save();if(B.auto)setTimeout(()=>{if(V=='bat'&&B&&B.auto)start(B.mode)},1200)}
+ else if(!wa||B.r>80){B.end=-1;B.auto=false;S.sx.l++;evUse(B.mode)}}
+function pull(n){const res=[];for(let k=0;k<n;k++){if(S.tk>=1)S.tk--;else if(S.gems>=150)S.gems-=150;else break;
+ S.pity++;const r=Math.random()*100;let q=r<S.ur?3:r<S.ur+S.ssr?2:r<S.ur+S.ssr+S.sr?1:0;if(S.pity>=200)q=3;if(q==3)S.pity=0;
+ const pl=HN.map((x,i)=>i).filter(i=>rr(i)==q),i=pl[Math.random()*pl.length|0];
+ if(S.hs[i])S.hs[i].f=(S.hs[i].f||0)+1;else S.hs[i]={lv:1,s:1,f:0};res.push(i)}
+ last=res;tq('p',res.length);save();render()}
+function tg(i){const k=S.team.indexOf(i);if(k>=0)S.team.splice(k,1);else if(S.team.length<5)S.team.push(i);save();render()}
+function card(i,x){const o=S.hs[i];if(!o)return'<div class="c x"><div class="e">❔</div>'+RN[rr(i)]+'</div>';const[a,h]=stt(i);
+ return'<div class="c s'+rr(i)+'" style="border-bottom-width:5px"><div class="e" style="display:block">'+(o.aw?'🌟':'')+HE[i]+'</div><b>'+HN[i]+(o.aw?' 🔆'+o.aw:'')+'</b> '+EL[el(i)][1]+'<br><small>'+RN[rr(i)]+' · '+'★'.repeat(o.s)+' · ур. '+o.lv+(S.res?'+'+S.res:'')+'<br>⚔ '+fm(a)+' ❤ '+fm(h)+'<br>Сила '+fm(pw(i))+' · копии '+(o.f||0)+'/'+o.s+'</small>'+(x?'<div>'+x+'</div>':'')+'</div>'}
+function go(v){V=v;pick=false;render()}
+let R=null;
+function gs(){go('story')}
+function bt(n,b){start('story',n,b)}
+function gr(){R.i=S.si;go('read')}
+function rd(k){R={c:k,i:k==S.sc?S.si:0,rp:k<S.sc};go('read')}
+function nx(){const c=ST[R.c];R.i++;if(R.rp)while(R.i<c[1].length&&typeof c[1][R.i][0]=='number')R.i++;
+ if(R.i>=c[1].length){R.end=1;if(!R.rp){const w=c[2];S.gems+=w.g;drop();const i=-1;if(i>=0){if(S.hs[i]){if(S.hs[i].s<5)S.hs[i].s++}else S.hs[i]={lv:1,s:1}}S.sc++;S.si=0}}
+ else if(!R.rp)S.si=R.i;save();render()}
+const ST=[
+['Пролог: Трещина в Печати',[['','📜','Ночь над Академией Шести Стихий. Над главными воротами гаснет сияние Печати.'],['Айрис','👼','Просыпайся, новичок. Печать треснула, а Проклятия уже у ворот.'],['Вы','🎓','Печать? Я думал, это легенда для первокурсников.'],['Айрис','👼','Легенды не бьют по стенам так, что дрожит пол. Держись рядом и не геройствуй.'],[2,0],['Айрис','👼','Неплохо для первого боя. Но это были лишь разведчики.'],['Айрис','👼','Печать держали шесть Хранителей. Пятеро на местах, а шестой исчез три года назад.'],['Вы','🎓','Кто он?'],['Айрис','👼','Некрос. Запомни это имя, оно ещё прозвучит.']],{g:100,h:'Айрис'}],
+['Тень в Библиотеке',[['','📜','Следы Проклятий ведут в запретную часть Библиотеки.'],['Морвен','😈','Ещё один первокурсник с мечтой о подвигах. Прочь с дороги.'],['Вы','🎓','На этих книгах следы Бездны. Их трогали не вы.'],['Морвен','😈','Умно. Я иду по тому же следу. Хочешь мне помешать, будем драться.'],[8,0],['Морвен','😈','Сильный удар. Ладно, идём вместе, но не думай, что ты мне нравишься.'],['','📜','В тайном дневнике нашлась запись: «Печать не стена, а замок. Ключ у того, кто её создал».'],['Айрис','👼','Значит, Некрос знал, как её открыть. Нужно найти остальных Хранителей.']],{g:150,h:'Морвен'}],
+['Гром над Перевалом',[['','📜','Перевал Громов. Башня Хранителя Грома окружена Проклятиями.'],['Райден','🧙','Наконец-то подмога! Я держу молнии третий день, ещё немного и сдамся.'],['Морвен','😈','Тогда не сдавайся, а смотри. Мы пробьёмся.'],[18,0],[24,0],['Райден','🧙','Спасибо. Слушайте: Некрос приходил сюда и забрал камень Грома, часть Печати.'],['Айрис','👼','Он собирает камни стихий. Остались Огонь и Вода.']],{g:200,h:'Райден'}],
+['Пламя Вулкана',[['','📜','Вулкан дышит дымом. Хранитель Огня заперт в собственной кузнице.'],['Эльрик','🔥','Тише. Горн гудит, потому что камень Огня зовёт хозяина. Некрос уже рядом.'],['Вы','🎓','Тогда мы встретим его здесь.'],[32,0],['Некрос','☠️','Хранители и ученики, все вы пришли ко мне сами. Как удобно.'],['Некрос','☠️','Я не враг миру. Я хочу вернуть то, что Печать отняла у меня.'],['Эльрик','🔥','Он говорит о Сэйре, своей ученице. Печать забрала её при создании.'],[40,1],['Некрос','☠️','Это ещё не конец. Следующий камень ждёт у моря.']],{g:250,h:'Эльрик'}],
+['Море Забытых',[['','📜','Берег Забытых. Прилив приносит обломки, будто океан что-то скрывает.'],['Нерея','🧜','Вы опоздали. Камень Воды у него, но я знаю, где он вас ждёт.'],['Морвен','😈','Если он соберёт все камни, Печать рухнет и Бездна поглотит всё.'],['Нерея','🧜','Не всё. Сэйра жива и держит Печать изнутри.'],['Вы','🎓','Значит, он ломает то, что держит живой человек.'],[55,0],[65,1],['Айрис','👼','Путь к Сердцу Печати открыт. Идём туда сегодня.']],{g:300,h:'Нерея'}],
+['Сердце Печати',[['','📜','В Сердце Печати нет ни стен, ни времени. Только свет и гул Бездны.'],['Некрос','☠️','Ты всё-таки пришёл. Отойди, я обещал ей, что вытащу её отсюда.'],['Сэйра','🌷','Некрос, хватит. Я здесь по своей воле. Если Печать упадёт, погибнут все.'],['Некрос','☠️','Я не вынесу ещё один день без тебя.'],['Вы','🎓','Есть третий путь. Мы укрепим Печать вместе, и Сэйра выйдет, когда замок станет прочнее.'],[80,0],[100,1],['Некрос','☠️','Ты победил, и мне почему-то легче. Я помогу, но с условием: мы вернём её.'],['Сэйра','🌷','Хранители, ученики, друзья. Спасибо, что не отвернулись. Это только начало.'],['','📜','Конец первой книги. Продолжение следует…']],{g:500,h:'Некрос'}]];
+const SP={a:['Айрис','👼'],m:['Морвен','😈'],r:['Райден','🧙'],e:['Эльрик','🔥'],n:['Нерея','🧜'],x:['Некрос','☠️'],s:['Сэйра','🦋'],v:['Вы','🎓'],l:['Силва','🌳'],z:['Серафима','😇'],k:['Крау','🦇'],b:['Безымянный','🌑'],'*':['','📜']};
+[['Утро после Печати',['*|Печать выдержала, Академия празднует. Но в небе осталась тёмная трещина.','s|Я чувствую его. Что-то огромное смотрит на нас оттуда.','a|Это Вестники Бездны. Они ищут слабое место.',[110,0],'x|Я знаю, где искать их предводителя. Дорога вам не понравится.'],'Сэйра'],
+['Серая пустошь',['*|Земля без цвета, воздух без вкуса. Здесь не поют даже птицы.','m|Тут всё мёртвое. Даже ветер ходит на цыпочках.','r|Зато Проклятия шумные.',[116,0],'v|Они что-то охраняют. Идём дальше.']],
+['Лесной Хранитель',['*|На краю пустоши зеленеет лес, который не пускает чужаков.','l|Назовите цель, или лес вас не выпустит.','n|Мы идём закрыть Бездну. Нам нужна ваша помощь.',[122,1],'l|Лес согласен. Я иду с вами.'],'Силва'],
+['Предатель в Академии',['*|Из Академии пришла весть: кто-то открыл ворота изнутри.','z|Это не я. Но следы ведут к моей комнате.','a|Серафима, мы тебе верим. Но правду надо найти.',[128,0],'z|Меня подставили. Я найду виновного.'],'Серафима'],
+['Тихий шпион',['*|Среди учеников прячется Вестник в чужом обличье.','k|Он вёл себя как все, пока не заговорил с тенью.','m|Всегда подозревал этого тихоню.',[134,0],'k|Выбора нет, я помогу вам.'],'Крау'],
+['Падение Западной башни',['*|Башня рухнула за одну ночь. Из-под неё поднялся чёрный столб.','e|Это не обвал. Это дверь.','x|Бездна ищет путь наружу. Тот, кто за ней, зовёт себя Безымянным.',[140,1],'a|Запомните это имя.']],
+['Совет Хранителей',['*|Хранители собрались в Зале Шести Печатей.','r|Мы ослабим Безымянного, но нужны шесть ключей.','n|Они спрятаны в старых святилищах стихий.',[146,0],'v|Тогда идём за первым.']],
+['Святилище Грома',['*|В святилище гром не стихает ни на секунду.','r|Здесь я учился. Ничего не изменилось.','z|Осторожно, пол светится.',[152,0],[156,1],'r|Первый ключ у нас.']],
+['Святилище Огня',['*|Лава течёт под стеклянными мостами.','e|Мой дом. Горн соскучился.','m|Быстрее, пока мост не расплавился.',[160,0],[164,1],'e|Второй ключ.']],
+['Святилище Воды',['*|Подводный храм, где вместо воздуха шепчут волны.','n|Прилив вернётся через час. Поспешим.','s|Я слышу под водой чьё-то пение.',[168,0],[172,1],'n|Третий ключ.']],
+['Святилище Леса',['*|Корни храма оплели каменные колонны.','l|Лес помнит всё, даже то, что вы хотели бы забыть.','k|Не слушай, он просто нервничает.',[176,0],[180,1],'l|Четвёртый ключ.']],
+['Святилище Света',['*|Белый зал, где нет теней, кроме тех, что вы принесли с собой.','a|Здесь я принимала клятву Хранителя.','z|Ключ рядом. Но кто-то идёт следом.',[184,0],[188,1],'a|Пятый ключ.']],
+['Святилище Тьмы',['*|Последнее святилище сохранила сама тьма.','x|Это моя вотчина. Я знаю каждый поворот.','s|Не бойся, Некрос. Я рядом.',[192,0],[196,1],'x|Шестой ключ. Безымянному больше не спрятаться.']],
+['Ночь перед Бездной',['*|Ключи собраны. Академия готовится к последнему походу.','v|А если мы не вернёмся?','a|Тогда хотя бы Печать выстоит. Ты всё понял, новичок.',[200,0],'m|Хватит драм. Идём.']],
+['Врата Бездны',['*|Врата открываются сами, словно ждали нас.','x|Дальше я не заходил. Держитесь вместе.','n|Что бы ни случилось, не расходимся.',[204,0],[208,1],'z|Мы внутри.']],
+['Зал Безымянного',['*|Зал без стен. В центре сидит тот, кто не помнит своего имени.','b|Я был до Печати и буду после. Вы лишь пыль на моём пороге.','v|Пыль тоже умеет бить.',[212,1],'b|Любопытно. Пыль царапает.']],
+['Цена ключей',['*|Каждый ключ требует жертвы. Шесть замков, шесть голосов.','a|Я останусь у последнего замка. Не спорь.','v|Мы вернёмся за вами.',[216,0],[220,1],'a|Идите. Я удержу.']],
+['Голос из пустоты',['*|За последним замком зазвучал знакомый голос.','s|Я держала Печать изнутри. Теперь держим вместе.','m|Хватит слёз. Бей!',[224,0],[228,1],'s|Замок закрыт.']],
+['Предательство тени',['*|Безымянный подменил одного из учеников.','k|Это был я. Но я вернулся.','v|Мы тебя ждали.',[232,0],'k|Теперь я с вами до конца.']],
+['Последний рубеж',['*|Армия Бездны выстроилась у стен Академии.','r|Нас мало, но стены стоят.','e|Проверим их на прочность.',[238,0],[242,1],'a|Они идут волной.']],
+['Волны тьмы',['*|Волна за волной. Академия не падёт.','n|Держим строй!','l|Корни держат землю, вы держите небо.',[246,0],[250,1],'z|Мы выстоим.']],
+['Безымянный возвращается',['b|Вы думали, это конец? Я только начал.','x|Он питается нашим страхом. Отступать нельзя.','v|Страха нет. Только вы рядом.',[254,1],'b|Невозможно…']],
+['Последнее слово',['*|Бездна треснула изнутри. Свет вырвался наружу.','a|Печать станет новой. Готовься.','s|Это больше не клетка. Это дом.',[258,0],[262,1],'v|Конец близко.']],
+['Эпилог: Рассвет',['*|Над Академией впервые за много лет встаёт чистое солнце.','a|Мы справились. Благодаря вам, новичок.','x|Сэйра рядом. Остальное неважно.','v|Это только начало следующей истории.','*|Конец второй книги.']]
+].forEach((c,k)=>ST.push([c[0],c[1].map(l=>typeof l=='string'?[SP[l[0]][0],SP[l[0]][1],l.slice(2)]:l),{g:300+k*20,h:c[2]}]));
+SP.o=['Аэон','🌌'];SP.i=['Ирма','🗡️'];
+[['Тишина после победы',['*|Прошёл год после падения Безымянного. Академию отстроили, а Печать горит ровным светом.','a|Впервые за много лет я сплю без тревоги. Даже странно, правда?','m|Не расслабляйся. Слишком тихо, а тишина всегда к беде.','s|Я слышу рябь на Печати. Кто-то стучится в неё снаружи, осторожно и упрямо.',[270,0],'v|На врагах были знаки, которых я не знаю. Это не Проклятия Бездны.']],
+['Орден Эха',['*|В старом архиве нашли упоминание Ордена Эха: братства, что хранило копии шести ключей.','z|Отец всегда обходил эту тему. Говорил, что Орден распустили после войны.','r|Если ключи у них, Печать можно открыть без нас. Нужно проверить святилища.','e|Святилище Огня пусто. Постамент вскрыт изнутри, замок даже не повреждён.',[274,0],'k|Следы ведут на север, к руинам Серой башни. Идём, пока они не остыли.']],
+['Пропавшая Айрис',['*|Утром постель Айрис оказалась нетронутой. На столе осталась короткая записка.','x|Одно слово: «Простите». Её почерк, ошибки нет. Она ушла сама.','s|Айрис никогда не бросала нас. Значит, у неё не было выбора.','m|Выбор есть всегда. Найдём её и спросим, чего ей это стоило.',[278,0],'v|Следы Ордена и следы Айрис ведут в одном направлении.']],
+['Руины Серой башни',['*|Серая башня торчит из тумана, как сломанный зуб. Внутри холодно, как в склепе.','e|Стены исписаны одним знаком. Круг, из которого выходит луч. Это знак Эха.','l|Корни здесь мёртвые. Земля забыла, как расти.',[282,0],'i|Стойте! Ещё шаг, и сработают ловушки. Я знаю башню лучше любого из вас.','v|Кто ты и почему помогаешь нам?']],
+['Ирма с клинком',['i|Меня зовут Ирма. Я служила Ордену, пока не узнала, что они задумали.','m|Красивые слова. Любой шпион начинает с таких.','i|Тогда проверьте. Бейтесь со мной и убедитесь, что я не лгу.',[286,0],'i|Орден хочет не открыть Печать. Он хочет её переписать. Это хуже.','n|Тогда ты идёшь с нами. И если соврёшь, я это почувствую.']],
+['Письмо из прошлого',['*|В кармане Ирмы нашлось письмо. Бумага пожелтела, чернила выцвели.','x|Этот почерк принадлежал Первому Хранителю. Его звали Аэон.','s|Тот самый, о ком молчат все хроники? Он создал Печать вместе с Безымянным.','x|Они были братьями. Аэон хотел запереть Бездну, а брат не согласился.','r|Значит, Орден служит человеку, который старше самой Академии.',[290,1],'v|Нужно найти Айрис, пока он не добрался до неё.']],
+['Лабиринт зеркал',['*|За башней начинается лабиринт из зеркал. В каждом отражении стоит тот, кого вы потеряли.','e|Это мой старый наставник. Он погиб ещё до того, как я стал Хранителем.','i|Зеркала показывают то, что тянет назад. Не вступайте в разговор.',[294,0],'v|Но он выглядит живым. А если...','n|Это Эхо. Оно копирует голоса, но не души. Идём дальше.',[298,0]]],
+['Голос Аэона',['*|В центре лабиринта стоит человек в серой мантии. Он улыбается, словно ждал гостей.','o|Хранители стихий, ученик Печати, дети мои. Добро пожаловать к началу всего.','x|Аэон. Ты выглядишь точно так же, как на портрете. Ни дня старше.','o|Время не любит тех, кто его не боится. Айрис, покажись им.','*|Из зеркал выходит Айрис. Глаза у неё пустые и спокойные, как тихая вода.','a|Простите. Я не могу вернуться. Он обещал, что павшие вернутся.',[302,1]]],
+['Цена обещания',['a|Три года назад я потеряла сестру. Аэон нашёл меня и дал надежду.','s|Мы можем помочь тебе иначе. Не ценой Печати и всего мира.','a|Вы не понимаете. Я слышу её голос каждую ночь. Я больше не могу молчать.','o|Айрис ничего не должна вам. Она выбрала то, что выбрал бы любой из вас.','v|Любой? Нет. Никто из нас не стал бы платить чужими жизнями.',[306,0],'a|…Вы правы. Но поздно, он уже начал.']],
+['Падение Серой башни',['*|Башня дрожит. Зеркала лопаются одно за другим, и свет льётся из каждой трещины.','o|Эхо Ордена проснулось. Сегодня оно запомнит каждого из вас.','m|Бегом! Башня рухнет через минуту!',[310,0],[314,1],'i|Мы выбрались. Но Аэон ушёл. Следующий удар будет по городам.']],
+['Город без имён',['*|Первый город на пути выглядит нетронутым. Только люди в нём не помнят, как их зовут.','z|Это работа Эха. Оно крадёт имена, а потом и воспоминания.','k|Я пытался поговорить с женщиной на площади. Она не узнала собственного сына.','e|Каждый час забвения делает Аэона сильнее. Надо найти источник.',[318,0],'v|Вокруг города стоят знаки Ордена. Начнём с них.']],
+['Забытые улицы',['*|Улицы тянутся мимо домов, где никто не живёт, хотя все двери открыты.','l|Здесь пахнет тоской. Деревья на площади засохли, будто потеряли память о весне.','i|Знаки Эха нужно разбить одновременно, иначе они перезапускаются.','m|Разделимся на тройки. Я с Ирмой, остальные по плану.',[322,0],[326,0],'n|Первый знак разбит. Люди начинают вспоминать детали.']],
+['Тайна Серафимы',['*|Серафима молчит уже второй день и избегает взглядов.','s|Ты что-то знаешь про Аэона, правда? Говори, мы не станем судить.','z|Он мой отец. Я узнала это совсем недавно, из его же письма.','r|Значит, ты была его планом с самого начала?','z|Нет. Я была его ошибкой, которую он оставил в Академии, чтобы не помнить.',[330,0],'v|Ты наша. Это не изменится от того, чьей дочерью ты родилась.']],
+['Брат Крау',['*|В тени колокольни ждёт человек, до боли похожий на Крау. Только глаза у него серые.','k|Лэй? Ты же пропал в день нападения Безымянного. Я искал тебя годами.','*|Незнакомец делает шаг, и из него вырываются тени.','k|Это не он. Это Эхо. Оно взяло его лицо.',[334,0],'k|Теперь я точно знаю, что он где-то жив. Эхо копирует только то, что видело.']],
+['Рынок воспоминаний',['*|На подземном рынке продают чужие воспоминания в стеклянных флаконах.','i|Орден платит за каждое. Флаконы кормят Эхо, а Эхо кормит Аэона.','x|Один из флаконов подписан именем Сэйры. Её детство.','s|Мне больно это видеть. Но я хочу вернуть его себе.',[338,0],[342,1],'v|Мы забираем флаконы и возвращаем людям. Хоть что-то мы можем исправить.']],
+['Библиотека эха',['*|Посреди города стоит библиотека, где книги шепчут, пока их не откроешь.','z|Отец прятал здесь свои записи. Он думал, что я не найду.','z|Вот. «Печать держит не Бездну. Печать держит нас от самих себя».','x|Значит, мы тысячу лет охраняли не клетку, а лекарство.',[346,0],'e|Нужно понять, что именно Аэон хочет переписать.']],
+['Дочь и отец',['*|На площади перед библиотекой Серафиму ждёт серый силуэт.','o|Дочь. Я не ожидал, что ты зайдёшь так далеко.','z|Ты оставил меня одну. Теперь я пришла забрать то, что ты украл у людей.','o|Я не крал. Я сохранял. Любая память лучше пустоты, которая остаётся после смерти.',[350,1],'z|Хватит оправданий. Отдай имена, или я заберу их сама.']],
+['Мост над пустотой',['*|Единственная дорога к Хранителю памяти ведёт по мосту над бездонной пропастью.','n|Вода внизу не отражает неба. Там нет ничего вообще.','r|Мост держится на чём-то вроде молний. Я попробую поддержать.',[354,0],'l|Корни мёртвые. Придётся полагаться на вас, не на лес.',[358,0],'v|Идём по одному. Не смотрите вниз.']],
+['Хранитель памяти',['*|На том конце моста сидит старик в плаще из страниц.','x|Мы пришли за именами людей. Скажи, где Аэон прячет их.','*|Старик улыбается и протягивает пустую книгу. Страницы белы, как первый снег.','i|Это испытание. Нужно вписать то, что мы не хотим забыть.','v|Я напишу имена всех, кто сегодня рядом со мной.',[362,1]]],
+['Возвращённые имена',['*|Книга вспыхнула. Над городом пролетел ветер, и люди начали звать друг друга по имени.','k|Мама узнала меня! Я уже и забыл, как это звучит.','z|Отец проиграл этот город. Но Аэон не остановится.','a|Я сообщала ему, куда вы идёте. Простите. Я больше этого не сделаю.','m|Поздно каяться. Зато вовремя вернулась. Остальное потом.',[366,0],[370,1]]],
+['Сердце Безымянного',['*|Ключи рассказали, где спрятано сердце Безымянного. Оно хранится под самой Академией.','x|Все эти годы мы жили над ним. Оно ждало.','s|Если Аэон доберётся до него, он сможет переписать Печать и мир.','e|Тогда мы доберёмся первыми. Спускаемся.',[374,0],[378,0],'v|Здесь тише, чем должно быть.']],
+['Брат Аэона',['*|В подземном зале светится сердце, ровное и спокойное, как огонь в очаге.','b|Я чувствую вас. Вы пришли за мной или за ним?','v|Безымянный? Но мы же победили тебя.','b|Вы запечатали моё тело. Но не память. Аэон был моим братом, и я прошу помощи.','a|Он просит? После всего, что он сделал?','b|Не прощения. Мне нужен шанс всё исправить.',[382,1]]],
+['Корона из пустоты',['*|Безымянный рассказывает: Аэон ковал корону, чтобы подчинить Печать и перекроить мир.','b|Корона питается эхом. Каждое забытое имя делает её крепче.','x|Значит, нужно разрушить корону до того, как она наполнится.','i|Она хранится в Небесном шпиле. Орден охраняет его двенадцатью стражами.',[386,0],[390,0],'n|Сначала соберём всех союзников.']],
+['Последний совет',['*|В Зале Шести Печатей собрались все, кто готов идти на шпиль.','r|Нас мало, но мы знаем, за что бьёмся. Этого хватает.','l|Лес поможет, если мы будем терпеливы. Я принесла семена из каждого святилища.','m|Хватит торжественных речей. Скажите лучше, кто идёт первым.','v|Я. Но только если вы пойдёте следом.',[394,0],'z|Мы всегда идём следом, новичок. Уже много лет.']],
+['Поход на шпиль',['*|Небесный шпиль врезается в облака. Лестница вьётся вдоль его стены, как змея.','e|Ветер здесь такой, что огонь не держится на ладони.','n|Зато вода замерзает на лету. Осторожнее, ступени скользкие.',[398,0],[402,1],'k|Двенадцать стражей. Не три, не пять. Двенадцать.']],
+['Ступени забвения',['*|На каждой ступени шпиля исчезает воспоминание. Чем выше, тем больше теряешь.','i|Держитесь за имена. Повторяйте их вслух, иначе шпиль заберёт.','v|Айрис, Морвен, Райден, Эльрик, Нерея, Силва, Некрос, Сэйра, Серафима, Крау, Ирма.',[406,0],'a|Вы называете и меня? Хорошо. Я запомню это на всю жизнь.',[410,1]]],
+['Эхо Сэйры',['*|На середине подъёма путь преграждает Сэйра. Но глаза у неё чужие.','x|Это не она. Это Эхо, которое Аэон слепил из украденного детства.','s|Мне больно видеть себя такой. Но я хочу ударить первой.',[414,0],'s|Я помню, кто я. Этого у меня не отнять.','x|Не отнять. Никогда больше.',[418,1]]],
+['Предел Некроса',['*|Некрос идёт впереди и уже давно молчит. Плечи у него напряжены, как струна.','x|Если корона нужна для ключа, я могу стать этим ключом. Я готов.','s|Нет! Мы только вернули друг друга!','x|Тогда придётся найти другой выход. Но обещай, что не остановишься, если я упаду.','v|Мы не упадём. Идём вместе.',[422,0],[426,1]]],
+['Аэон без маски',['*|На вершине шпиля Аэон снимает капюшон. Лицо у него усталое, как у человека, давно не спавшего.','o|Тысячу лет я хранил мир, который не хочет, чтобы его хранили.','b|Брат, довольно. Эта корона сожжёт и тебя.','o|Пусть. Лучше сгореть, чем смотреть, как мир забывает сам себя.','v|Мир забывает, потому что вы его заставляете. Сломайте корону.',[430,1],[434,1]]],
+['Эпилог: Новая Печать',['*|Корона рассыпалась светлой пылью, и над миром впервые за тысячу лет настала тишина.','o|Я проиграл. И всё же чувствую облегчение. Странно.','b|Я возьму Печать на себя. Это моя вина, и мне её нести.','a|Мы будем рядом. Не как стражи, а как друзья.','v|Это конец третьей книги, но не конец истории.','*|Конец третьей книги.']]
+].forEach((c,k)=>ST.push([c[0],c[1].map(l=>typeof l=='string'?[SP[l[0]][0],SP[l[0]][1],l.slice(2)]:l),{g:900+k*25}]));
+const SL=['⚔️ Оружие','🛡️ Броня','💍 Амулет'],TN=['Обычное','Необычное','Редкое','Сверхредкое','Эпическое','Легендарное','Мифическое'],IN=[['Ржавый меч','Клинок стража','Меч Хранителя','Реликвия Печати'],['Роба ученика','Кираса стража','Мантия Хранителя','Доспех Печати'],['Талисман','Амулет стража','Печать Хранителя','Сердце Печати']],ABN=['Луч Печати','Тёмный разрыв','Цепная молния','Огненный шторм','Прилив','Шипы леса'];
+const ib=x=>.15*(1+x.t*.8)*(1+.1*x.l)*(1+.25*(x.sr||0)),ec=x=>Math.floor(100*Math.pow(1.3,x.l)*(1+x.t)),ac=l=>Math.floor(40*Math.pow(1.35,l));
+const inm=x=>TN[x.t]+' '+['меч','броня','амулет'][x.s]+(x.sr?' '+'★'.repeat(x.sr):'')+' +'+x.l+' (+'+Math.round(ib(x)*100)+'%)';
+function drop(m){const r=Math.random(),it={s:Math.random()*3|0,t:Math.max(m||0,r<.002?6:r<.012?5:r<.05?4:r<.15?3:r<.35?2:r<.65?1:0),l:0};S.inv.push(it);if(S.inv.length>500){let m=0;const v=x=>x.t*10+(x.sr||0)*100+x.l/100;S.inv.forEach((x,k)=>{if(v(x)<v(S.inv[m]))m=k});S.inv.splice(m,1)};return it}
+function sel(i){S.sel=i;go('hd')}
+function gl(){go('her')}
+function su(i){const o=S.hs[i];if(o.s<10&&(o.f||0)>=o.s){o.f-=o.s;o.s++;save();render()}}
+function eu(s){const x=S.hs[S.sel].eq[s],c=ec(x);if(x.l<30&&S.cash>=c){S.cash-=c;x.l++;save();render()}}
+function eq(s,k){const o=S.hs[S.sel],y=S.inv.splice(k,1)[0];if(o.eq[s])S.inv.push(o.eq[s]);o.eq[s]=y;save();render()}
+function au(j){const o=S.hs[S.sel],c=ac(o.ab[j]);if(o.ab[j]<50&&S.gold>=c){S.gold-=c;o.ab[j]++;save();render()}}
+function HD(){const i=S.sel,o=S.hs[i];if(!o)return'';o.eq=o.eq||[null,null,null];o.ab=o.ab||[1,0];
+ let h='<p><button onclick="gl()">← К героям</button></p><div class="g" style="grid-template-columns:1fr">'+card(i,'<button onclick="lvup('+i+',1)">Ур +1 · '+fm(lc(i))+'</button><button onclick="lvup('+i+',10)">+10</button><button onclick="su('+i+')">★ за копии</button><button onclick="hr('+i+')">Сброс</button>')+'</div>'+(i>=60&&i<66?'<div class="n">⭐ UR+: '+URD[URN[i-60][3]]+'</div>':'')+(HQ[i]>=3?AWH(i):'')+'<b>Снаряжение</b> <small>(падает после боёв)</small>';
+ [0,1,2].forEach(s=>{const x=o.eq[s];h+='<div class="u">'+SL[s]+': '+(x?inm(x)+' <button onclick="eu('+s+')">Ур+ '+fm(ec(x))+'💵</button> <button onclick="mge('+s+')">★ ('+nd(x)+')</button> <button onclick="er('+s+')">Сброс</button>':'пусто')+'</div>';
+  S.inv.map((y,k)=>[y,k]).filter(p=>p[0].s==s).slice(-6).forEach(p=>h+='<button style="margin:2px" onclick="eq('+s+','+p[1]+')">'+inm(p[0])+'</button>')});
+ h+='<br><b>Способности</b>'+[0,1].map(j=>'<div class="u">'+(j?'Закалка духа (+6% к статам)':ABN[el(i)]+' (каждый 3-й раунд, урон по всем)')+' · ур. '+o.ab[j]+' <button onclick="au('+j+')">Ур+ '+fm(ac(o.ab[j]))+'<i class="cn"></i></button></div>').join('');
+ return h}
+/* Резервная копия: ручной экспорт/импорт сохранения и сброс прогресса */
+function expo(){const t=$('io');t.value=JSON.stringify(S);t.select();try{navigator.clipboard.writeText(t.value).catch(()=>{})}catch(e){}}
+function expf(){const j=JSON.stringify(S),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([j],{type:'application/json'}));a.download='magic-battle-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function impf(i){const f=i.files&&i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('io').value=String(r.result||'')};r.readAsText(f);i.value=''}
+async function impo(){
+ const t=($('io').value||'').trim();let x=null;
+ if(t){try{x=norm(JSON.parse(t))}catch(e){}}
+ if(!x){await Ui.ask('Импорт',t?'<p>Это не похоже на сохранение игры. Проверьте, что скопирован весь текст.</p>':'<p>Вставьте текст сохранения в поле или откройте файл.</p>',[{t:'Понятно',v:1,c:'p'}]);return}
+ if(!await Ui.ask('Импорт сохранения','<p>Текущий прогресс (профиль ур. <b>'+S.pl+'</b>) будет заменён сохранением из копии (профиль ур. <b>'+x.pl+'</b>) и записан в облако.</p>',[{t:'Отмена',v:0},{t:'Заменить',v:1,c:'p'}]))return;
+ S=x;B=null;R=null;save();Cloud.push();msg='Сохранение импортировано.';go('pf')}
+async function rst(){
+ if(!await Ui.ask('Сбросить прогресс?','<p>Весь прогресс аккаунта будет стёрт и заменён новой игрой. Отменить это нельзя: если нужна копия, сначала сделайте экспорт.</p>',[{t:'Отмена',v:0},{t:'Стереть всё',v:1,c:'p'}]))return;
+ S=def();B=null;R=null;save();Cloud.push();msg='Прогресс сброшен.';go('home')}
+function ACC(){const u=Cloud.user;return'<div class="n">🧙 <b>'+esc(Cloud.nick())+'</b><br><small>'+esc(u?u.email:'')+'</small><br><small>☁️ <span id="cs2"></span></small><div class="row" style="margin:8px 0 0"><button class="p" onclick="Cloud.manual()">Сохранить сейчас</button><button onclick="Auth.logout()">Выйти из аккаунта</button></div></div>'}
+function BAK(){return'<p><b>💾 Резервная копия</b><br><small>Прогресс сохраняется в облаке автоматически. Экспорт и импорт нужны для ручной копии: сохраните текст в файл или вставьте его обратно.</small></p><textarea id="io" rows="3" placeholder="Здесь появится текст сохранения. Для импорта вставьте его сюда."></textarea><div class="row"><button onclick="expo()">Экспорт</button><button onclick="impo()">Импорт</button></div><div class="row"><button onclick="expf()">Скачать файл</button><button onclick="$(\'iof\').click()">Открыть файл…</button></div><input type="file" id="iof" hidden accept=".json,.txt,application/json,text/plain" onchange="impf(this)"><p><button onclick="rst()">Сбросить прогресс</button></p>'}
+function ub(u){return'<div class="u'+(u.hp<=0?' d':'')+'">'+u.em+' '+u.nm+' '+EL[u.e][1]+' <small style="display:inline">⚔'+fm(u.a)+'</small><div class="bar"><i class="'+(u.nm=='БОСС'||B.b.includes(u)?'r':'')+'" style="width:'+Math.max(0,u.hp/u.mx*100)+'%"></i></div></div>'}
+function bat(){const pa=B.a.reduce((s,u)=>s+u.a*3+u.mx/3,0),pb=B.b.reduce((s,u)=>s+u.a*3+u.mx/3,0);
+ return'<div style="text-align:center"><b>'+(B.mode=='camp'?'Глава '+S.ch+' — '+S.st+(S.st%10==0?' · БОСС':''):B.mode=='dem'?'Демоническая схватка · ярус '+(S.dm+(B.end==1?0:1)):B.mode=='inf'?'Бесконечная битва · ярус '+(S.tr+(B.end==1?0:1)):B.mode=='ev2'?'Лабиринт Рассвета':B.mode=='ev'?'Испытание Эха':B.mode=='story'?'Хроники · '+ST[R.c][0]:'Арена · победы: '+S.ar)+'</b><br><small>'+fm(pa)+' vs '+fm(pb)+(B.run&&!B.end?' · раунд '+B.r:'')+'</small></div><div class="bf"><div>'+B.a.map(ub).join('')+'</div><div>'+B.b.map(ub).join('')+'</div></div>'
+ +(B.end==1?'<div class="n">🏆 Победа!'+(B.drop?' Добыча: '+inm(B.drop):'')+'</div>':B.end==-1?'<div class="n">💀 Поражение — усильте героев.</div>':'')}
+function render(){
+ $('top').innerHTML='<span onclick="gp()" style="cursor:pointer">🧙 '+esc(Cloud.nick())+' · ур. '+S.pl+' · VIP '+S.vip+'</span><span>⚔ '+fm(tp())+'</span><span>💵 <i id="r1" style="font-style:normal"></i> <i class="cn"></i> <i id="r2" style="font-style:normal"></i> 💎 <i id="r3" style="font-style:normal"></i> 🎫 <i id="r4" style="font-style:normal"></i></span><span><span id="cs" style="font-size:13px"></span> <button onclick="Auth.logout()" title="Выйти из аккаунта" style="padding:3px 8px">🚪</button></span>';
+ let h=V!='home'?'<p><button onclick="B=null;go(\'home\')">← Назад</button></p>':'';
+ if(msg){h+='<div class="n">'+msg+'</div>';msg=''}
+ if(V=='home'){const r=ir(),s=Math.min((Date.now()-S.it)/1000,28800);
+  h+='<div class="t"><button onclick="start()"><b>⚔️</b>Кампания</button><button onclick="gs()"><b>📖</b>Хроники</button><button onclick="gi()"><b>🎒</b>Инвентарь</button><button onclick="ge()"><b>🎪</b>Событие<br><small>'+(evOn()?'идёт!':'Пт–Вс')+'</small></button><button onclick="tb()"><b>🤖</b>Авто: '+(S.bg?'вкл':'выкл')+'</button><button onclick="gp()"><b>👤</b>Профиль</button><button onclick="grz()"><b>📡</b>Резонанс</button><button onclick="gin()"><b>♾️</b>Бесконечная битва</button><button onclick="gsc()"><b>🏫</b>Школа</button><button onclick="gdm()"><b>😈</b>Демоническая схватка</button><button onclick="gps()"><b>🎟️</b>Пропуск</button><button onclick="ge2()"><b>🌅</b>Лабиринт<br><small>'+(evOn(1)?'идёт!':'Пт–Вс')+'</small></button><button onclick="gwb()"><b>🐲</b>Мировой босс<br><small>'+(wbSlot()?'идёт!':'12:00 / 20:00')+'</small></button><button onclick="gaf()"><b>🏺</b>Артефакты</button><button onclick="go(\'her\')"><b>🦸</b>Герои</button><button onclick="go(\'sum\')"><b>🎴</b>Вербовка</button><button onclick="start(\'arena\')"><b>🤺</b>Арена</button><button onclick="go(\'shop\')"><b>🛒</b>Торговый район</button><button onclick="claim()"><b>💰</b>Доход<br><small id="idl"></small>'+(s>600?'<i class="dot"></i>':'')+'</button>'
+  +''+'</div>'
+  +'<button class="big" onclick="start()">Вызов<br><small style="color:#fff">'+S.ch+' - '+S.st+'</small></button>'}
+ else if(V=='her'){h+=SB()+'<div class="f"><button class="'+(F<0?'on':'')+'" onclick="F=-1;render()">Все</button>'+EL.map((x,k)=>'<button class="'+(F==k?'on':'')+'" onclick="F='+k+';render()">'+x[1]+'</button>').join('')+'</div><div class="g">'
+  +HN.map((x,i)=>i).filter(i=>F<0||el(i)==F).sort(hso).map(i=>S.hs[i]?card(i,'<button onclick="lvup('+i+',1)">+1 · '+fm(lc(i))+'</button><button onclick="sel('+i+')">Подробнее</button>'):card(i)).join('')+'</div>'}
+ else if(V=='team'){h+='<p><b>Состав: '+S.team.length+'/5</b> <small>(порядок = очередь целей)</small></p>'+SB()+'<div class="f"><button class="'+(F<0?'on':'')+'" onclick="F=-1;render()">Все</button>'+EL.map((x,k)=>'<button class="'+(F==k?'on':'')+'" onclick="F='+k+';render()">'+x[1]+'</button>').join('')+'</div><div class="g">'
+  +HN.map((x,i)=>i).filter(i=>S.hs[i]&&(F<0||el(i)==F)).sort(hso).map(i=>card(i,'<button class="'+(S.team.includes(i)?'p':'')+'" onclick="tg('+i+')">'+(S.team.includes(i)?'✔ В бою':'Выбрать')+'</button>')).join('')+'</div><button class="p" onclick="start(B?B.mode:\'camp\')">Подтвердить</button>'}
+ else if(V=='bat'){h+='<div id="bf">'+bat()+'</div>'+(B.mode=='story'&&B.end==1?'<button class="p" style="width:100%" onclick="gr()">Продолжить сюжет ▶</button>':'')+'<div class="row"><button class="p" onclick="B.run=true;render()"'+(B.run&&!B.end?' disabled':'')+'>'+(B.end?'—':'Начать')+'</button><button onclick="start(B.mode)">'+(B.end?'Ещё раз':'Сбросить')+'</button><button class="'+(B.auto?'on':'')+'" onclick="B.auto=!B.auto;if(B.auto)B.run=true;render()">Повтор: '+(B.auto?'вкл':'выкл')+'</button><button onclick="go(\'team\')">Настроить состав</button></div>'}
+ else if(V=='sum'){h+='<p>Призыв: 🎫 1 или 💎 150. UR гарантирован каждые 200 попыток (сейчас '+S.pity+'/200). Шанс UR: '+S.ur+'%, SSR: '+S.ssr+'%, SR: '+S.sr+'%. Копии героев повышают звёзды.</p><div class="row"><button class="p" onclick="pull(1)">Призвать ×1</button><button class="p" onclick="pull(10)">Призвать ×10</button></div><div class="g">'+last.map(i=>card(i)).join('')+'</div>'}
+ else if(V=='hd')h+=HD();
+ else if(V=='inv')h+=IV();
+ else if(V=='ev')h+=EV();
+ else if(V=='pf')h+=PF();
+ else if(V=='inf')h+=INF();
+ else if(V=='sc')h+=SC();
+ else if(V=='dm')h+=DM();
+ else if(V=='ps')h+=PS();
+ else if(V=='ev2')h+=EV2();
+ else if(V=='wb')h+=WB();
+ else if(V=='af')h+=AF();
+ else if(V=='rs')h+=RS();
+ else if(V=='story'){h+='<p><b>📖 Хроники Печати</b><br><small>Глава '+Math.min(S.sc+1,ST.length)+' из '+ST.length+'</small></p>'+ST.map((c,k)=>k<=S.sc?'<button style="width:100%;margin:4px 0;text-align:left" class="'+(k==S.sc?'p':'')+'" onclick="rd('+k+')">'+(k<S.sc?'✔ ':'▶ ')+c[0]+'</button>':'<button style="width:100%;margin:4px 0;text-align:left" disabled>🔒 Глава '+(k+1)+'</button>').join('')+(S.sc>=ST.length?'<div class="n">Первая книга пройдена. Новые главы появятся позже.</div>':'')}
+ else if(V=='read'){const c=ST[R.c],l=c[1][R.i];h+='<small>'+c[0]+'</small>';
+ if(R.end)h+='<div class="n"><b>Глава завершена!</b><br>'+(R.rp?'Вы перечитали главу.':'Награда: 💎 '+c[2].g+' и снаряжение')+'</div><button class="p" onclick="gs()">К главам</button>';
+ else if(typeof l[0]=='number')h+='<div class="n" style="text-align:center"><div style="font-size:48px">⚔️</div><b>Путь преграждают Проклятия</b><br><small>Соберите сильный отряд</small></div><button class="p" style="width:100%" onclick="bt('+l[0]+','+l[1]+')">В бой</button>';
+ else h+='<div class="n" style="min-height:140px"><div style="font-size:48px">'+l[1]+'</div><b>'+l[0]+'</b><p style="font-size:17px">'+l[2]+'</p></div><button class="p" style="width:100%" onclick="nx()">Дальше ▶</button><small>Шаг '+(R.i+1)+' из '+c[1].length+'</small>'}
+ else if(V=='shop'){const r=ir();h+='<div class="row"><button onclick="if(S.gems>=50){S.gems-=50;S.gold+='+r[1]*1200+';save();render()}">💎 50 → <i class="cn"></i> '+fm(r[1]*1200)+'</button><button onclick="if(S.gold>=200){S.gold-=200;S.cash+='+r[0]*600+';save();render()}"><i class="cn"></i> 200 → 💵 '+fm(r[0]*600)+'</button><button onclick="if(S.gems>=150){S.gems-=150;S.tk++;save();render()}">💎 150 → 🎫 1</button><button onclick="buy(0)"><i class="cn"></i> 800 → снаряжение</button><button onclick="buy(1)">💎 300 → снаряжение (от редкого)</button></div><p><b>Осколки SSR</b> <small>60 шт. = 1 копия героя. 💎 25 за осколок.</small></p>'+SSR.map(i=>'<div class="u">'+HE[i]+' '+HN[i]+' · '+(S.sh[i]||0)+'/60 <button onclick="bs('+i+',1)">+1</button> <button onclick="bs('+i+',10)">+10</button></div>').join('')}
+ $('main').innerHTML=h;upd()}
+function upd(){$('r1').textContent=fm(S.cash);$('r2').textContent=fm(S.gold);$('r3').textContent=fm(S.gems);$('r4').textContent=fm(S.tk);
+ if($('idl')){const s=Math.min((Date.now()-S.it)/1000,28800);$('idl').textContent=new Date(s*1000).toISOString().substr(11,8)}
+ Cloud.paint()}
+/* ═══════════ ОНЛАЙН-СЛОЙ: окна, облачные сохранения, аккаунт ═══════════ */
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sigOf=j=>j.replace(/"ls":\d+,?/,'');
+const tm=t=>t?new Date(t).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';
+
+/* Окно сообщений и подтверждений: Ui.ask(заголовок, html, [{t:'Текст',v:значение,c:'p'}]) -> Promise<значение> */
+const Ui={q:Promise.resolve(),
+ ask(title,html,btns){
+  const p=this.q.then(()=>new Promise(res=>{
+   $('ovt').textContent=title;$('ovb').innerHTML=html;
+   const f=$('ovf');f.innerHTML='';
+   btns.forEach(b=>{const e=document.createElement('button');e.type='button';e.textContent=b.t;if(b.c)e.className=b.c;e.onclick=()=>{$('ov').hidden=true;res(b.v)};f.appendChild(e)});
+   $('ov').hidden=false}));
+  this.q=p;return p}};
+
+/* Облако: таблица public.saves, одна строка на игрока (user_id), защита RLS.
+   Каждая запись идёт с проверкой номера версии (revision), поэтому две вкладки или два
+   устройства не перезапишут друг друга молча: при расхождении игра спросит, какую версию оставить. */
+const Cloud={sb:null,user:null,rev:0,cur:'',pushed:'',p:null,conflict:0,timer:0,last:0,fail:0,at:0,tries:[],
+ init(){
+  if(!window.supabase||!window.supabase.createClient)return false;
+  this.sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+  return true},
+ nick(){const u=this.user;return u?((u.user_metadata&&u.user_metadata.nickname)||(u.email||'').split('@')[0]||'Игрок'):''},
+ key(){return'mb2u_'+this.user.id},
+ dirty(){return this.cur!==this.pushed},
+ cacheGet(){try{const c=JSON.parse(localStorage.getItem(this.key()));return c&&c.data?c:null}catch(e){return null}},
+ cache(j){try{localStorage.setItem(this.key(),'{"rev":'+this.rev+',"dirty":'+this.dirty()+',"data":'+j+'}')}catch(e){}},
+ adopt(rev,clean){const j=JSON.stringify(S);this.rev=rev;this.cur=sigOf(j);this.pushed=clean?this.cur:'';this.conflict=0;this.fail=0;this.tries=[];this.cache(j)},
+ stage(j){this.cur=sigOf(j);this.cache(j);if(this.dirty())this.plan()},
+ plan(){
+  if(this.timer||this.p||this.conflict||!this.user)return;
+  const gap=this.fail?Math.min(60000,5000*Math.pow(2,this.fail)):6000;
+  this.timer=setTimeout(()=>{this.timer=0;this.push()},Math.max(2500,this.last+gap-Date.now()));
+  this.paint()},
+ push(force){
+  if(!this.user||this.conflict)return Promise.resolve();
+  if(this.p)return this.p;
+  if(!force&&!this.dirty())return Promise.resolve();
+  clearTimeout(this.timer);this.timer=0;
+  this.p=this.run().then(()=>{this.p=null;if(this.dirty()&&!this.conflict)this.plan();this.paint()});
+  this.paint();return this.p},
+ async run(){
+  const j=JSON.stringify(S),snap=JSON.parse(j),sig=sigOf(j),t=this.sb.from('saves');let cf=0,nr=0;
+  if(snap.ls){this.tries.push(snap.ls);if(this.tries.length>20)this.tries.shift()}
+  try{
+   if(!this.rev){
+    const r=await t.insert({user_id:this.user.id,data:snap,revision:1}).select('revision').single();
+    if(r.error){if(r.error.code==='23505')cf=1;else throw r.error}else nr=r.data.revision;
+   }else{
+    const r=await t.update({data:snap,revision:this.rev+1}).eq('user_id',this.user.id).eq('revision',this.rev).select('revision');
+    if(r.error)throw r.error;
+    if(r.data&&r.data.length)nr=r.data[0].revision;else cf=1;
+   }
+  }catch(e){this.fail++}
+  this.last=Date.now();
+  if(nr){this.rev=nr;this.pushed=sig;this.fail=0;this.at=Date.now();this.tries=[];this.cache(JSON.stringify(S))}
+  else if(cf){this.conflict=1;this.paint();this.resolve()}},
+ async resolve(){
+  let row=null;
+  for(;;){
+   try{const r=await this.sb.from('saves').select('data,revision,updated_at').eq('user_id',this.user.id).maybeSingle();if(r.error)throw r.error;row=r.data;break}
+   catch(e){await Ui.ask('Не удалось проверить облако','<p>Облачное сохранение изменилось, но проверить его сейчас не удалось: '+esc(Auth.msgOf(e))+'</p>',[{t:'Повторить',v:1,c:'p'}])}
+  }
+  const cl=row?norm(row.data):null;
+  /* в облаке лежит наша же запись (ответ сервера потерялся по пути): просто продолжаем */
+  if(cl&&this.tries.includes(cl.ls)){this.rev=row.revision;this.pushed='';this.conflict=0;this.fail=0;this.push(true);return}
+  const bad=row&&!cl,
+   body='<p>'+(bad?'Данные в облаке повреждены.':'Прогресс в облаке изменился после вашей последней синхронизации (другое устройство или вторая вкладка). Выберите, какой версии доверять; вторая будет потеряна.')+'</p>'
+    +(cl?'<div class="u"><b>Облако</b>: профиль ур. '+cl.pl+' · сохранено '+tm(row.updated_at)+'</div>':'')
+    +'<div class="u"><b>Это устройство</b>: профиль ур. '+S.pl+' · '+tm(S.ls)+'</div>',
+   btns=(cl?[{t:'Взять облачное',v:'c'}]:[]).concat([{t:bad?'Перезаписать облако':'Оставить это',v:'l',c:'p'}]),
+   k=await Ui.ask('⚠️ Конфликт сохранений',body,btns);
+  if(k==='c'){S=cl;B=null;R=null;V='home';this.adopt(row.revision,true);msg='Загружено облачное сохранение.';render()}
+  else{this.rev=row?row.revision:0;this.pushed='';this.conflict=0;this.fail=0;this.push(true)}},
+ async manual(){save();this.fail=0;await this.push(true);this.paint()},
+ paint(){
+  let k='',a='',b='';
+  if(this.user){
+   if(this.conflict){k='c';a='⚠️';b='Конфликт сохранений — выберите версию'}
+   else if(this.p){k='s';a='⏳';b='Сохранение…'}
+   else if(this.fail){k='e';a='⚠️';b='Нет связи с облаком — повторим автоматически'}
+   else if(this.dirty()){k='w';a='☁️…';b='Изменения ждут отправки в облако'}
+   else{k='o'+this.at;a='☁️✓';b=this.at?'Сохранено в облаке в '+new Date(this.at).toLocaleTimeString('ru-RU'):'Загружено из облака'}
+  }
+  [['cs',a],['cs2',b]].forEach(x=>{const e=$(x[0]);if(e&&e.dataset.k!==k){e.dataset.k=k;e.textContent=x[1];if(x[0]=='cs')e.title=b}})}};
+
+/* Аккаунт: вход, регистрация, выход, загрузка сохранения игрока */
+const Auth={mode:'in',busy:0,leaving:0,
+ tab(m){const up=m=='up';this.mode=m;$('tab-in').className=up?'':'on';$('tab-up').className=up?'on':'';$('g-nick').hidden=!up;$('g-pass2').hidden=!up;$('au-pass').autocomplete=up?'new-password':'current-password';$('au-go').textContent=up?'Создать аккаунт':'Войти';this.say('')},
+ say(t,info){const e=$('au-msg');e.hidden=!t;e.className=info?'n':'er';e.textContent=t||''},
+ form(){$('au-st').hidden=true;$('au-form').hidden=false;$('gw').hidden=true;$('auth').hidden=false},
+ screen(t,h,btns){
+  $('au-form').hidden=true;const s=$('au-st');s.hidden=false;
+  s.innerHTML='<h3 style="text-align:center">'+esc(t)+'</h3><div>'+h+'</div><div class="f" id="au-b" style="margin-top:12px"></div>';
+  (btns||[]).forEach(b=>{const e=document.createElement('button');e.type='button';e.textContent=b.t;if(b.c)e.className=b.c;e.onclick=b.f;$('au-b').appendChild(e)});
+  $('gw').hidden=true;$('auth').hidden=false},
+ msgOf(e){
+  const c=String((e&&(e.code||e.error_code))||''),m=String((e&&e.message)||e||''),a=c+' '+m;
+  if(c==='PGRST205'||c==='42P01'||(/saves/i.test(m)&&/schema cache|does not exist/i.test(m)))return'таблица public.saves не найдена — выполните файл supabase-setup.sql в SQL Editor проекта Supabase.';
+  if(c==='42501'||/row-level security|permission denied/i.test(m))return'нет доступа к таблице saves — выполните supabase-setup.sql целиком (политики и GRANT).';
+  if(c==='invalid_credentials'||/invalid login credentials/i.test(m))return'Неверный email или пароль.';
+  if(c==='email_not_confirmed'||/email not confirmed/i.test(m))return'Email не подтверждён. Откройте письмо от Supabase, перейдите по ссылке и затем войдите.';
+  if(c==='user_already_exists'||/already registered|already been registered/i.test(m))return'Этот email уже зарегистрирован. Перейдите на вкладку «Вход».';
+  if(c==='weak_password'||/password should|weak password/i.test(a))return'Пароль слишком простой или короткий (нужно минимум 6 символов).';
+  if(c==='signup_disabled'||/signups? (not allowed|are disabled)|signup is disabled/i.test(m))return'Регистрация новых игроков отключена в настройках проекта Supabase.';
+  if(/email_address_invalid|invalid email|unable to validate email/i.test(a))return'Некорректный адрес email.';
+  if(/rate.?limit|too many|over_.*_rate_limit/i.test(a))return'Слишком много попыток. Подождите минуту и повторите.';
+  if(/invalid api key|no api key|apikey/i.test(m))return'Неверный ключ SUPABASE_ANON_KEY. Проверьте ключ в начале скрипта.';
+  if(/failed to fetch|networkerror|network request failed|load failed/i.test(m)||(e&&e.name==='AuthRetryableFetchError'))return'Нет связи с сервером. Проверьте интернет и адрес SUPABASE_URL.';
+  return m||'Неизвестная ошибка.'},
+ async init(){
+  const reload=[{t:'Обновить',c:'p',f:()=>location.reload()}];
+  if(!CFG_OK)return this.screen('Нужно подключить Supabase','<p>Откройте <b>magic-battle.html</b> в текстовом редакторе и вставьте свои <b>SUPABASE_URL</b> и <b>SUPABASE_ANON_KEY</b> в самом начале скрипта (там есть подсказка). Подробности — в README.txt.</p>',[{t:'Я вставил ключи — обновить',c:'p',f:()=>location.reload()}]);
+  if(KEY_SECRET)return this.screen('Небезопасный ключ','<p>В <b>SUPABASE_ANON_KEY</b> вставлен <b>секретный</b> ключ (secret / service_role). Он даёт полный доступ к базе и не должен попадать в файл игры. Возьмите <b>публичный</b> ключ (Publishable или anon) и замените его.</p>',[]);
+  if(!Cloud.init())return this.screen('Не загрузился Supabase SDK','<p>Игре нужен интернет, чтобы загрузить библиотеку Supabase. Проверьте соединение и обновите окно.</p>',reload);
+  Cloud.sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&Cloud.user&&!this.leaving){this.leaving=1;setTimeout(()=>location.reload(),0)}});
+  this.screen('Проверяем вход…','<p style="text-align:center">⏳</p>');
+  let u=null;try{const r=await Cloud.sb.auth.getSession();u=r.data&&r.data.session&&r.data.session.user}catch(e){}
+  if(u)this.enter(u);else{this.tab('in');this.form()}},
+ async submit(ev){
+  ev.preventDefault();
+  if(this.busy)return;
+  const up=this.mode=='up',mail=$('au-mail').value.trim(),pass=$('au-pass').value;let nick='';
+  if(!/^\S+@\S+\.\S+$/.test(mail))return this.say('Введите корректный email.');
+  if(pass.length<6)return this.say('Пароль должен быть не короче 6 символов.');
+  if(up){
+   nick=$('au-nick').value.trim().replace(/\s+/g,' ');
+   if(nick.length<3||nick.length>20)return this.say('Имя героя: от 3 до 20 символов.');
+   if($('au-pass2').value!==pass)return this.say('Пароли не совпадают.');
+  }
+  this.busy=1;this.say('');$('au-go').disabled=true;$('au-go').textContent='Подождите…';
+  let user=null;
+  try{
+   if(up){
+    const r=await Cloud.sb.auth.signUp({email:mail,password:pass,options:{data:{nickname:nick}}});
+    if(r.error)throw r.error;
+    const u=r.data&&r.data.user;
+    if(u&&Array.isArray(u.identities)&&!u.identities.length)throw{code:'user_already_exists'};
+    if(r.data&&r.data.session)user=r.data.session.user;
+    else{this.tab('in');$('au-mail').value=mail;$('au-pass').value='';this.say('Аккаунт создан. Мы отправили письмо на '+mail+' — подтвердите адрес по ссылке и войдите.',1)}
+   }else{
+    const r=await Cloud.sb.auth.signInWithPassword({email:mail,password:pass});
+    if(r.error)throw r.error;
+    user=r.data.user||(r.data.session&&r.data.session.user);
+   }
+  }catch(e){this.say(this.msgOf(e))}
+  this.busy=0;$('au-go').disabled=false;$('au-go').textContent=this.mode=='up'?'Создать аккаунт':'Войти';
+  if(user)this.enter(user)},
+ legacy(){try{return norm(JSON.parse(localStorage.getItem('mb2')))}catch(e){return null}},
+ async enter(user){
+  Cloud.user=user;
+  this.screen('Загрузка сохранения…','<p style="text-align:center">⏳ '+esc(Cloud.nick())+'</p>');
+  let row=null;
+  try{const r=await Cloud.sb.from('saves').select('data,revision,updated_at').eq('user_id',user.id).maybeSingle();if(r.error)throw r.error;row=r.data}
+  catch(e){return this.screen('Не удалось загрузить сохранение','<p>'+esc(this.msgOf(e))+'</p>',[{t:'Повторить',c:'p',f:()=>this.enter(user)},{t:'Выйти из аккаунта',f:()=>this.logout(1)}])}
+  const c=Cloud.cacheGet(),cn=c&&c.dirty?norm(c.data):null;let st=null,rev=0,clean=false;
+  if(row){
+   const cl=norm(row.data);rev=row.revision;
+   if(!cl){
+    const ok=await Ui.ask('Облачное сохранение повреждено','<p>Данные в облаке не похожи на сохранение игры.'+(cn?' На этом устройстве есть локальная копия — её можно использовать.':' Можно начать заново; повреждённые данные будут перезаписаны.')+'</p>',[{t:'Выйти',v:0},{t:cn?'Взять локальную копию':'Начать заново',v:1,c:'p'}]);
+    if(!ok)return this.logout(1);
+    st=cn||def();
+   }else if(!cn){st=cl;clean=true}
+   else if(c.rev===row.revision)st=cn;
+   else if(cn.ls===cl.ls){st=cl;clean=true}
+   else{
+    const k=await Ui.ask('Какое сохранение взять?','<p>На этом устройстве остались несохранённые изменения, а облако с тех пор изменилось.</p><div class="u"><b>Облако</b>: профиль ур. '+cl.pl+' · '+tm(row.updated_at)+'</div><div class="u"><b>Это устройство</b>: профиль ур. '+cn.pl+' · '+tm(cn.ls)+'</div>',[{t:'Облачное',v:'c'},{t:'С этого устройства',v:'l',c:'p'}]);
+    if(k==='l')st=cn;else{st=cl;clean=true}
+   }
+  }else{
+   st=cn;
+   if(!st){const lg=this.legacy();if(lg&&await Ui.ask('Найден прогресс на этом устройстве','<p>Раньше игра хранила прогресс прямо в браузере (профиль ур. <b>'+lg.pl+'</b>). Перенести его в аккаунт <b>'+esc(Cloud.nick())+'</b>? Локальная копия останется нетронутой.</p>',[{t:'Начать с нуля',v:0},{t:'Перенести в аккаунт',v:1,c:'p'}]))st=lg}
+   if(!st)st=def();
+  }
+  S=st;if(!S.ls)S.ls=Date.now();B=null;R=null;V='home';
+  Cloud.adopt(rev,clean);if(Cloud.dirty())Cloud.push();
+  startGame()},
+ async logout(skip){
+  if(this.leaving)return;this.leaving=1;
+  this.screen('Выходим…','<p style="text-align:center">⏳ Сохраняем прогресс</p>');
+  if(!skip&&PLAY){save();PLAY=false;await Promise.race([Cloud.push(true),new Promise(r=>setTimeout(r,6000))])}
+  const keep=skip||Cloud.dirty(),uid=Cloud.user&&Cloud.user.id;
+  try{const r=await Cloud.sb.auth.signOut();if(r&&r.error)throw r.error}
+  catch(e){try{Object.keys(localStorage).filter(k=>/^sb-.+-auth-token/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(x){}}
+  if(!keep&&uid){try{localStorage.removeItem('mb2u_'+uid)}catch(e){}}
+  location.reload()}};
+
+/* Запуск игры после входа и загрузки сохранения */
+function startGame(){
+ $('auth').hidden=true;$('gw').hidden=false;PLAY=true;
+ const off=Math.min((Date.now()-S.it)/1000,28800),o2=(Date.now()-(S.ls||Date.now()))/1000;
+ if(S.bg&&o2>10){let g=Math.min(500,o2/2|0);while(g--)bg();msg='Авто-кампания прошла, пока вас не было. '}
+ if(off>600)msg=(msg||'')+'Накопился доход ('+Math.floor(off/60)+' мин), заберите его на главной.';
+ render()}
+/* Дослать несохранённое при сворачивании, закрытии окна и возвращении сети */
+addEventListener('online',()=>{if(PLAY)Cloud.push()});
+addEventListener('pagehide',()=>{if(PLAY){save();Cloud.push()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&PLAY){save();Cloud.push()}});
+let q=0,bgA=0;setInterval(()=>{if(!PLAY)return;if(B&&B.run&&!B.end&&V=='bat'){acc+=.1*S.spd;let k=0;while(acc>=.5&&!B.end&&k++<20){acc-=.5;rnd()}if(B.end)render();else $('bf').innerHTML=bat()}
+ if(S.bg&&!(B&&B.run&&!B.end)){bgA+=.1*S.spd;if(bgA>=2){bgA=0;bg();if(V=='home')render()}}wbTick();if(V=='wb'&&q%10==0)render();upd();if(++q%50==0)save()},100);
+Auth.init();
+</script></body></html>
