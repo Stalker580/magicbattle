@@ -45,6 +45,87 @@ small,label{color:var(--mu);font-size:13px;display:block}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
 .er{border:1px solid #d94b4b;background:rgba(217,75,75,.12);border-radius:8px;padding:8px;margin-top:10px;font-size:14px}
 .cn{display:inline-block;width:1em;height:1em;box-sizing:border-box;border-radius:50%;border:1px solid #9a6a10;background:radial-gradient(circle at 35% 30%,#fff1a8,#e8b53a 55%,#b9801a);vertical-align:-.13em}
+/* ═══ 1.1.0: шапка игрока, карта-меню, чат, топ, сообщение об обновлении ═══ */
+.w.home{max-width:1180px}
+#top{align-items:center;justify-content:flex-start;gap:10px 14px;margin-bottom:10px;color:#e8ecff}
+#top i{font-style:normal}
+.pb{display:flex;align-items:center;gap:12px;cursor:pointer;min-width:0;flex:1 1 280px;max-width:440px;padding:6px 22px 6px 6px;border-radius:44px 14px 14px 44px;background:linear-gradient(100deg,#1d2556,#0f1638 75%);border:1px solid #3d68b0;box-shadow:0 0 16px rgba(70,140,255,.28)}
+.av{position:relative;flex:none;width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:31px;background:radial-gradient(circle at 40% 30%,#4d3d92,#1a1440);border:3px solid #e2b04a;box-shadow:0 0 12px rgba(226,176,74,.55)}
+.av b{position:absolute;right:-5px;bottom:-5px;min-width:22px;height:22px;padding:0 4px;box-sizing:border-box;border-radius:11px;background:#10173a;border:1px solid #6aa7ff;color:#cfe3ff;font-size:11px;line-height:20px;text-align:center}
+.pn{min-width:0;flex:1}
+.pn>div:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.vp{color:#ffd36b}
+.xp{height:6px;margin-top:6px;border-radius:3px;background:#080d2a;overflow:hidden;border:1px solid #26336e}
+.xp s{display:block;height:100%;background:linear-gradient(90deg,#e8a22b,#ffd36b)}
+.hud{display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px;margin-left:auto;padding:10px 18px;border-radius:14px 44px 44px 14px;background:linear-gradient(100deg,#0f1638,#1d2556);border:1px solid #3d68b0;box-shadow:0 0 16px rgba(70,140,255,.28);white-space:nowrap}
+.hud button{padding:4px 9px;background:#3a2330;border:1px solid #8a4a3a;color:#ffd7c4}
+.scw{container-type:inline-size}
+.sc{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#0b0f2a var(--scene) center/cover no-repeat;border:1px solid #2c3f7a;box-shadow:0 8px 30px rgba(0,0,0,.45);color:#fff}
+.nd{position:absolute;left:calc(var(--x)*1%);top:calc(var(--y)*1%);transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;width:11cqw;padding:0;border:0;border-radius:0;background:none;color:#fff;text-align:center;line-height:1.1}
+.nd i{position:relative;display:flex;align-items:center;justify-content:center;width:5.3cqw;height:5.3cqw;font-style:normal;font-size:2.6cqw;border-radius:50%;background:radial-gradient(circle at 50% 30%,#2a4690,#0c1536 78%);border:.24cqw solid #4fc3ff;box-shadow:0 0 1.2cqw rgba(79,195,255,.6),inset 0 0 1cqw rgba(79,195,255,.28);transition:transform .12s}
+.nd.on{background:none;border:0}
+.nd:hover i,.nd:focus-visible i{transform:scale(1.1)}
+.nd span{margin-top:.5cqw;font-size:max(10px,1.12cqw);font-weight:700;text-shadow:0 1px 3px #000,0 0 7px #000}
+.nd small{display:block;margin-top:.15cqw;color:#ffd36b;font-size:max(9px,.95cqw)}
+.nd.on i{border-color:#ffc94a;box-shadow:0 0 1.6cqw rgba(255,201,74,.85),inset 0 0 1cqw rgba(255,201,74,.3);animation:ndp 1.8s ease-in-out infinite}
+@keyframes ndp{50%{box-shadow:0 0 2.4cqw rgba(255,201,74,1),inset 0 0 1.2cqw rgba(255,201,74,.45)}}
+.sc .dot{position:absolute;display:flex;align-items:center;justify-content:center;top:0;right:0;width:max(10px,1.2cqw);height:max(10px,1.2cqw);border-radius:50%;background:#e33;border:1px solid #fff;box-shadow:0 0 6px #e33}
+.inc{position:absolute;left:2%;bottom:16%;display:flex;align-items:center;gap:.9cqw;padding:.7cqw 1.5cqw .7cqw .8cqw;border-radius:1cqw;background:linear-gradient(#232b58,#121838);border:1px solid #4a68a8;color:#fff;text-align:left;font-size:max(12px,1.25cqw)}
+.inc em{font-style:normal;font-size:2.6cqw}
+.inc small{margin:0;color:#ffd36b;font-size:max(11px,1.1cqw)}
+.cb{position:absolute;left:2%;bottom:3.5%;width:32%;display:flex;gap:.8cqw}
+.cb button{background:linear-gradient(#232b58,#121838);border:1px solid #4a68a8;color:#fff;border-radius:1cqw;padding:.5cqw 1cqw;font-size:max(12px,1.2cqw)}
+.cbt{position:relative;flex:1;min-width:0;display:flex;align-items:center;gap:.8cqw;text-align:left}
+.cbt em{font-style:normal;font-size:1.8cqw}
+.cbt span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#b9c6ee}
+.cbt b{min-width:1.8cqw;padding:0 .5cqw;border-radius:1cqw;background:#e33;color:#fff;font-size:max(10px,1cqw);text-align:center}
+.cbm{font-size:1.8cqw}
+.chal{position:absolute;right:2%;bottom:4%;width:15%;padding:.9cqw .5cqw;border-radius:.9cqw;background:linear-gradient(#e2433f,#9c1620);border:.22cqw solid #ff7d70;color:#fff;font-weight:800;font-size:max(15px,2cqw);line-height:1.15;box-shadow:0 0 1.8cqw rgba(255,70,70,.55);text-shadow:0 2px 4px #5a0a10}
+.chal small{color:#fff;font-size:max(12px,1.35cqw);font-weight:600}
+.chal:hover{filter:brightness(1.12)}
+@container (max-width:720px){
+ .sc{aspect-ratio:auto;min-height:560px;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:14px 4px;padding:16px 4px 190px}
+ .nd{position:static;transform:none;width:80px}
+ .nd i{width:58px;height:58px;font-size:28px;border-width:2px}
+ .nd span{font-size:12px;margin-top:4px}.nd small{font-size:10px}
+ .nd.on i{animation:none}
+ .sc .dot{width:12px;height:12px}
+ .inc{left:3%;bottom:12px;font-size:13px;gap:8px;padding:6px 14px 6px 8px;border-radius:10px}
+ .inc em{font-size:26px}.inc small{font-size:12px}
+ .cb{left:3%;right:3%;width:auto;bottom:74px;gap:8px}
+ .cb button{font-size:14px;padding:8px 10px;border-radius:10px}.cbt em{font-size:20px}.cbm{font-size:20px}.cbt b{font-size:11px;min-width:20px}
+ .chal{right:3%;bottom:12px;width:46%;padding:10px 6px;font-size:20px;border-width:2px;border-radius:10px}.chal small{font-size:13px}
+}
+@media (max-width:640px){
+ .pb{flex-basis:100%;max-width:none}
+ .hud{width:100%;margin-left:0;box-sizing:border-box;border-radius:14px;justify-content:space-between;gap:4px 6px;padding:8px 10px;font-size:13px}
+ .hud button{padding:3px 7px}
+}
+.rem{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:var(--tx)}
+.rem input{width:auto}
+.upn{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:#1d2556;color:#fff;border:1px solid #6aa7ff;box-shadow:0 4px 18px rgba(0,0,0,.45);font-size:14px;max-width:calc(100vw - 20px)}
+.chl{height:min(54vh,440px);overflow-y:auto;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px;margin:8px 0}
+.cm{margin:6px 0;width:fit-content;max-width:88%;padding:5px 10px;border-radius:12px;background:var(--bar);overflow-wrap:anywhere}
+.cm.me{margin-left:auto;background:var(--ac);color:#fff}
+.cm b{font-size:13px}
+.cm small{display:inline;margin-left:8px;color:inherit;opacity:.65;font-size:11px}
+.chf{display:flex;gap:6px}
+.chf input{flex:1}
+.tr{display:flex;align-items:center;gap:10px;padding:6px 10px;border:1px solid var(--bd);border-radius:10px;margin:5px 0;background:var(--card)}
+.tr.me{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
+.tr .rk{width:34px;text-align:center;font-weight:800}
+.tr .ta{font-size:26px}
+.tr .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.tr .nm small{font-weight:400}
+.tr .vl{font-weight:800;white-space:nowrap}
+button.av2{font-size:26px;padding:4px 10px}
+.psl{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}
+.ps{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:6px 2px;text-align:center;min-width:0;overflow:hidden}
+.ps span{display:block;font-size:24px;line-height:1.2}
+.ps small{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ps.e{opacity:.45;border-style:dashed;display:flex;align-items:center;justify-content:center;font-size:12px;min-height:56px}
+.pk{max-height:260px;overflow:auto;border:1px solid var(--bd);border-radius:8px;padding:4px;margin-bottom:8px}
+.u.on{border-color:var(--ac)}
 </style></head>
 <body>
 <div class="w" id="gw" hidden><div id="top"></div><main id="main"></main></div>
@@ -71,14 +152,18 @@ small,label{color:var(--mu);font-size:13px;display:block}
      <label for="au-pass2">Повторите пароль</label>
      <input id="au-pass2" type="password" autocomplete="new-password">
     </div>
+    <label class="rem" for="au-rem"><input id="au-rem" type="checkbox" checked> Запомнить меня на этом устройстве</label>
     <button id="au-go" class="p" style="width:100%;margin-top:12px">Войти</button>
    </form>
    <div id="au-msg" hidden></div>
-   <p style="text-align:center"><small>Прогресс хранится в облаке и привязан к вашему аккаунту.</small></p>
+   <p style="text-align:center"><small>Прогресс хранится в облаке и привязан к вашему аккаунту.<br>Версия <span id="au-ver"></span></small></p>
   </div>
   <div id="au-st" hidden></div>
  </div>
 </div>
+
+<!-- Сообщение о новой версии -->
+<div id="upn" class="upn" hidden></div>
 
 <!-- Окно сообщений и подтверждений -->
 <div id="ov" class="ov" hidden><div class="mb"><h3 id="ovt"></h3><div id="ovb"></div><div id="ovf" class="f" style="margin-top:12px"></div></div></div>
@@ -104,6 +189,8 @@ const SUPABASE_URL='https://icreauoptaorikkerpob.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_eaJRwnb_6mQRLr3OVg5hXQ_pAB8ciQP';
 
 /* ——— ниже ничего менять не нужно ——— */
+const VERSION='1.1.0';   // версия игры: при выпуске обновления увеличивайте номер, у игроков появится кнопка «Обновить»
+try{document.getElementById('au-ver').textContent=VERSION}catch(e){}
 const CFG_OK=/^https?:\/\/\S+$/.test(SUPABASE_URL)&&SUPABASE_ANON_KEY.length>20&&!/ВАШ/.test(SUPABASE_URL+SUPABASE_ANON_KEY);
 const keyRole=k=>{try{return JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role}catch(e){return''}};
 const KEY_SECRET=/^sb_secret_/.test(SUPABASE_ANON_KEY)||keyRole(SUPABASE_ANON_KEY)==='service_role';
@@ -151,15 +238,11 @@ function PR(L,p){const k=Math.pow(1.02,N());if(!p)return L%5==0?['🎫 5',()=>S.
  return L==30?['осколки UR 100 + мифическое снаряжение',()=>{S.us=(S.us||0)+100;drop(6)}]:L%10==0?['снаряжение от эпического + 💎 500',()=>{drop(4);S.gems+=500}]:L%5==0?['осколки UR 20 + 🎫 5',()=>{S.us=(S.us||0)+20;S.tk+=5}]:L%2==0?['🔹 25 осколков артефактов + 💎 '+(250+L*20),()=>{S.as=(S.as||0)+25;S.gems+=250+L*20}]:['💎 '+(250+L*20),()=>S.gems+=250+L*20]}
 function pcl(L,p){const o=PR(L,p),k=p?'p':'f';if(S.pp>=L*100&&!S.pcl[k][L]&&(!p||S.pb)){S.pcl[k][L]=1;o[1]();save();render()}}
 function pbuy(){if(!S.pb&&S.gems>=7500){S.gems-=7500;S.pb=1;save();render()}}
-function dm1(){start('dem')}
-function gdm(){go('dm')}
+function gdm(){Party.hh='';go('dm');Party.poll(1)}
 function gps(){go('ps')}
 function ddr(){const d=new Date().toDateString();if(S.dr!=d){S.dr=d;S.tk+=10;S.gems+=100;save();render()}}
-function demw(){tq('i',1);const t=++S.dm,r=ir(),u=t%20==0?10:0;S.us=(S.us||0)+u;S.gems+=50+t;S.ks+=15;if(t%3==0)S.tk+=5;if(t%4==0){S.cash+=r[0]*43200;S.gold+=r[1]*43200}msg='Ярус '+t+' пройден: '+(u?'+'+u+' осколков UR, ':'')+'+'+(50+t)+' 💎'}
-function mkD(){const x=mkA().slice(0,2),b=[];for(let j=0;j<4;j++){const u=x[j%x.length];if(u)b.push({...u,nm:'Союзник '+(j+1),em:'🤝',hp:u.mx*.7,mx:u.mx*.7,a:u.a*.7,tr:'',k:0,dr:0,w3:null,w6:null})}return x.concat(b)}
+function demPay(t){tq('i',1);if(t>S.dm)S.dm=t;const r=ir(),u=t%20==0?10:0;S.us=(S.us||0)+u;S.gems+=50+t;S.ks+=15;if(t%3==0)S.tk+=5;if(t%4==0){S.cash+=r[0]*43200;S.gold+=r[1]*43200}msg='Ярус '+t+' пройден: '+(u?'+'+u+' осколков UR, ':'')+'+'+(50+t)+' 💎'}
 function cu(i){if((S.us||0)>=80){S.us-=80;if(S.hs[i])S.hs[i].f=(S.hs[i].f||0)+1;else S.hs[i]={lv:1,s:1,f:0};save();render()}}
-function DM(){const t=S.dm+1,d=new Date().toDateString();let h='<p><b>😈 Демоническая схватка</b><br><small>Командный бой: вы с 2 бойцами (первые в отряде) + 2 союзных игрока, которых ведёт ИИ (бои с живыми игроками пока недоступны). Ярусов пройдено: '+S.dm+' · осколки UR: '+(S.us||0)+'</small></p><button class="p" style="width:100%" onclick="dm1()">Начать ярус '+t+(t%5==0?' (БОСС)':'')+'</button><button style="width:100%;margin:6px 0" '+(S.dr==d?'disabled ':'')+'onclick="ddr()">Ежедневная награда: 🎫 10, 💎 100</button><p><b>Награды ярусов</b></p>';
- for(let j=t+4;j>=t;j--)h+='<div class="u">Ярус '+j+': 💎 '+(50+j)+' · 🔮 15'+(j%20==0?' · осколки UR 10':'')+(j%3==0?' · 🎫 5':'')+(j%4==0?' · сундук дохода 12 ч.':'')+'</div>';return h}
 function PS(){chk();const lv=Math.min(30,Math.floor(S.pp/100));let h='<p><b>🎟️ Пропуск</b> · ур. '+lv+'/30</p><div class="bar"><i style="width:'+(lv>=30?100:S.pp%100)+'%"></i></div><small>Опыт: '+S.pp+' · 100 на уровень, он даётся за задания</small>'+(S.pb?'<div class="n">Премиум-линия открыта</div>':'<button class="p" style="width:100%;margin:6px 0" onclick="pbuy()">Открыть премиум-линию — 💎 7500</button>');
  [[0,TD,S.dt,'Ежедневные задания'],[1,TW,S.wt,'Еженедельные задания']].forEach(a=>{h+='<p><b>'+a[3]+'</b></p>'+a[1].map((x,j)=>{const n=Math.min(a[2].n[x[0]]||0,x[2]);return'<div class="u">'+x[1]+' ('+n+'/'+x[2]+') +'+x[3]+' оп. <button '+(n>=x[2]&&!a[2].c[j]?'class="p" ':'disabled ')+'onclick="tcl('+a[0]+','+j+')">'+(a[2].c[j]?'Получено':'Забрать')+'</button></div>'}).join('')});
  h+='<p><b>Награды пропуска</b></p>';
@@ -179,30 +262,6 @@ function ge2(){go('ev2')}
 function ev2(){start('ev2')}
 function bw(n){const c=10000*n;if(evOn(1)&&(S.ed||0)>=c){S.ed-=c;S.aw=(S.aw||0)+n;save();render()}}
 function EV2(){const on=evOn(1);return'<p><b>🌅 Лабиринт Рассвета</b><br><small>'+(on?'Событие идёт!':'Идёт Пт–Вс через неделю (чередуется с «Испытанием Эха»).')+' Мощь врагов — от 5M.</small><br>🌅 Знаки рассвета: '+(S.ed||0)+' · осколки пробуждения: '+(S.aw||0)+'</p><button class="p" style="width:100%" '+(on?'':'disabled ')+'onclick="ev2()">В бой (+10 🌅, враги посильнее обычных) · '+(10-evN('ev2').length)+'/10 в час</button><p><small>Магазин: осколок пробуждения UR героев — 10 000 🌅. Для пробуждения герой должен быть ★10.</small></p><div class="row"><button '+(on&&(S.ed||0)>=10000?'':'disabled ')+'onclick="bw(1)">Осколок ×1 · 10 000 🌅</button><button '+(on&&(S.ed||0)>=100000?'':'disabled ')+'onclick="bw(10)">×10 · 100 000 🌅</button></div>'}
-const WBN=['Левиафан Бездны','Пожиратель Миров','Безымянный Титан','Колосс Печати'];
-function wbSlot(){const n=new Date(),h=n.getHours();if((h==12||h==20)&&n.getMinutes()<20)return{id:n.toDateString()+h,end:new Date(n.getFullYear(),n.getMonth(),n.getDate(),h,20).getTime()};return null}
-function wbD(){let p=0;S.team.filter(i=>S.hs[i]).forEach(i=>{const a=stt(i)[0];p+=a*(1+(.3+.05*(S.hs[i].ab||[1])[0])/3)});return p*120*(1+.03*AL(4))}
-function lootbox(){const L=['💎 500','🎫 10'];S.gems+=500;S.tk+=10;L.push(inm(drop(4)));S.as=(S.as||0)+40;L.push('🔹 осколки артефактов ×40');
- for(let k=0;k<3;k++){const r=Math.random();if(r<.3){const s=SSR[Math.random()*SSR.length|0];S.sh[s]=(S.sh[s]||0)+25;L.push('осколки SSR ×25 ('+HN[s]+')')}else if(r<.55){S.us=(S.us||0)+10;L.push('осколки UR ×10')}else if(r<.7){S.aw=(S.aw||0)+1;L.push('осколок пробуждения ×1')}else if(r<.85){S.ks+=200;L.push('🔮 200')}else if(r<.95){S.pp+=100;L.push('опыт пропуска +100')}else L.push(inm(drop(6)))}
- return L}
-function wbPay(w){if(w.cl)return;w.cl=1;if(w.st=='win')msg='🎁 Лутбокс мирового босса: '+lootbox().join(', ');else{const f=Math.min(1,w.td/w.max),r=ir();S.gems+=100+Math.floor(200*f);S.tk+=2;S.ks+=50;S.cash+=r[0]*3600*(.5+f);msg='Босс не повержен ('+Math.floor(f*100)+'% HP). Утешительный приз: 💎 '+(100+Math.floor(200*f))+', 🎫 2, 🔮 50 и доход за час'}save()}
-function wbHit(){const w=S.wb;if(!w||w.st!='act'||w.at||Date.now()>w.end)return;const d=wbD();if(d<=0)return;w.at=Date.now();w.ad=d*(.9+Math.random()*.2);save()}
-function wbTick(){const n=Date.now();let w=S.wb;
- if(w){if(w.at&&n-w.at>=60000){if(w.at<w.end){w.hp-=w.ad;w.td+=w.ad}w.at=0;if(w.hp<=0){w.hp=0;w.st='win'}}if(w.st=='act'&&n>w.end&&!w.at)w.st='lose'}
- const s=wbSlot();
- if(s&&(!w||w.id!=s.id)){if(w&&!w.cl)wbPay(w);const d=Math.max(wbD(),1e3);S.wb=w={id:s.id,end:s.end,nm:WBN[Math.floor(s.end/12e5)%4],max:d*12,hp:d*12,st:'act',cl:0,at:0,ad:0,td:0};save()}
- if(w&&w.st=='act'&&!w.at&&S.wa&&n<w.end)wbHit()}
-function gwb(){go('wb')}
-function wbh(){wbHit();render()}
-function wba(){S.wa=S.wa?0:1;save();render()}
-function wbc(){if(S.wb&&S.wb.st!='act')wbPay(S.wb);render()}
-function WB(){const w=S.wb,s=wbSlot(),n=Date.now();let h='<p><b>🐲 Мировой босс</b><br><small>Появляется в 12:00 и 20:00 (местное время) на 20 минут. Босс не атакует: бейте минуту всей командой, после минуты урон снимается с его HP. Убейте его до конца окна.</small></p>';
- if(!w||(w.cl&&!s))return h+'<div class="n">Босса сейчас нет. Следующий — в 12:00 или 20:00.</div>';
- const on=w.st=='act'&&n<w.end,left=Math.max(0,Math.floor((w.end-n)/1000)),D=wbD();
- h+='<div class="n"><b>'+w.nm+'</b><br>HP: '+fm(w.hp)+' / '+fm(w.max)+'<div class="bar"><i class="r" style="width:'+w.hp/w.max*100+'%"></i></div>Нанесено: '+fm(w.td)+' · '+(on?'осталось '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):w.st=='win'?'повержен!':'время вышло')+'</div>';
- if(on)h+='<p><small>Урон за минуту: ~'+fm(D)+'</small></p>'+(w.at?'<div class="bar"><i style="width:'+Math.min(100,(n-w.at)/600)+'%"></i></div><small>Атака идёт… (можно закрыть вкладку, урон засчитается)</small>':'<button class="p" style="width:100%" onclick="wbh()">Атаковать (1 минута)</button>')+'<button style="width:100%;margin-top:6px" class="'+(S.wa?'on':'')+'" onclick="wba()">Авто-атака: '+(S.wa?'вкл':'выкл')+'</button>';
- if(w.st!='act'&&!w.cl)h+='<button class="p" style="width:100%;margin-top:6px" onclick="wbc()">'+(w.st=='win'?'🎁 Забрать лутбокс':'Забрать утешительный приз')+'</button>';
- return h}
 const nd=x=>(x.sr||0)>=4?'макс':(x.sr?1:2)+'× '+TN[x.sr?x.t:Math.max(0,x.t-1)];
 function fuse(x){if((x.sr||0)>=4)return 0;const n=x.sr?1:2,t=x.sr?x.t:Math.max(0,x.t-1),f=S.inv.filter(y=>y!==x&&y.t==t&&!y.sr).sort((a,b)=>a.l-b.l).slice(0,n);if(f.length<n)return 0;f.forEach(y=>{S.cash+=ref(y);S.inv.splice(S.inv.indexOf(y),1)});x.sr=(x.sr||0)+1;return 1}
 function mg(k){const x=S.inv[k];if(x&&fuse(x)){save();render()}}
@@ -223,7 +282,8 @@ function SB(){return'<div class="f"><small>Сортировка:</small>'+[['i',
 function ask(k,t){if(CK&&CK.k==k&&Date.now()-CK.t<5000){CK=null;return true}CK={k,t:Date.now()};msg=t+' Нажмите кнопку ещё раз в течение 5 секунд.';render();return false}
 const rr=i=>HQ[i],el=i=>HL[i],SSR=HN.map((x,i)=>i).filter(i=>HQ[i]==2);
 const evW=()=>Math.floor(Date.now()/6048e5)%2,evOn=k=>[5,6,0].includes(new Date().getDay())&&evW()==(k||0);
-function mkA(){const x=S.team.filter(i=>S.hs[i]).map(i=>{const[a,h]=stt(i);return{nm:HN[i],em:HE[i],e:el(i),hp:h,mx:h,a,k:(S.hs[i].ab||[1])[0],tr:i>=60&&i<66?URN[i-60][3]:'',dr:awb(S.hs[i]),w3:aw3(i),w6:aw6(i)}});if(x.some(u=>u.tr=='w'))x.forEach(u=>u.dr=Math.min(.8,(u.dr||0)+.25));x.forEach(u=>{if(u.w3&&u.w3[0]=='S')x.forEach(v=>v.dr=Math.min(.8,(v.dr||0)+u.w3[1]))});return x}
+function mkA(){return mkU(S.team.filter(i=>S.hs[i]))}
+function mkU(L){const x=L.map(i=>{const[a,h]=stt(i);return{nm:HN[i],em:HE[i],e:el(i),hp:h,mx:h,a,k:(S.hs[i].ab||[1])[0],tr:i>=60&&i<66?URN[i-60][3]:'',dr:awb(S.hs[i]),w3:aw3(i),w6:aw6(i)}});if(x.some(u=>u.tr=='w'))x.forEach(u=>u.dr=Math.min(.8,(u.dr||0)+.25));x.forEach(u=>{if(u.w3&&u.w3[0]=='S')x.forEach(v=>v.dr=Math.min(.8,(v.dr||0)+u.w3[1]))});return x}
 function bg(){if(!S.team.some(i=>S.hs[i]))return;const sv=B;FM=1;B={mode:'camp',n:N(),run:true,end:0,r:0,auto:0,a:mkA(),b:foes(N(),S.st%10==0)};let g=0;while(!B.end&&g++<100)rnd();B=sv}
 function tb(){S.bg=S.bg?0:1;save();render()}
 function gi(){go('inv')}
@@ -267,16 +327,19 @@ function claim(){const s=Math.min((Date.now()-S.it)/1000,28800),r=ir();S.cash+=s
 function foes(n,boss){const k=Math.pow(1.02,n);return[0,1,2,3,4].map(j=>{const b=boss&&j==4,q=!b&&(boss||n%5<1)&&j==2,m=b?3:q?2:1;return{nm:b?'БОСС':q?'Элита':'Проклятие',em:b?'👹':q?'👿':'👺',e:Math.random()*6|0,hp:250*k*m*(FM||1),mx:250*k*m*(FM||1),a:25*k*(b?1.6:q?1.3:1)}})}
 function start(mode,n0,bs0){mode=mode||'camp';FM=mode=='dem'?3:mode=='ev'?.6:mode=='ev2'?.8:1;if((mode=='ev'||mode=='ev2')&&evN(mode).length>=10){msg=('Лимит событий: 10 боёв в час. Следующий бой через '+Math.ceil((evN(mode)[0]+36e5-Date.now())/6e4)+' мин.');render();return}if((mode=='ev'&&!evOn())||(mode=='ev2'&&!evOn(1))){msg='Событие сейчас не идёт (Пт–Вс, события чередуются по неделям).';render();return}if(mode=='story'&&n0===undefined&&B){n0=B.n;bs0=B.bs}const t=S.team.filter(i=>S.hs[i]);if(!t.length){msg='Соберите отряд';V='her';return render()}
  const n=mode=='story'?n0:mode=='dem'?80+8*(S.dm+1):mode=='inf'?20+3*(S.tr+1):mode=='ev'?70:mode=='ev2'?100:mode=='arena'?N()*(.8+Math.random()*.5):N();
- B={mode,n,bs:bs0,run:false,end:0,r:0,auto:mode!='story'&&B?B.auto:false,a:mode=='dem'?mkD():mkA(),b:evMin(mode,foes(n,mode=='story'?bs0:mode=='ev2'||mode=='inf'&&(S.tr+1)%5==0||mode=='dem'&&(S.dm+1)%5==0||mode=='camp'&&S.st%10==0))};V='bat';render()}
+ B={mode,n,bs:bs0,run:false,end:0,r:0,auto:mode!='story'&&B?B.auto:false,a:mkA(),b:evMin(mode,foes(n,mode=='story'?bs0:mode=='ev2'||mode=='inf'&&(S.tr+1)%5==0||mode=='dem'&&(S.dm+1)%5==0||mode=='camp'&&S.st%10==0))};V='bat';render()}
 const EVMIN=5e6;
 function evMin(mode,f){if(mode!='ev'&&mode!='ev2')return f;const p=f.reduce((s,u)=>s+u.a*3+u.mx/3,0);if(p<EVMIN){const k=EVMIN*1.000001/p;f.forEach(u=>{u.a*=k;u.hp*=k;u.mx*=k})}return f}
-function rnd(){const A=B.a,C=B.b;[[A,C],[C,A]].forEach(p=>p[0].forEach(u=>{if(u.hp<=0)return;const t=p[1].find(v=>v.hp>0);if(t){const d=u.a*(u.tr=='b'?Math.max(1,mu(u.e,t.e)):mu(u.e,t.e))*(.9+Math.random()*.2)*(1-(t.dr||0))*wf(u,t);t.hp-=d;wx(u,t,d,p);if(u.tr=='l')u.hp=Math.min(u.mx,u.hp+d*.25);if(u.tr=='c'){const t2=p[1].find(v=>v.hp>0&&v!=t);if(t2)t2.hp-=d*.6}}if(u.k&&B.r%3==2)p[1].forEach(v=>{if(v.hp>0)v.hp-=u.a*(.3+.05*u.k)*mu(u.e,v.e)})}));
+/* Командный бой (B.pr): весь расчёт раунда идёт на общем зерне случайных чисел, поэтому у всех участников он одинаков;
+   награды и добыча после расчёта берут обычный Math.random */
+function rnd(){if(!B||!B.pr)return rnd0();const o=Math.random;Math.random=B.pr;try{rnd0()}finally{Math.random=o}}
+function rnd0(){const A=B.a,C=B.b;[[A,C],[C,A]].forEach(p=>p[0].forEach(u=>{if(u.hp<=0)return;const t=p[1].find(v=>v.hp>0);if(t){const d=u.a*(u.tr=='b'?Math.max(1,mu(u.e,t.e)):mu(u.e,t.e))*(.9+Math.random()*.2)*(1-(t.dr||0))*wf(u,t);t.hp-=d;wx(u,t,d,p);if(u.tr=='l')u.hp=Math.min(u.mx,u.hp+d*.25);if(u.tr=='c'){const t2=p[1].find(v=>v.hp>0&&v!=t);if(t2)t2.hp-=d*.6}}if(u.k&&B.r%3==2)p[1].forEach(v=>{if(v.hp>0)v.hp-=u.a*(.3+.05*u.k)*mu(u.e,v.e)})}));
  B.r++;A.forEach(u=>{if(u.hp<=0)return;aw3f(u,A,C);if(u.tr=='h')A.forEach(v=>{if(v.hp>0)v.hp=Math.min(v.mx,v.hp+v.mx*.04)});if(u.tr=='b')C.forEach(v=>{if(v.hp>0)v.hp-=v.mx*.03});if(u.tr=='r'&&!B.rv){const d=A.find(v=>v.hp<=0);if(d){d.hp=d.mx*.5;B.rv=1}}});
- const wa=A.some(u=>u.hp>0),wb=C.some(u=>u.hp>0);
+ if(B.pr)Math.random=B.rr;const wa=A.some(u=>u.hp>0),wb=C.some(u=>u.hp>0);
  if(!wb){B.end=1;evUse(B.mode);const k=Math.pow(1.02,N())*(1+.03*AL(2)),bs=B.mode=='camp'&&S.st%10==0?5:1;
-  if(B.mode=='camp'){S.cash+=30*k*bs;S.gold+=8*k*bs;S.gems+=bs>1?20:2;if(bs>1)S.tk++;S.st++;if(S.st>30){S.st=1;S.ch++}}else if(B.mode=='ev2'){S.ed=(S.ed||0)+10;S.gems+=5}else if(B.mode=='dem'){demw()}else if(B.mode=='inf'){infw()}else if(B.mode=='ev'){S.ec=(S.ec||0)+25;S.gems+=5}else if(B.mode=='story'){S.cash+=60*Math.pow(1.02,B.n);S.gems+=10;S.si++}else{S.ar++;S.gems+=15;S.cash+=60*k}
+  if(B.mode=='camp'){S.cash+=30*k*bs;S.gold+=8*k*bs;S.gems+=bs>1?20:2;if(bs>1)S.tk++;S.st++;if(S.st>30){S.st=1;S.ch++}}else if(B.mode=='ev2'){S.ed=(S.ed||0)+10;S.gems+=5}else if(B.mode=='dp'){Party.won()}else if(B.mode=='inf'){infw()}else if(B.mode=='ev'){S.ec=(S.ec||0)+25;S.gems+=5}else if(B.mode=='story'){S.cash+=60*Math.pow(1.02,B.n);S.gems+=10;S.si++}else{S.ar++;S.gems+=15;S.cash+=60*k}
   gx(12+N()*.5);S.sx.w++;tq('w',1);B.drop=Math.random()<.6?drop():null;save();if(B.auto)setTimeout(()=>{if(V=='bat'&&B&&B.auto)start(B.mode)},1200)}
- else if(!wa||B.r>80){B.end=-1;B.auto=false;S.sx.l++;evUse(B.mode)}}
+ else if(!wa||B.r>80){B.end=-1;B.auto=false;S.sx.l++;evUse(B.mode);if(B.mode=='dp')Party.lost()}}
 function pull(n){const res=[];for(let k=0;k<n;k++){if(S.tk>=1)S.tk--;else if(S.gems>=150)S.gems-=150;else break;
  S.pity++;const r=Math.random()*100;let q=r<S.ur?3:r<S.ur+S.ssr?2:r<S.ur+S.ssr+S.sr?1:0;if(S.pity>=200)q=3;if(q==3)S.pity=0;
  const pl=HN.map((x,i)=>i).filter(i=>rr(i)==q),i=pl[Math.random()*pl.length|0];
@@ -388,24 +451,22 @@ async function impo(){
 async function rst(){
  if(!await Ui.ask('Сбросить прогресс?','<p>Весь прогресс аккаунта будет стёрт и заменён новой игрой. Отменить это нельзя: если нужна копия, сначала сделайте экспорт.</p>',[{t:'Отмена',v:0},{t:'Стереть всё',v:1,c:'p'}]))return;
  S=def();B=null;R=null;save();Cloud.push();msg='Прогресс сброшен.';go('home')}
-function ACC(){const u=Cloud.user;return'<div class="n">🧙 <b>'+esc(Cloud.nick())+'</b><br><small>'+esc(u?u.email:'')+'</small><br><small>☁️ <span id="cs2"></span></small><div class="row" style="margin:8px 0 0"><button class="p" onclick="Cloud.manual()">Сохранить сейчас</button><button onclick="Auth.logout()">Выйти из аккаунта</button></div></div>'}
+function ACC(){const u=Cloud.user;return'<div class="n">'+avOf()+' <b>'+esc(Cloud.nick())+'</b><br><small>'+esc(u?u.email:'')+'</small><br><small>☁️ <span id="cs2"></span></small><div class="row" style="margin:8px 0 0"><button class="p" onclick="Cloud.manual()">Сохранить сейчас</button><button onclick="Auth.logout()">Выйти из аккаунта</button></div><div class="row" style="margin:8px 0 0"><button onclick="Social.openTop()">🏆 Топ игроков</button><button onclick="go(\'chat\')">💬 Чат</button><button onclick="Social.rename()">✏️ Сменить имя</button><button onclick="Social.avatar()">'+avOf()+' Аватар</button></div><small>Версия игры: '+VERSION+'</small></div>'}
 function BAK(){return'<p><b>💾 Резервная копия</b><br><small>Прогресс сохраняется в облаке автоматически. Экспорт и импорт нужны для ручной копии: сохраните текст в файл или вставьте его обратно.</small></p><textarea id="io" rows="3" placeholder="Здесь появится текст сохранения. Для импорта вставьте его сюда."></textarea><div class="row"><button onclick="expo()">Экспорт</button><button onclick="impo()">Импорт</button></div><div class="row"><button onclick="expf()">Скачать файл</button><button onclick="$(\'iof\').click()">Открыть файл…</button></div><input type="file" id="iof" hidden accept=".json,.txt,application/json,text/plain" onchange="impf(this)"><p><button onclick="rst()">Сбросить прогресс</button></p>'}
 function ub(u){return'<div class="u'+(u.hp<=0?' d':'')+'">'+u.em+' '+u.nm+' '+EL[u.e][1]+' <small style="display:inline">⚔'+fm(u.a)+'</small><div class="bar"><i class="'+(u.nm=='БОСС'||B.b.includes(u)?'r':'')+'" style="width:'+Math.max(0,u.hp/u.mx*100)+'%"></i></div></div>'}
 function bat(){const pa=B.a.reduce((s,u)=>s+u.a*3+u.mx/3,0),pb=B.b.reduce((s,u)=>s+u.a*3+u.mx/3,0);
- return'<div style="text-align:center"><b>'+(B.mode=='camp'?'Глава '+S.ch+' — '+S.st+(S.st%10==0?' · БОСС':''):B.mode=='dem'?'Демоническая схватка · ярус '+(S.dm+(B.end==1?0:1)):B.mode=='inf'?'Бесконечная битва · ярус '+(S.tr+(B.end==1?0:1)):B.mode=='ev2'?'Лабиринт Рассвета':B.mode=='ev'?'Испытание Эха':B.mode=='story'?'Хроники · '+ST[R.c][0]:'Арена · победы: '+S.ar)+'</b><br><small>'+fm(pa)+' vs '+fm(pb)+(B.run&&!B.end?' · раунд '+B.r:'')+'</small></div><div class="bf"><div>'+B.a.map(ub).join('')+'</div><div>'+B.b.map(ub).join('')+'</div></div>'
+ return'<div style="text-align:center"><b>'+(B.mode=='camp'?'Глава '+S.ch+' — '+S.st+(S.st%10==0?' · БОСС':''):B.mode=='dp'?'Демоническая схватка · команда · ярус '+B.tier:B.mode=='inf'?'Бесконечная битва · ярус '+(S.tr+(B.end==1?0:1)):B.mode=='ev2'?'Лабиринт Рассвета':B.mode=='ev'?'Испытание Эха':B.mode=='story'?'Хроники · '+ST[R.c][0]:'Арена · победы: '+S.ar)+'</b><br><small>'+fm(pa)+' vs '+fm(pb)+(B.run&&!B.end?' · раунд '+B.r:'')+'</small></div><div class="bf"><div>'+B.a.map(ub).join('')+'</div><div>'+B.b.map(ub).join('')+'</div></div>'
  +(B.end==1?'<div class="n">🏆 Победа!'+(B.drop?' Добыча: '+inm(B.drop):'')+'</div>':B.end==-1?'<div class="n">💀 Поражение — усильте героев.</div>':'')}
 function render(){
- $('top').innerHTML='<span onclick="gp()" style="cursor:pointer">🧙 '+esc(Cloud.nick())+' · ур. '+S.pl+' · VIP '+S.vip+'</span><span>⚔ '+fm(tp())+'</span><span>💵 <i id="r1" style="font-style:normal"></i> <i class="cn"></i> <i id="r2" style="font-style:normal"></i> 💎 <i id="r3" style="font-style:normal"></i> 🎫 <i id="r4" style="font-style:normal"></i></span><span><span id="cs" style="font-size:13px"></span> <button onclick="Auth.logout()" title="Выйти из аккаунта" style="padding:3px 8px">🚪</button></span>';
+ $('top').innerHTML=HUD();
  let h=V!='home'?'<p><button onclick="B=null;go(\'home\')">← Назад</button></p>':'';
  if(msg){h+='<div class="n">'+msg+'</div>';msg=''}
- if(V=='home'){const r=ir(),s=Math.min((Date.now()-S.it)/1000,28800);
-  h+='<div class="t"><button onclick="start()"><b>⚔️</b>Кампания</button><button onclick="gs()"><b>📖</b>Хроники</button><button onclick="gi()"><b>🎒</b>Инвентарь</button><button onclick="ge()"><b>🎪</b>Событие<br><small>'+(evOn()?'идёт!':'Пт–Вс')+'</small></button><button onclick="tb()"><b>🤖</b>Авто: '+(S.bg?'вкл':'выкл')+'</button><button onclick="gp()"><b>👤</b>Профиль</button><button onclick="grz()"><b>📡</b>Резонанс</button><button onclick="gin()"><b>♾️</b>Бесконечная битва</button><button onclick="gsc()"><b>🏫</b>Школа</button><button onclick="gdm()"><b>😈</b>Демоническая схватка</button><button onclick="gps()"><b>🎟️</b>Пропуск</button><button onclick="ge2()"><b>🌅</b>Лабиринт<br><small>'+(evOn(1)?'идёт!':'Пт–Вс')+'</small></button><button onclick="gwb()"><b>🐲</b>Мировой босс<br><small>'+(wbSlot()?'идёт!':'12:00 / 20:00')+'</small></button><button onclick="gaf()"><b>🏺</b>Артефакты</button><button onclick="go(\'her\')"><b>🦸</b>Герои</button><button onclick="go(\'sum\')"><b>🎴</b>Вербовка</button><button onclick="start(\'arena\')"><b>🤺</b>Арена</button><button onclick="go(\'shop\')"><b>🛒</b>Торговый район</button><button onclick="claim()"><b>💰</b>Доход<br><small id="idl"></small>'+(s>600?'<i class="dot"></i>':'')+'</button>'
-  +''+'</div>'
-  +'<button class="big" onclick="start()">Вызов<br><small style="color:#fff">'+S.ch+' - '+S.st+'</small></button>'}
+ if(V=='home'){h+=HOME()}
  else if(V=='her'){h+=SB()+'<div class="f"><button class="'+(F<0?'on':'')+'" onclick="F=-1;render()">Все</button>'+EL.map((x,k)=>'<button class="'+(F==k?'on':'')+'" onclick="F='+k+';render()">'+x[1]+'</button>').join('')+'</div><div class="g">'
   +HN.map((x,i)=>i).filter(i=>F<0||el(i)==F).sort(hso).map(i=>S.hs[i]?card(i,'<button onclick="lvup('+i+',1)">+1 · '+fm(lc(i))+'</button><button onclick="sel('+i+')">Подробнее</button>'):card(i)).join('')+'</div>'}
  else if(V=='team'){h+='<p><b>Состав: '+S.team.length+'/5</b> <small>(порядок = очередь целей)</small></p>'+SB()+'<div class="f"><button class="'+(F<0?'on':'')+'" onclick="F=-1;render()">Все</button>'+EL.map((x,k)=>'<button class="'+(F==k?'on':'')+'" onclick="F='+k+';render()">'+x[1]+'</button>').join('')+'</div><div class="g">'
   +HN.map((x,i)=>i).filter(i=>S.hs[i]&&(F<0||el(i)==F)).sort(hso).map(i=>card(i,'<button class="'+(S.team.includes(i)?'p':'')+'" onclick="tg('+i+')">'+(S.team.includes(i)?'✔ В бою':'Выбрать')+'</button>')).join('')+'</div><button class="p" onclick="start(B?B.mode:\'camp\')">Подтвердить</button>'}
+ else if(V=='bat'&&B.mode=='dp'){h+=PBAT()}
  else if(V=='bat'){h+='<div id="bf">'+bat()+'</div>'+(B.mode=='story'&&B.end==1?'<button class="p" style="width:100%" onclick="gr()">Продолжить сюжет ▶</button>':'')+'<div class="row"><button class="p" onclick="B.run=true;render()"'+(B.run&&!B.end?' disabled':'')+'>'+(B.end?'—':'Начать')+'</button><button onclick="start(B.mode)">'+(B.end?'Ещё раз':'Сбросить')+'</button><button class="'+(B.auto?'on':'')+'" onclick="B.auto=!B.auto;if(B.auto)B.run=true;render()">Повтор: '+(B.auto?'вкл':'выкл')+'</button><button onclick="go(\'team\')">Настроить состав</button></div>'}
  else if(V=='sum'){h+='<p>Призыв: 🎫 1 или 💎 150. UR гарантирован каждые 200 попыток (сейчас '+S.pity+'/200). Шанс UR: '+S.ur+'%, SSR: '+S.ssr+'%, SR: '+S.sr+'%. Копии героев повышают звёзды.</p><div class="row"><button class="p" onclick="pull(1)">Призвать ×1</button><button class="p" onclick="pull(10)">Призвать ×10</button></div><div class="g">'+last.map(i=>card(i)).join('')+'</div>'}
  else if(V=='hd')h+=HD();
@@ -420,13 +481,15 @@ function render(){
  else if(V=='wb')h+=WB();
  else if(V=='af')h+=AF();
  else if(V=='rs')h+=RS();
+ else if(V=='chat')h+=CHAT();
+ else if(V=='top')h+=TOP();
  else if(V=='story'){h+='<p><b>📖 Хроники Печати</b><br><small>Глава '+Math.min(S.sc+1,ST.length)+' из '+ST.length+'</small></p>'+ST.map((c,k)=>k<=S.sc?'<button style="width:100%;margin:4px 0;text-align:left" class="'+(k==S.sc?'p':'')+'" onclick="rd('+k+')">'+(k<S.sc?'✔ ':'▶ ')+c[0]+'</button>':'<button style="width:100%;margin:4px 0;text-align:left" disabled>🔒 Глава '+(k+1)+'</button>').join('')+(S.sc>=ST.length?'<div class="n">Первая книга пройдена. Новые главы появятся позже.</div>':'')}
  else if(V=='read'){const c=ST[R.c],l=c[1][R.i];h+='<small>'+c[0]+'</small>';
  if(R.end)h+='<div class="n"><b>Глава завершена!</b><br>'+(R.rp?'Вы перечитали главу.':'Награда: 💎 '+c[2].g+' и снаряжение')+'</div><button class="p" onclick="gs()">К главам</button>';
  else if(typeof l[0]=='number')h+='<div class="n" style="text-align:center"><div style="font-size:48px">⚔️</div><b>Путь преграждают Проклятия</b><br><small>Соберите сильный отряд</small></div><button class="p" style="width:100%" onclick="bt('+l[0]+','+l[1]+')">В бой</button>';
  else h+='<div class="n" style="min-height:140px"><div style="font-size:48px">'+l[1]+'</div><b>'+l[0]+'</b><p style="font-size:17px">'+l[2]+'</p></div><button class="p" style="width:100%" onclick="nx()">Дальше ▶</button><small>Шаг '+(R.i+1)+' из '+c[1].length+'</small>'}
  else if(V=='shop'){const r=ir();h+='<div class="row"><button onclick="if(S.gems>=50){S.gems-=50;S.gold+='+r[1]*1200+';save();render()}">💎 50 → <i class="cn"></i> '+fm(r[1]*1200)+'</button><button onclick="if(S.gold>=200){S.gold-=200;S.cash+='+r[0]*600+';save();render()}"><i class="cn"></i> 200 → 💵 '+fm(r[0]*600)+'</button><button onclick="if(S.gems>=150){S.gems-=150;S.tk++;save();render()}">💎 150 → 🎫 1</button><button onclick="buy(0)"><i class="cn"></i> 800 → снаряжение</button><button onclick="buy(1)">💎 300 → снаряжение (от редкого)</button></div><p><b>Осколки SSR</b> <small>60 шт. = 1 копия героя. 💎 25 за осколок.</small></p>'+SSR.map(i=>'<div class="u">'+HE[i]+' '+HN[i]+' · '+(S.sh[i]||0)+'/60 <button onclick="bs('+i+',1)">+1</button> <button onclick="bs('+i+',10)">+10</button></div>').join('')}
- $('main').innerHTML=h;upd()}
+ $('main').innerHTML=h;$('gw').classList.toggle('home',V=='home');Social_after();upd()}
 function upd(){$('r1').textContent=fm(S.cash);$('r2').textContent=fm(S.gold);$('r3').textContent=fm(S.gems);$('r4').textContent=fm(S.tk);
  if($('idl')){const s=Math.min((Date.now()-S.it)/1000,28800);$('idl').textContent=new Date(s*1000).toISOString().substr(11,8)}
  Cloud.paint()}
@@ -441,17 +504,26 @@ const Ui={q:Promise.resolve(),
   const p=this.q.then(()=>new Promise(res=>{
    $('ovt').textContent=title;$('ovb').innerHTML=html;
    const f=$('ovf');f.innerHTML='';
-   btns.forEach(b=>{const e=document.createElement('button');e.type='button';e.textContent=b.t;if(b.c)e.className=b.c;e.onclick=()=>{$('ov').hidden=true;res(b.v)};f.appendChild(e)});
+   btns.forEach(b=>{const e=document.createElement('button');e.type='button';e.textContent=b.t;if(b.c)e.className=b.c;e.onclick=()=>{const v=typeof b.v=='function'?b.v():b.v;$('ov').hidden=true;res(v)};f.appendChild(e)});
    $('ov').hidden=false}));
   this.q=p;return p}};
 
 /* Облако: таблица public.saves, одна строка на игрока (user_id), защита RLS.
    Каждая запись идёт с проверкой номера версии (revision), поэтому две вкладки или два
    устройства не перезапишут друг друга молча: при расхождении игра спросит, какую версию оставить. */
+/* Где хранится вход. «Запомнить меня» включено: вход живёт на этом устройстве, пока вы сами не выйдете
+   (обновления игры его не сбрасывают: адрес игры не меняется). Выключено: вход только до закрытия окна. */
+const AuthStore={
+ st(){try{return localStorage.getItem('mb_rem')==='0'?sessionStorage:localStorage}catch(e){return localStorage}},
+ getItem(k){try{return this.st().getItem(k)}catch(e){return null}},
+ setItem(k,v){try{this.st().setItem(k,v)}catch(e){}},
+ removeItem(k){try{localStorage.removeItem(k)}catch(e){}try{sessionStorage.removeItem(k)}catch(e){}}};
+const isNet=e=>{const m=String((e&&e.message)||e||'');return/failed to fetch|networkerror|network request failed|load failed/i.test(m)||(e&&e.name==='AuthRetryableFetchError')};
+
 const Cloud={sb:null,user:null,rev:0,cur:'',pushed:'',p:null,conflict:0,timer:0,last:0,fail:0,at:0,tries:[],
  init(){
   if(!window.supabase||!window.supabase.createClient)return false;
-  this.sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+  this.sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storage:AuthStore}});
   return true},
  nick(){const u=this.user;return u?((u.user_metadata&&u.user_metadata.nickname)||(u.email||'').split('@')[0]||'Игрок'):''},
  key(){return'mb2u_'+this.user.id},
@@ -521,7 +593,10 @@ const Cloud={sb:null,user:null,rev:0,cur:'',pushed:'',p:null,conflict:0,timer:0,
 const Auth={mode:'in',busy:0,leaving:0,
  tab(m){const up=m=='up';this.mode=m;$('tab-in').className=up?'':'on';$('tab-up').className=up?'on':'';$('g-nick').hidden=!up;$('g-pass2').hidden=!up;$('au-pass').autocomplete=up?'new-password':'current-password';$('au-go').textContent=up?'Создать аккаунт':'Войти';this.say('')},
  say(t,info){const e=$('au-msg');e.hidden=!t;e.className=info?'n':'er';e.textContent=t||''},
- form(){$('au-st').hidden=true;$('au-form').hidden=false;$('gw').hidden=true;$('auth').hidden=false},
+ form(){
+  $('au-st').hidden=true;$('au-form').hidden=false;$('gw').hidden=true;$('auth').hidden=false;
+  try{if(!$('au-mail').value)$('au-mail').value=localStorage.getItem('mb_mail')||'';$('au-rem').checked=localStorage.getItem('mb_rem')!=='0'}catch(e){}
+  try{const n=sessionStorage.getItem('mb_note');if(n){sessionStorage.removeItem('mb_note');this.say(n,1)}}catch(e){}},
  screen(t,h,btns){
   $('au-form').hidden=true;const s=$('au-st');s.hidden=false;
   s.innerHTML='<h3 style="text-align:center">'+esc(t)+'</h3><div>'+h+'</div><div class="f" id="au-b" style="margin-top:12px"></div>';
@@ -546,9 +621,15 @@ const Auth={mode:'in',busy:0,leaving:0,
   if(!CFG_OK)return this.screen('Нужно подключить Supabase','<p>Откройте <b>magic-battle.html</b> в текстовом редакторе и вставьте свои <b>SUPABASE_URL</b> и <b>SUPABASE_ANON_KEY</b> в самом начале скрипта (там есть подсказка). Подробности — в README.txt.</p>',[{t:'Я вставил ключи — обновить',c:'p',f:()=>location.reload()}]);
   if(KEY_SECRET)return this.screen('Небезопасный ключ','<p>В <b>SUPABASE_ANON_KEY</b> вставлен <b>секретный</b> ключ (secret / service_role). Он даёт полный доступ к базе и не должен попадать в файл игры. Возьмите <b>публичный</b> ключ (Publishable или anon) и замените его.</p>',[]);
   if(!Cloud.init())return this.screen('Не загрузился Supabase SDK','<p>Игре нужен интернет, чтобы загрузить библиотеку Supabase. Проверьте соединение и обновите окно.</p>',reload);
-  Cloud.sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&Cloud.user&&!this.leaving){this.leaving=1;setTimeout(()=>location.reload(),0)}});
+  Cloud.sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&Cloud.user&&!this.leaving){this.leaving=1;try{sessionStorage.setItem('mb_note','Вы вышли из аккаунта (в другом окне) или сессия устарела. Войдите снова: прогресс сохранён.')}catch(e){}setTimeout(()=>location.reload(),0)}});
   this.screen('Проверяем вход…','<p style="text-align:center">⏳</p>');
-  let u=null;try{const r=await Cloud.sb.auth.getSession();u=r.data&&r.data.session&&r.data.session.user}catch(e){}
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+  let u=null,net=0;
+  for(let n=0;n<3;n++){
+   try{const r=await Cloud.sb.auth.getSession();if(r.error&&isNet(r.error)){net=1;await sleep(1500);continue}net=0;u=r.data&&r.data.session&&r.data.session.user;break}
+   catch(e){if(isNet(e)){net=1;await sleep(1500)}else{net=0;break}}
+  }
+  if(net)return this.screen('Нет связи с сервером','<p>Не удалось проверить вход. Вы <b>не вышли</b> из аккаунта: как только появится интернет, нажмите «Повторить» — вход сохранён на этом устройстве.</p>',[{t:'Повторить',c:'p',f:()=>location.reload()}]);
   if(u)this.enter(u);else{this.tab('in');this.form()}},
  async submit(ev){
   ev.preventDefault();
@@ -562,6 +643,7 @@ const Auth={mode:'in',busy:0,leaving:0,
    if($('au-pass2').value!==pass)return this.say('Пароли не совпадают.');
   }
   this.busy=1;this.say('');$('au-go').disabled=true;$('au-go').textContent='Подождите…';
+  try{localStorage.setItem('mb_rem',$('au-rem').checked?'1':'0')}catch(e){}
   let user=null;
   try{
    if(up){
@@ -578,7 +660,7 @@ const Auth={mode:'in',busy:0,leaving:0,
    }
   }catch(e){this.say(this.msgOf(e))}
   this.busy=0;$('au-go').disabled=false;$('au-go').textContent=this.mode=='up'?'Создать аккаунт':'Войти';
-  if(user)this.enter(user)},
+  if(user){try{localStorage.setItem('mb_mail',mail)}catch(e){}this.enter(user)}},
  legacy(){try{return norm(JSON.parse(localStorage.getItem('mb2')))}catch(e){return null}},
  async enter(user){
   Cloud.user=user;
@@ -614,7 +696,7 @@ const Auth={mode:'in',busy:0,leaving:0,
   if(!skip&&PLAY){save();PLAY=false;await Promise.race([Cloud.push(true),new Promise(r=>setTimeout(r,6000))])}
   const keep=skip||Cloud.dirty(),uid=Cloud.user&&Cloud.user.id;
   try{const r=await Cloud.sb.auth.signOut();if(r&&r.error)throw r.error}
-  catch(e){try{Object.keys(localStorage).filter(k=>/^sb-.+-auth-token/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(x){}}
+  catch(e){try{[localStorage,sessionStorage].forEach(s=>Object.keys(s).filter(k=>/^sb-.+-auth-token/.test(k)).forEach(k=>s.removeItem(k)))}catch(x){}}
   if(!keep&&uid){try{localStorage.removeItem('mb2u_'+uid)}catch(e){}}
   location.reload()}};
 
@@ -624,11 +706,612 @@ function startGame(){
  const off=Math.min((Date.now()-S.it)/1000,28800),o2=(Date.now()-(S.ls||Date.now()))/1000;
  if(S.bg&&o2>10){let g=Math.min(500,o2/2|0);while(g--)bg();msg='Авто-кампания прошла, пока вас не было. '}
  if(off>600)msg=(msg||'')+'Накопился доход ('+Math.floor(off/60)+' мин), заберите его на главной.';
- render()}
+ render();netStart()}
 /* Дослать несохранённое при сворачивании, закрытии окна и возвращении сети */
 addEventListener('online',()=>{if(PLAY)Cloud.push()});
 addEventListener('pagehide',()=>{if(PLAY){save();Cloud.push()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&PLAY){save();Cloud.push()}});
+
+/* ═══════════ ВЕРСИЯ 1.1.0: карта-меню, шапка игрока, чат, топ игроков, проверка обновлений ═══════════ */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const AV=['🧙','🧝','🧛','🧚','🦸','👑','🐉','🦊','🐺','🦅','🦁','🔮','🤖','🐲'];
+const avOf=()=>AV.includes(S.av)?S.av:AV[0];
+
+/* Ночная сцена главного меню: рисуется кодом (SVG), своих картинок не нужно */
+function sceneSvg(){
+ let seed=11;const R=()=>(seed=seed*16807%2147483647)/2147483647;
+ const o=[],a=x=>o.push(x),n1=v=>Math.round(v*10)/10;
+ a('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs>'
+  +'<linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#060a2a"/><stop offset=".38" stop-color="#15185a"/><stop offset=".7" stop-color="#33276d"/><stop offset="1" stop-color="#17406a"/></linearGradient>'
+  +'<linearGradient id="au" x1="0" x2="1"><stop offset="0" stop-color="#37f0b4" stop-opacity="0"/><stop offset=".35" stop-color="#37f0b4"/><stop offset=".72" stop-color="#4aa6ff"/><stop offset="1" stop-color="#b45cff" stop-opacity="0"/></linearGradient>'
+  +'<linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8f2ff" stop-opacity=".9"/><stop offset="1" stop-color="#d8f2ff" stop-opacity="0"/></linearGradient>'
+  +'<linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2050"/><stop offset="1" stop-color="#05071a"/></linearGradient>'
+  +'<linearGradient id="hz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fd0ff" stop-opacity="0"/><stop offset=".55" stop-color="#5fd0ff" stop-opacity=".2"/><stop offset="1" stop-color="#5fd0ff" stop-opacity="0"/></linearGradient>'
+  +'<radialGradient id="ng"><stop offset="0" stop-color="#8a5cff" stop-opacity=".6"/><stop offset="1" stop-color="#8a5cff" stop-opacity="0"/></radialGradient>'
+  +'<radialGradient id="or"><stop offset="0" stop-color="#f0d8ff"/><stop offset=".35" stop-color="#b070ff"/><stop offset="1" stop-color="#6a2cd0" stop-opacity="0"/></radialGradient>'
+  +'<radialGradient id="vg" cx=".5" cy=".5" r=".72"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></radialGradient>'
+  +'<filter id="bl" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="20"/></filter>'
+  +'<filter id="b2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter></defs>');
+ a('<rect width="1600" height="900" fill="url(#sk)"/>');
+ a('<ellipse cx="380" cy="190" rx="540" ry="210" fill="url(#ng)"/><ellipse cx="1260" cy="130" rx="500" ry="170" fill="#2a8cff" opacity=".2" filter="url(#bl)"/>');
+ for(let i=0;i<150;i++)a('<circle cx="'+(R()*1600|0)+'" cy="'+(R()*540|0)+'" r="'+n1(.5+R()*1.5)+'" fill="#fff" opacity="'+n1(.25+R()*.7)+'"/>');
+ a('<path d="M-60 300 C 240 80 520 390 820 200 S 1320 80 1680 260" stroke="url(#au)" stroke-width="120" fill="none" opacity=".55" filter="url(#bl)"/>'
+  +'<path d="M-60 390 C 300 230 600 480 900 300 S 1400 200 1700 370" stroke="url(#au)" stroke-width="64" fill="none" opacity=".38" filter="url(#bl)"/>');
+ a('<path d="M0 640 L120 540 L240 610 L400 500 L560 620 L700 560 L860 630 L1020 540 L1180 620 L1340 520 L1500 600 L1600 560 L1600 900 L0 900Z" fill="#141a52" opacity=".85"/>');
+ /* окошки, башни, замки */
+ const win=(x,y)=>a('<rect x="'+n1(x)+'" y="'+n1(y)+'" width="5" height="8" rx="2" fill="#ffd47a" opacity="'+n1(.55+R()*.45)+'"/>');
+ const tower=(x,top,w,h,c,roof,wins)=>{
+  a('<rect x="'+n1(x-w/2)+'" y="'+top+'" width="'+w+'" height="'+h+'" fill="'+c+'"/><polygon points="'+n1(x-w*.7)+','+top+' '+n1(x+w*.7)+','+top+' '+x+','+(top-roof)+'" fill="'+c+'"/>');
+  for(let i=0;i<wins;i++)win(x-w/2+5+R()*(w-14),top+10+R()*(h-30))};
+ const rock=(cx,top,w,d,c)=>a('<path d="M'+(cx-w/2)+' '+top+' Q'+cx+' '+(top-w*.07)+' '+(cx+w/2)+' '+top+' L'+(cx+w*.34)+' '+(top+d*.4)+' L'+(cx+w*.14)+' '+(top+d*.62)+' L'+(cx+w*.04)+' '+(top+d)+' L'+(cx-w*.1)+' '+(top+d*.6)+' L'+(cx-w*.3)+' '+(top+d*.42)+' L'+(cx-w*.4)+' '+(top+d*.2)+'Z" fill="'+c+'"/>'
+  +'<path d="M'+(cx-w/2)+' '+top+' Q'+cx+' '+(top-w*.07)+' '+(cx+w/2)+' '+top+'" stroke="#3b6bd0" stroke-opacity=".5" stroke-width="3" fill="none"/>');
+ const fall=(x,y,h,w)=>a('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="url(#fl)" opacity=".8"/>');
+ const castle=(cx,top,s,c)=>{a('<g transform="translate('+cx+' '+top+') scale('+s+')">');
+  a('<rect x="-165" y="-55" width="330" height="56" fill="'+c+'"/>');
+  [[-140,-120,34,50],[-95,-170,42,64],[-45,-135,38,56],[0,-235,60,95],[46,-140,38,56],[96,-175,42,66],[142,-115,34,50]].forEach(t=>tower(t[0],t[1],t[2],-t[1]-4,c,t[3],4));
+  a('</g>')};
+ /* дальние парящие острова */
+ rock(520,330,560,230,'#1b2160');castle(520,330,1.1,'#232a72');fall(300,345,230,16);fall(760,345,200,12);
+ rock(190,250,270,150,'#1a1f5c');tower(150,170,40,80,'#232a72',50,3);tower(215,190,34,60,'#232a72',40,2);fall(100,262,150,10);
+ rock(1500,360,260,170,'#1b2060');tower(1500,230,46,130,'#252c76',64,3);
+ /* высокая башня и шар */
+ a('<ellipse cx="1010" cy="250" rx="190" ry="34" fill="none" stroke="#b070ff" stroke-width="5" opacity=".6" filter="url(#b2)"/>');
+ a('<polygon points="975,560 986,170 1034,170 1048,560" fill="#14184a"/><polygon points="968,170 1052,170 1010,40" fill="#14184a"/><rect x="980" y="300" width="60" height="22" fill="#1c2262"/>');
+ for(let i=0;i<7;i++)a('<rect x="'+(996+R()*22|0)+'" y="'+(190+i*50)+'" width="5" height="14" rx="2" fill="#b987ff" opacity=".9"/>');
+ a('<circle cx="1180" cy="300" r="95" fill="url(#or)" opacity=".8"/><circle cx="1180" cy="300" r="34" fill="#c9a0ff"/>');
+ tower(1180,360,76,220,'#1b2160',74,4);
+ /* городок */
+ a('<path d="M180 690 Q 520 600 900 690 L900 900 L180 900Z" fill="#161b4e"/>');
+ const col=['#1f2458','#272660','#2c2b68','#222a64'];
+ for(let x=215;x<900;x+=44){const base=700-Math.sin((x-215)/230)*70+R()*14,w=34+R()*14,h=36+R()*42,c=col[R()*4|0];
+  a('<rect x="'+x+'" y="'+n1(base-h)+'" width="'+n1(w)+'" height="'+n1(h+80)+'" fill="'+c+'"/><polygon points="'+(x-4)+','+n1(base-h)+' '+n1(x+w+4)+','+n1(base-h)+' '+n1(x+w/2)+','+n1(base-h-22-R()*16)+'" fill="#2b2468"/>');
+  for(let k=0;k<1+(R()*3|0);k++)win(x+4+R()*(w-12),base-h+8+R()*h*.6)}
+ tower(790,420,72,300,'#2a2a68',120,7);tower(520,520,54,200,'#262866',80,4);
+ /* мост, водопады, кристаллы */
+ a('<path d="M880 712 Q 1060 640 1280 712" stroke="#1a2052" stroke-width="26" fill="none"/><path d="M880 725 Q 1060 655 1280 725" stroke="#3b6bd0" stroke-opacity=".35" stroke-width="3" fill="none"/>');
+ fall(1090,600,170,14);fall(1124,610,150,9);
+ const cry=(x,y,h,w,c)=>a('<polygon points="'+x+','+y+' '+(x-w)+','+(y-h*.55)+' '+x+','+(y-h)+' '+(x+w)+','+(y-h*.55)+'" fill="'+c+'" opacity=".95"/><ellipse cx="'+x+'" cy="'+(y-h/2)+'" rx="'+(w*1.5)+'" ry="'+(h*.6)+'" fill="'+c+'" opacity=".22" filter="url(#b2)"/>');
+ cry(1290,760,190,36,'#ffc94a');cry(1250,780,110,24,'#ffd978');cry(1380,660,120,24,'#58b8ff');cry(1420,690,80,18,'#8fd0ff');cry(1060,770,90,22,'#b070ff');cry(300,720,70,16,'#58b8ff');
+ /* дымка, земля, виньетка */
+ a('<rect x="0" y="540" width="1600" height="280" fill="url(#hz)"/>');
+ a('<path d="M0 900 L0 820 Q 180 770 400 815 T 860 830 T 1300 800 T 1600 800 L1600 900Z" fill="url(#gr)"/>');
+ a('<rect width="1600" height="900" fill="url(#vg)"/></svg>');
+ return o.join('')}
+try{document.documentElement.style.setProperty('--scene','url("data:image/svg+xml;utf8,'+encodeURIComponent(sceneSvg())+'")')}catch(e){}
+
+/* Шапка: игрок слева, ресурсы справа (id r1..r4, cs, idl обновляет upd()) */
+function HUD(){
+ const need=30+6*S.pl;
+ return'<div class="pb" onclick="gp()" title="Профиль"><div class="av">'+avOf()+'<b>'+S.pl+'</b></div><div class="pn"><div>'+esc(Cloud.nick())+' · ур. '+S.pl+' · <span class="vp">VIP '+S.vip+'</span></div><div class="xp"><s style="width:'+Math.min(100,S.px/need*100)+'%"></s></div></div></div>'
+ +'<div class="hud"><span title="Сила отряда">⚔ '+fm(tp())+'</span><span title="Деньги">💵 <i id="r1"></i></span><span title="Монеты"><i class="cn"></i> <i id="r2"></i></span><span title="Кристаллы">💎 <i id="r3"></i></span><span title="Билеты призыва">🎫 <i id="r4"></i></span><span id="cs" style="font-size:13px"></span><button onclick="Auth.logout()" title="Выйти из аккаунта">🚪</button></div>'}
+
+/* Главное меню: карта с круглыми кнопками, как на макете. x и y — положение в процентах */
+function HOME(){
+ const s=Math.min((Date.now()-S.it)/1000,28800),ev=evOn(),ev2=evOn(1),wb=wbSlot(),
+ N=[
+  [82,18,'start()','⚔️','Кампания'],
+  [67,18,'ge()','🎪','Событие',ev?'идёт!':'Пт–Вс',ev],
+  [75,18,'tb()','🤖','Авто: '+(S.bg?'вкл':'выкл'),'',S.bg],
+  [89,18,'gs()','📖','Хроники'],
+  [96,18,'gi()','🎒','Инвентарь'],
+  [85,35,'gp()','👤','Профиль'],
+  [94,35,'gps()','🎟️','Пропуск'],
+  [79,46,'ge2()','🌅','Лабиринт',ev2?'идёт!':'Пт–Вс',ev2],
+  [89,58,"start('arena')",'🤺','Арена'],
+  [87,77,"go('her')",'🦸','Герои'],
+  [95,77,"go('team')",'👥','Отряд'],
+  [63,73,"go('sum')",'🎴','Вербовка','',0,S.tk>0],
+  [62,35,'gdm()','😈','Демоническая схватка'],
+  [47,26,'gsc()','🏫','Школа'],
+  [34,31,'gin()','♾️','Бесконечная битва'],
+  [17,25,'grz()','📡','Резонанс'],
+  [19,43,'gaf()','🏺','Артефакты'],
+  [7,60,'gwb()','🐲','Мировой босс',wb?'идёт!':wbHrs(),wb],
+  [27,62,"go('shop')",'🛒','Торговый район']];
+ return'<div class="scw"><div class="sc">'
+  +N.map(n=>'<button class="nd'+(n[6]?' on':'')+'" style="--x:'+n[0]+';--y:'+n[1]+'" onclick="'+n[2]+'"><i>'+n[3]+(n[7]?'<u class="dot"></u>':'')+'</i><span>'+n[4]+(n[5]?'<small>'+n[5]+'</small>':'')+'</span></button>').join('')
+  +'<button class="inc" onclick="claim()"><em>💰</em><span><b>Доход</b><small id="idl"></small></span>'+(s>600?'<u class="dot"></u>':'')+'</button>'
+  +'<div class="cb"><button class="cbt" onclick="go(\'chat\')" title="Открыть чат"><em>💬</em><span id="cb-t">'+esc(Chat.barText())+'</span><b id="cb-n" hidden></b></button><button class="cbm" onclick="Social.openTop()" title="Топ игроков">🏆</button></div>'
+  +'<button class="chal" onclick="start()">Вызов<small>'+S.ch+' - '+S.st+'</small></button>'
+  +'</div></div>'}
+
+/* ——— Чат ——— */
+const Chat={msgs:[],last:0,at:0,busy:0,err:'',draft:'',seen:0,sending:0,sentAt:0,v:0,pk:'',
+ key(){return'mb_chat_seen_'+Cloud.user.id},
+ start(){try{this.seen=+localStorage.getItem(this.key())||0}catch(e){}this.load()},
+ mine(m){return Cloud.user&&m.user_id===Cloud.user.id},
+ unread(){return this.msgs.filter(m=>m.id>this.seen&&!this.mine(m)).length},
+ markSeen(){if(this.seen!==this.last){this.seen=this.last;try{localStorage.setItem(this.key(),String(this.seen))}catch(e){}}},
+ async load(){
+  if(this.busy||!Cloud.user)return;this.busy=1;
+  try{
+   const q=Cloud.sb.from('chat_messages').select('id,user_id,nick,body,created_at'),
+    r=this.last?await q.gt('id',this.last).order('id',{ascending:true}).limit(100):await q.order('id',{ascending:false}).limit(60);
+   if(r.error)throw r.error;
+   const rows=r.data||[];
+   if(rows.length){
+    const ids=new Set(this.msgs.map(m=>m.id));
+    rows.forEach(m=>{if(!ids.has(m.id))this.msgs.push(m)});
+    this.msgs.sort((a,b)=>a.id-b.id);this.msgs=this.msgs.slice(-80);this.last=this.msgs[this.msgs.length-1].id;this.v++;
+    if(V=='chat')this.markSeen();
+   }
+   this.err='';
+  }catch(e){this.err=Social.msgOf(e)}
+  this.busy=0;this.at=Date.now();this.paint()},
+ tick(){
+  if(!PLAY||!Cloud.user||document.hidden)return;
+  const gap=(V=='chat'?3000:20000)*(this.err?4:1);
+  if(Date.now()-this.at>=gap)this.load()},
+ barText(){const m=this.msgs[this.msgs.length-1];return m?m.nick+': '+m.body:'Чат игроков'},
+ html(){
+  if(!this.msgs.length)return'<small style="text-align:center;margin:30px 0">'+(this.err?'Не удалось загрузить сообщения.':this.at?'Пока тихо. Напишите первым!':'⏳ Загрузка…')+'</small>';
+  return this.msgs.map(m=>'<div class="cm'+(this.mine(m)?' me':'')+'"><b>'+esc(m.nick)+'</b><small>'+new Date(m.created_at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+'</small><div>'+esc(m.body)+'</div></div>').join('')},
+ paint(){
+  const t=$('cb-t'),n=$('cb-n');
+  if(t)t.textContent=this.barText();
+  if(n){const u=V=='chat'?0:this.unread();n.hidden=!u;n.textContent=u>99?'99+':u}
+  if(V!='chat')return;
+  const e=$('che');if(e){e.hidden=!this.err;e.textContent=this.err}
+  const l=$('chl'),k=this.v+(this.err?'e':'')+(this.at?'a':'');if(l&&k!==this.pk){const near=!this.pk||l.scrollHeight-l.scrollTop-l.clientHeight<70;this.pk=k;l.innerHTML=this.html();if(near)l.scrollTop=l.scrollHeight}},
+ async send(){
+  const i=$('chi');if(!i||this.sending)return;
+  const t=(i.value||'').replace(/\s+/g,' ').trim();
+  if(!t)return;
+  if(Date.now()-this.sentAt<2000){this.err='Не так быстро: одно сообщение раз в пару секунд.';return this.paint()}
+  this.sending=1;$('chs').disabled=true;
+  try{
+   const r=await Cloud.sb.from('chat_messages').insert({user_id:Cloud.user.id,body:t.slice(0,200)});
+   if(r.error)throw r.error;
+   this.draft='';i.value='';this.sentAt=Date.now();this.err='';this.at=0;
+  }catch(e){
+   const m=String((e&&e.message)||'');
+   if(/no_player/.test(m)){this.err='Профиль игрока ещё создаётся. Повторите отправку через несколько секунд.';Social.ok=0;Social.at=0}
+   else if(/rate_limited/.test(m))this.err='Не так быстро: одно сообщение раз в пару секунд.';
+   else this.err=Social.msgOf(e);
+  }
+  this.sending=0;const b=$('chs');if(b)b.disabled=false;
+  this.paint();if(!this.err)this.load();
+  const j=$('chi');if(j)j.focus()}};
+function CHAT(){
+ return'<p><b>💬 Чат игроков</b> <small>общий для всех игроков · обновляется сам</small></p>'
+  +'<div id="che" class="er" hidden></div><div id="chl" class="chl"></div>'
+  +'<form class="chf" onsubmit="Chat.send();return false"><input id="chi" maxlength="200" autocomplete="off" placeholder="Сообщение (до 200 символов)" value="'+esc(Chat.draft)+'" oninput="Chat.draft=this.value"><button class="p" id="chs">Отправить</button></form>'
+  +'<small style="margin-top:6px">Показаны последние сообщения. Будьте вежливы: оскорбления и спам удаляются.</small>'}
+
+/* ——— Профиль для топа и чата ——— */
+const Social={ok:0,err:'',sig:'',at:0,busy:0,
+ valid(n){return typeof n=='string'&&n.length>=3&&n.length<=20&&!/[<>\u0000-\u001f]/.test(n)},
+ row(nick){const p=tp(),w=wbD(),ok=x=>isFinite(x)&&x>=0?Math.min(x,1e290):0;return{user_id:Cloud.user.id,nick:nick,avatar:avOf(),level:S.pl|0,power:ok(p),wb_dmg:ok(w),vip:S.vip|0,chapter:S.ch|0,stage:S.st|0}},
+ sigOf(r){return JSON.stringify([r.nick,r.avatar,r.level,Math.round(r.power),Math.round(r.wb_dmg),r.vip,r.chapter,r.stage])},
+ msgOf(e){
+  const c=String((e&&e.code)||''),m=String((e&&e.message)||e||'');
+  if(c==='PGRST202'||c==='42883'||/could not find the function/i.test(m))return'Команды и мировой босс ещё не подключены: выполните файл supabase-update-1.1.0.sql в SQL Editor проекта Supabase (один раз).';
+  if(c==='PGRST205'||c==='42P01'||/schema cache|does not exist/i.test(m))return'Чат и топ ещё не подключены: выполните файл supabase-update-1.1.0.sql в SQL Editor проекта Supabase (один раз).';
+  if(c==='42501'||/row-level security|permission denied/i.test(m))return'Нет доступа к таблицам чата и топа: выполните supabase-update-1.1.0.sql целиком (политики и GRANT).';
+  if(/rate_limited/.test(m))return'Не так быстро: одно сообщение раз в пару секунд.';
+  if(/failed to fetch|networkerror|network request failed|load failed/i.test(m))return'Нет связи с сервером. Повторим автоматически.';
+  return m||'Неизвестная ошибка.'},
+ async askNick(note,cur,cancel){
+  for(;;){
+   const v=await Ui.ask('Имя героя','<p>'+(note?'<span style="color:#d94b4b">'+esc(note)+'</span><br>':'')+'Под этим именем вас увидят в чате и в топе игроков (3–20 символов).</p><input id="nk" maxlength="20" autocomplete="off" value="'+esc(cur||'')+'">',
+    (cancel?[{t:'Отмена',v:0}]:[]).concat([{t:'Сохранить',v:()=>$('nk').value,c:'p'}]));
+   if(v===0)return'';
+   const n=String(v).trim().replace(/\s+/g,' ');
+   if(this.valid(n))return n;
+   note='Имя должно быть от 3 до 20 символов, без символов < и >.';cur=n}},
+ /* записать строку игрока; вернуть '' при успехе или подсказку, если имя занято или не подошло */
+ async put(nick){
+  const r=this.row(nick),x=await Cloud.sb.from('players').upsert(r,{onConflict:'user_id'});
+  if(x.error){
+   if(x.error.code==='23505')return'Имя «'+nick+'» уже занято. Выберите другое.';
+   if(x.error.code==='23514')return'Это имя не подходит. Выберите другое.';
+   throw x.error}
+  this.sig=this.sigOf(r);this.at=Date.now();this.ok=1;this.err='';return''},
+ async meta(nick){
+  const m=Cloud.user.user_metadata&&Cloud.user.user_metadata.nickname;
+  if(m===nick)return;
+  Cloud.user.user_metadata=Object.assign({},Cloud.user.user_metadata,{nickname:nick});
+  try{await Cloud.sb.auth.updateUser({data:{nickname:nick}})}catch(e){}},
+ /* при входе: найти или создать строку игрока (имя берём из таблицы, при первом входе — из регистрации) */
+ async boot(){
+  if(this.busy||!Cloud.user)return;this.busy=1;
+  try{
+   const g=await Cloud.sb.from('players').select('nick').eq('user_id',Cloud.user.id).maybeSingle();
+   if(g.error)throw g.error;
+   const meta=Cloud.user.user_metadata&&Cloud.user.user_metadata.nickname;
+   let nick=g.data?g.data.nick:(this.valid(meta)?meta:''),note='';
+   for(;;){
+    if(!nick)nick=await this.askNick(note);
+    note=await this.put(nick);
+    if(!note)break;
+    nick='';
+   }
+   await this.meta(nick);
+   $('top').innerHTML=HUD();upd();
+  }catch(e){this.err=this.msgOf(e);this.ok=0;this.at=Date.now()}
+  this.busy=0},
+ async idle(){for(let i=0;i<40&&this.busy;i++)await sleep(100)},
+ async sync(force){
+  if(!this.ok||!Cloud.user)return;
+  const r=this.row(Cloud.nick()),sg=this.sigOf(r);
+  if(!force&&(sg===this.sig||Date.now()-this.at<30000))return;
+  await this.idle();if(this.busy)return;this.busy=1;
+  try{const e=(await Cloud.sb.from('players').upsert(r,{onConflict:'user_id'})).error;if(e)throw e;this.sig=sg;this.err=''}
+  catch(e){this.err=this.msgOf(e)}
+  this.at=Date.now();this.busy=0},
+ tick(){
+  if(!PLAY||!Cloud.user||document.hidden)return;
+  if(!this.ok){if(!this.busy&&Date.now()-this.at>60000)this.boot()}else this.sync()},
+ async openTop(){go('top');await this.sync(true);Top.load(1)},
+ async rename(){
+  if(!this.ok)return Ui.ask('Имя пока нельзя сменить','<p>'+esc(this.err||'Профиль игрока ещё создаётся. Попробуйте через минуту.')+'</p>',[{t:'Понятно',v:1,c:'p'}]);
+  let note='',cur=Cloud.nick(),nick='';
+  for(;;){
+   nick=await this.askNick(note,cur,1);
+   if(!nick||nick===Cloud.nick())return;
+   try{note=await this.put(nick)}catch(e){await Ui.ask('Не удалось сменить имя','<p>'+esc(this.msgOf(e))+'</p>',[{t:'Понятно',v:1,c:'p'}]);return}
+   if(!note)break;
+   cur=nick}
+  await this.meta(nick);msg='Имя изменено: '+esc(nick);render()},
+ async avatar(){
+  const v=await Ui.ask('Выберите аватар','<p>Он виден в шапке, в топе игроков и в профиле.</p>',AV.map(a=>({t:a,v:a,c:'av2'})).concat([{t:'Отмена',v:0}]));
+  if(!v)return;
+  S.av=v;save();render();this.sync(true)}};
+
+/* ——— Топ игроков ——— */
+const Top={mode:'power',c:{},busy:0,
+ col:{power:'power',level:'level',prog:'progress'},
+ mine(m){return m=='power'?tp():m=='level'?S.pl:S.ch*10000+S.st},
+ set(m){this.mode=m;render();this.load()},
+ async load(force){
+  const m=this.mode,k=this.col[m],c=this.c[m];
+  if(this.busy)return;
+  if(!force&&c&&c.ok&&Date.now()-c.at<5000)return;
+  this.busy=1;this.paint();
+  try{
+   let q=Cloud.sb.from('players').select('user_id,nick,avatar,level,power,vip,chapter,stage').order(k,{ascending:false});
+   if(k!=='power')q=q.order('power',{ascending:false});
+   const r=await q.limit(50);
+   if(r.error)throw r.error;
+   let rank=0;
+   try{const x=await Cloud.sb.from('players').select('user_id',{count:'exact',head:true}).gt(k,this.mine(m));if(!x.error&&typeof x.count=='number')rank=x.count+1}catch(e){}
+   this.c[m]={ok:1,at:Date.now(),rows:r.data||[],rank:rank,err:''}
+  }catch(e){this.c[m]={ok:0,at:Date.now(),rows:(c&&c.rows)||null,rank:0,err:Social.msgOf(e)}}
+  this.busy=0;this.paint();if(!this.c[this.mode])this.load()},
+ val(m,p){return m=='power'?'⚔ '+fm(p.power):m=='level'?'ур. '+p.level:'гл. '+p.chapter+' — '+p.stage},
+ html(){
+  const m=this.mode,c=this.c[m];
+  if(!c)return'<p style="text-align:center">⏳ Загрузка…</p>';
+  let h=c.err?'<div class="er">'+esc(c.err)+'</div>':'';
+  if(!c.rows)return h||'<p style="text-align:center">⏳ Загрузка…</p>';
+  const me=Cloud.user.id,medal=['🥇','🥈','🥉'];
+  h+=c.rows.map((p,i)=>'<div class="tr'+(p.user_id==me?' me':'')+'"><span class="rk">'+(medal[i]||i+1)+'</span><span class="ta">'+esc(AV.includes(p.avatar)?p.avatar:AV[0])+'</span><span class="nm">'+esc(p.nick)+'<small>ур. '+p.level+' · VIP '+p.vip+'</small></span><span class="vl">'+this.val(m,p)+'</span></div>').join('')||'<p style="text-align:center">Пока в рейтинге никого нет.</p>';
+  if(c.rank&&!c.rows.some(p=>p.user_id==me))h+='<p style="text-align:center">Ваше место: <b>'+c.rank+'</b></p>';
+  else if(c.rank)h+='<p style="text-align:center"><small>Ваше место: '+c.rank+'</small></p>';
+  return h},
+ paint(){if(V!='top')return;const b=$('tpb');if(b)b.innerHTML=this.html();const r=$('tpr');if(r)r.disabled=!!this.busy}};
+function TOP(){
+ const tab=(k,t)=>'<button class="'+(Top.mode==k?'on':'')+'" onclick="Top.set(\''+k+'\')">'+t+'</button>';
+ return'<p><b>🏆 Топ игроков</b> <small>первые 50 · свои цифры игра отправляет сама</small></p><div class="f">'+tab('power','⚔ Сила отряда')+tab('level','Уровень')+tab('prog','Кампания')+'<button id="tpr" onclick="Top.load(1)">⟳ Обновить</button></div><div id="tpb">'+Top.html()+'</div><p><button onclick="go(\'pf\')">← К профилю</button></p>'}
+
+/* Вызывается после каждой отрисовки экрана: дорисовывает живые части (чат, значки) */
+const Social_after=()=>{
+ if(V=='chat'){Chat.pk='';Chat.at=0;Chat.markSeen();Chat.paint();const i=$('chi');if(i&&matchMedia('(pointer:fine)').matches)i.focus()}
+ else Chat.paint();
+ if(V=='top')Top.paint()};
+
+/* ——— Проверка новой версии: окно не нужно перезапускать вручную ——— */
+const Upd={shown:0,
+ cmp(a,b){const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0?1:-1}return 0},
+ async check(){
+  if(this.shown||!/^https?:$/.test(location.protocol))return;
+  try{
+   const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});
+   if(!r.ok)return;
+   const m=/const VERSION='([\d.]+)'/.exec(await r.text());
+   if(m&&this.cmp(m[1],VERSION)>0)this.show(m[1])}catch(e){}},
+ show(v){this.shown=1;const e=$('upn');e.innerHTML='Вышла новая версия <b>'+esc(v)+'</b> <button class="p" onclick="Upd.go()">Обновить</button>';e.hidden=false},
+ async go(){
+  const e=$('upn');e.textContent='Сохраняем прогресс…';
+  if(PLAY){save();PLAY=false;await Promise.race([Cloud.push(true),sleep(6000)])}
+  location.reload()}};
+
+/* Фоновые задачи после входа: чат, рейтинг, проверка обновлений */
+let netOn=0;
+function netStart(){
+ if(netOn)return;netOn=1;
+ Social.boot();Chat.start();
+ setInterval(()=>{Chat.tick();Social.tick();Party.tick()},1000);
+ setTimeout(()=>Upd.check(),15000);
+ setInterval(()=>Upd.check(),600000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&PLAY){Chat.at=0;Upd.check()}})}
+/* ═══════════ ДЕМОНИЧЕСКАЯ СХВАТКА: КОМАНДЫ ИГРОКОВ ═══════════
+   Правила держит сервер (функции party_* в supabase-update-1.1.0.sql): до 5 игроков, от игрока 1–2 бойца,
+   на всю команду 5 мест для героев, ярус = ярус самого слабого участника + 1.
+   Бой считают сами клиенты по одинаковым данным (бойцы всех участников + общее зерно случайных чисел),
+   поэтому у всех он идёт одинаково. Итог фиксирует сервер (первый ответ), награду каждый получает один раз. */
+const mb32=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const pTxt=(s,n)=>[...String(s==null?'':s).replace(/[<>&"'\u0000-\u001f]/g,'')].slice(0,n).join('');
+const PEACH=2,PMAX=5;
+
+const Party={my:null,list:null,ld:0,err:'',busy:0,pb:0,at:0,gen:0,sim:0,rep:null,sb:0,sat:0,hh:'',title:'',
+ async rpc(n,a){const r=await Cloud.sb.rpc(n,a||{});if(r.error)throw r.error;return r.data},
+ msgOf(e){
+  const m=String((e&&e.message)||e||''),c=String((e&&e.code)||'');
+  if(c==='PGRST202'||c==='42883'||/could not find the function/i.test(m))return'Команды и мировой босс ещё не подключены: выполните файл supabase-update-1.1.0.sql в SQL Editor проекта Supabase (один раз).';
+  const T={bad_heroes:'Выберите одного или двух бойцов.',already_in_party:'Вы уже состоите в команде.',not_open:'Бой уже идёт, вступить нельзя. Попробуйте после боя.',party_full:'В команде уже 5 игроков.',no_slots:'В команде не хватает мест для ваших бойцов (всего 5 мест).',not_ready:'Не все участники нажали «Я готов».',not_leader:'Это может сделать только лидер команды.',not_in_party:'Вы не в команде.',fighting:'Идёт бой — подождите его конца.',no_player:'Профиль игрока ещё создаётся. Повторите через минуту.',no_party:'Эта команда уже распалась.',bad_run:'Бой уже закончился.',bad_target:'Так нельзя.'};
+  for(const k in T)if(m.indexOf(k)>=0)return T[k];
+  return Social.msgOf(e)},
+ /* мои бойцы: до двух героев (по умолчанию — первые из отряда) */
+ sel(){
+  let a=(S.dh||[]).filter((i,k,x)=>S.hs[i]&&x.indexOf(i)==k).slice(0,PEACH);
+  if(!a.length)a=S.team.filter(i=>S.hs[i]).slice(0,PEACH);
+  return a},
+ snap(){return JSON.parse(JSON.stringify(mkU(this.sel()))).map(u=>{u.hp=u.mx;return u})},
+ /* боец другого игрока: берём только числа и короткий безопасный текст */
+ clean(h){
+  if(!h||typeof h!='object')return null;
+  const a=+h.a,mx=+h.mx;if(!(a>0&&mx>0&&isFinite(a)&&isFinite(mx)))return null;
+  const w=x=>Array.isArray(x)&&typeof x[0]=='string'&&isFinite(+x[1])?[x[0].slice(0,1),+x[1]]:null;
+  return{nm:pTxt(h.nm,20)||'Герой',em:pTxt(h.em,2)||'🦸',e:Math.max(0,Math.min(5,h.e|0)),hp:mx,mx:mx,a:a,k:Math.max(0,Math.min(30,h.k|0)),tr:pTxt(h.tr,1),dr:Math.max(0,Math.min(.8,+h.dr||0)),w3:w(h.w3),w6:w(h.w6)}},
+ tier(){const p=this.my;return p?(p.status=='fighting'?p.tier|0:(p.members.length?Math.min(...p.members.map(m=>m.dm|0)):0)+1):(S.dm|0)+1},
+ slotsUsed(p,skip){return p.members.filter(m=>m.user_id!=skip).reduce((s,m)=>s+(Array.isArray(m.heroes)?m.heroes.length:0),0)},
+
+ /* ——— запросы к серверу ——— */
+ async act(f){
+  if(this.busy)return;this.busy=1;this.gen++;this.err='';this.paint();let ok=1;
+  try{await f();this.ld=1;this.settle();this.maybeBegin()}catch(e){ok=0;this.err=this.msgOf(e)}
+  this.busy=0;this.at=ok?Date.now():0;this.paint()},
+ create(){return this.act(async()=>{this.my=await this.rpc('party_create',{p_title:this.title,p_heroes:this.snap(),p_dm:S.dm|0});this.title=''})},
+ join(k){const q=this.list&&this.list[k];if(!q)return;return this.act(async()=>{this.my=await this.rpc('party_join',{p_party:q.id,p_heroes:this.snap(),p_dm:S.dm|0})})},
+ leave(){return this.act(async()=>{await this.rpc('party_leave');this.my=null;this.list=await this.rpc('party_list')})},
+ kick(k){const m=this.my&&this.my.members[k];if(!m)return;return this.act(async()=>{this.my=await this.rpc('party_kick',{p_user:m.user_id})})},
+ /* обновить моих бойцов на сервере (их силу и текущий ярус); готовность при этом сбрасывается */
+ async upd(){this.my=await this.rpc('party_set_heroes',{p_heroes:this.snap(),p_dm:S.dm|0})},
+ ready(v){return this.act(async()=>{if(v)await this.upd();this.my=await this.rpc('party_ready',{p_ready:!!v})})},
+ start(){return this.act(async()=>{await this.upd();this.my=await this.rpc('party_start')})},
+ refresh(){this.at=0;this.err='';return this.poll(1)},
+ pick(i){
+  const c=this.sel(),on=c.includes(i);let n;
+  if(on){if(c.length<2){this.err='Нужен хотя бы один боец.';return this.paint()}n=c.filter(x=>x!=i)}
+  else{
+   if(c.length>=PEACH){this.err='От одного игрока — не больше двух бойцов. Сначала уберите одного.';return this.paint()}
+   const p=this.my;
+   if(p&&this.slotsUsed(p,Cloud.user.id)+c.length+1>PMAX){this.err='В команде не осталось мест: всего 5 мест для героев.';return this.paint()}
+   n=c.concat(i)}
+  S.dh=n;this.err='';save();
+  if(this.my&&this.my.status!='fighting')this.act(async()=>{await this.upd()});else this.paint()},
+
+ /* ——— опрос сервера: в экране схватки каждые 3 с, иначе реже ——— */
+ async poll(force){
+  if(this.pb||this.busy||!PLAY||!Cloud.user||!Social.ok)return;
+  const vw=V=='dm'||(V=='bat'&&B&&B.mode=='dp'),gap=force?0:vw?3000:(this.my||!this.ld)?12000:0;
+  if(!force&&!gap)return;
+  if(Date.now()-this.at<gap)return;
+  this.pb=1;this.at=Date.now();const g=this.gen;
+  try{
+   const my=await this.rpc('party_my');let ls=this.list;
+   if(!my&&V=='dm')ls=await this.rpc('party_list');
+   if(g!==this.gen){this.pb=0;return}
+   this.my=my;this.list=ls;this.ld=1;this.err='';
+   this.settle();this.maybeBegin();
+  }catch(e){if(g===this.gen)this.err=this.msgOf(e)}
+  this.pb=0;this.paint()},
+ tick(){
+  if(!PLAY||!Cloud.user||document.hidden)return;
+  this.poll();
+  if(this.rep&&!this.sb&&Date.now()-this.sat>5000)this.send()},
+
+ /* ——— бой ——— */
+ maybeBegin(){
+  const p=this.my;
+  if(!p||p.status!='fighting'||(p.run|0)<=this.sim)return;
+  if(B&&B.mode=='dp'&&B.rid==(p.run|0)&&!B.end)return;
+  if(!p.members.some(m=>m.user_id==Cloud.user.id))return;
+  this.begin(p,V=='dm')},
+ begin(p,vis){
+  const us=[];
+  p.members.forEach(m=>(Array.isArray(m.heroes)?m.heroes:[]).slice(0,PEACH).forEach(h=>{const u=this.clean(h);if(u&&us.length<PMAX)us.push(u)}));
+  if(!us.length)return;
+  const tier=Math.max(1,p.tier|0),n=80+8*tier,pr=mb32(p.seed|0),o=Math.random,f0=FM;let f;
+  FM=3;Math.random=pr;try{f=foes(n,tier%5==0)}finally{Math.random=o;FM=f0}
+  const k=Math.max(.4,us.length/5);f.forEach(u=>{u.hp*=k;u.mx*=k;u.a*=k});
+  const sv=B;
+  B={mode:'dp',n,run:true,end:0,r:0,auto:false,a:us,b:f,pr,rr:o,rid:p.run|0,tier};
+  if(vis){V='bat';render();return}
+  let g=0;while(!B.end&&g++<100)rnd();
+  B=sv},
+ watch(){
+  const p=this.my;if(!p||p.status!='fighting')return;
+  if(B&&B.mode=='dp'&&B.rid==(p.run|0)){V='bat';render()}else this.begin(p,1)},
+ back(){B=null;go('dm');this.at=0;this.poll(1)},
+ won(){this.fin(B.rid,true)},
+ lost(){this.fin(B.rid,false)},
+ fin(run,win){this.sim=Math.max(this.sim,run);this.rep={run,win};this.sat=0;this.send()},
+ async send(){
+  const r=this.rep;if(!r||this.sb)return;this.sb=1;this.sat=Date.now();
+  try{
+   const my=await this.rpc('party_finish',{p_run:r.run,p_win:r.win});
+   this.rep=null;this.my=my;this.err='';this.settle();
+  }catch(e){
+   const m=String((e&&e.message)||e);
+   if(/bad_run|not_in_party/.test(m)){this.rep=null;this.at=0}else this.err=this.msgOf(e)}
+  this.sb=0;this.paint();if(V=='bat'&&B&&B.mode=='dp')render()},
+ /* награда по итогу, который записал сервер: один раз за бой (номер боя запоминается в S.dpr) */
+ settle(){
+  const p=this.my;if(!p||p.status!='done'||!p.result)return;
+  const r=p.result,run=r.run|0;if(run<=(S.dpr|0))return;
+  const me=p.members.find(m=>m.user_id==Cloud.user.id);
+  S.dpr=run;
+  if(!me||!p.started_at||!(Date.parse(me.joined_at)<=Date.parse(p.started_at))){save();return}   // вступили после начала боя — награды нет
+  if(r.win){demPay(r.tier|0);msg='😈 Команда победила! '+msg}
+  else msg='😈 Команда проиграла ярус '+(r.tier|0)+'. Усильте героев или соберите команду сильнее.';
+  save();
+  if(V=='home'||V=='dm'||V=='bat')render()},
+
+ /* ——— экран ——— */
+ paint(){
+  if(V!='dm')return;const e=$('dmb');if(!e)return;
+  const h=this.html();if(h===this.hh)return;this.hh=h;
+  const a=document.activeElement,keep=a&&a.id=='ptt'?[a.selectionStart,a.selectionEnd]:0;
+  e.innerHTML=h;
+  if(keep){const n=$('ptt');if(n){n.focus();try{n.setSelectionRange(keep[0],keep[1])}catch(x){}}}},
+ pickH(others,fight){
+  const c=this.sel(),L=HN.map((x,i)=>i).filter(i=>S.hs[i]).sort((a,b)=>pw(b)-pw(a));
+  if(!L.length)return'<div class="er">У вас пока нет героев: призовите их в «Вербовке».</div>';
+  return'<p><b>Ваши бойцы ('+c.length+'/'+PEACH+')</b><br><small>От одного игрока — не больше двух бойцов, на всю команду — 5 мест.'+(others?' Другие игроки заняли мест: '+others+'.':'')+'</small></p><div class="pk">'
+   +L.map(i=>{const on=c.includes(i),a=stt(i);return'<div class="u'+(on?' on':'')+'">'+HE[i]+' <b>'+esc(HN[i])+'</b> '+EL[el(i)][1]+' <small style="display:inline">⚔'+fm(a[0])+' ❤'+fm(a[1])+'</small> <button class="'+(on?'p':'')+'"'+(fight?' disabled':'')+' onclick="Party.pick('+i+')">'+(on?'✔ В бою':'Выбрать')+'</button></div>'}).join('')+'</div>'},
+ slots(p){
+  const a=[];
+  p.members.forEach(m=>(Array.isArray(m.heroes)?m.heroes:[]).forEach(h=>a.push('<div class="ps"><span>'+esc(pTxt(h.em,2)||'🦸')+'</span><small>'+esc(pTxt(h.nm,14))+'</small><small>⚔ '+fm(+h.a||0)+'</small></div>')));
+  while(a.length<PMAX)a.push('<div class="ps e">пусто</div>');
+  return'<div class="psl">'+a.slice(0,PMAX).join('')+'</div>'},
+ inP(p){
+  const U=Cloud.user.id,lead=p.leader==U,me=p.members.find(m=>m.user_id==U)||{},fight=p.status=='fighting',dis=this.busy?' disabled':'',
+   t=this.tier(),used=this.slotsUsed(p,''),others=this.slotsUsed(p,U),nr=p.members.filter(m=>m.user_id!=p.leader&&!m.ready).length;
+  let h='<div class="n"><b>'+esc(p.title)+'</b> · ярус <b>'+t+'</b>'+(t%5==0?' (БОСС)':'')+'<br><small>Игроков: '+p.members.length+'/'+PMAX+' · мест для героев: '+used+'/'+PMAX+' · '+(fight?'⚔ бой идёт':p.status=='done'?'бой закончен':'набор')+'. Если героев меньше 5, враги слабее.</small></div>'+this.slots(p);
+  if(p.status=='done'&&p.result)h+='<div class="n">Последний бой (ярус '+(p.result.tier|0)+'): '+(p.result.win?'🏆 победа':'💀 поражение')+'</div>';
+  h+=p.members.map((m,k)=>'<div class="u"><span class="ta">'+esc(AV.includes(m.avatar)?m.avatar:AV[0])+'</span> <b>'+esc(m.nick)+'</b>'+(m.user_id==p.leader?' 👑 лидер':m.ready?' · ✔ готов':' · ⏳ не готов')+' · пройдено ярусов: '+(m.dm|0)+'<br><small>'+(Array.isArray(m.heroes)?m.heroes:[]).map(x=>esc(pTxt(x.em,2))+' '+esc(pTxt(x.nm,20))).join(', ')+'</small>'+(lead&&m.user_id!=U&&!fight?' <button'+dis+' onclick="Party.kick('+k+')">Исключить</button>':'')+'</div>').join('');
+  if(fight)h+='<button class="p" style="width:100%;margin-top:6px" onclick="Party.watch()">⚔ Смотреть бой</button>';
+  else if(lead)h+='<button class="p" style="width:100%;margin-top:6px"'+(dis||nr?' disabled':'')+' onclick="Party.start()">Начать бой (ярус '+t+')</button>'+(nr?'<small>Ждём готовности участников: '+nr+'</small>':'');
+  else h+='<button class="'+(me.ready?'on':'p')+'" style="width:100%;margin-top:6px"'+dis+' onclick="Party.ready('+(me.ready?'false':'true')+')">'+(me.ready?'✔ Готов (нажмите, чтобы отменить)':'Я готов')+'</button>';
+  h+='<button style="width:100%;margin-top:6px"'+dis+' onclick="Party.leave()">Выйти из команды</button>'+this.pickH(others,fight);
+  return h},
+ noP(){
+  const c=this.sel(),dis=this.busy?' disabled':'';
+  let h='<div class="n">Вы не в команде. Создайте свою или вступите в чужую. Команда — до 5 игроков, ярус задаёт самый слабый из них, награду за победу получает каждый.</div>'+this.pickH(0,0)
+   +'<p><b>Создать команду</b></p><div class="chf"><input id="ptt" maxlength="30" autocomplete="off" placeholder="Название (по желанию)" value="'+esc(this.title)+'" oninput="Party.title=this.value"><button class="p"'+dis+' onclick="Party.create()">Создать</button></div>'
+   +'<p><b>Открытые команды</b> <button onclick="Party.refresh()">⟳ Обновить</button></p>';
+  const L=this.list||[];
+  h+=L.length?L.map((q,k)=>{const used=this.slotsUsed(q,''),ok=used+c.length<=PMAX&&q.members.length<PMAX;
+   return'<div class="u"><b>'+esc(q.title)+'</b> · игроков '+q.members.length+'/'+PMAX+' · мест '+used+'/'+PMAX+(q.status=='done'?' · бой окончен':'')+'<br><small>'+q.members.map(m=>esc(m.nick)).join(', ')+'</small><br><button class="p"'+(ok&&!this.busy?'':' disabled')+' onclick="Party.join('+k+')">'+(ok?'Вступить':'Нет места для ваших бойцов')+'</button></div>'}).join(''):'<p><small>Открытых команд пока нет — создайте свою.</small></p>';
+  return h},
+ html(){
+  let h=this.err?'<div class="er">'+esc(this.err)+'</div>':'';
+  if(!this.ld)return h+(this.err?'<button onclick="Party.refresh()">Повторить</button>':'<p style="text-align:center">⏳ Загрузка…</p>');
+  return h+(this.my?this.inP(this.my):this.noP())}};
+
+function DM(){
+ const d=new Date().toDateString(),t=Party.tier(),ph=Party.html();Party.hh=ph;
+ let h='<p><b>😈 Демоническая схватка</b><br><small>Командный бой с живыми игроками. Ярусов пройдено: '+S.dm+' · осколки UR: '+(S.us||0)+'</small></p><div id="dmb">'+ph+'</div><button style="width:100%;margin:6px 0" '+(S.dr==d?'disabled ':'')+'onclick="ddr()">Ежедневная награда: 🎫 10, 💎 100</button><p><b>Награды ярусов</b> <small>(каждому участнику победившей команды)</small></p>';
+ for(let j=t+4;j>=t;j--)h+='<div class="u">Ярус '+j+': 💎 '+(50+j)+' · 🔮 15'+(j%20==0?' · осколки UR 10':'')+(j%3==0?' · 🎫 5':'')+(j%4==0?' · сундук дохода 12 ч.':'')+'</div>';
+ return h}
+
+/* экран командного боя (вместо обычных кнопок боя) */
+function PBAT(){
+ const ok=(S.dpr|0)>=B.rid;
+ return'<div id="bf">'+bat()+'</div>'
+  +(B.end==0?'<div class="n">⚔ Бой идёт у всех участников команды одновременно и проходит одинаково. Итог общий: его подтверждает сервер.</div>'
+   :'<div class="n">'+(ok?'✔ Итог засчитан сервером, награда выдана (если команда победила).':Party.err?esc(Party.err):'⏳ Отправляем итог на сервер…')+'</div>')
+  +'<div class="row"><button class="p" onclick="Party.back()">К команде</button></div>'}
+
+/* ═══════════ МИРОВОЙ БОСС: один на всех игроков ═══════════
+   Босс появляется дважды в сутки на 20 минут (часы по UTC: 09:00 и 17:00 = 12:00 и 20:00 по Москве).
+   Здоровье, удары и места считает сервер (wb_current / wb_hit / wb_claim), здесь только экран и выдача призов. */
+const WBH=[9,17];
+const WBS={r:null,err:'',busy:0,at:0,off:0,wt:0,hit:0,cl:0,init:0,t0:0,hp:0,cp:0,q:0};
+const wbNow=()=>Date.now()+(WBS.off||0);
+const wbDay=n=>{const d=new Date(n);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())};
+function wbSlot(){const n=wbNow(),b=wbDay(n);for(const h of WBH){const s=b+h*36e5;if(n>=s&&n<s+12e5)return{id:new Date(s).toISOString().slice(0,13),start:s,end:s+12e5}}return null}
+function wbNext(){const n=wbNow(),b=wbDay(n);let m=1/0;for(let k=0;k<2;k++)for(const h of WBH){const s=b+k*864e5+h*36e5;if(s>n&&s<m)m=s}return m}
+const wbHrs=()=>{const b=wbDay(Date.now());return WBH.map(h=>new Date(b+h*36e5).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})).join(' / ')};
+const wbLeft=ms=>{const t=Math.max(0,Math.floor(ms/1000));return t>=3600?Math.floor(t/3600)+' ч '+Math.floor(t%3600/60)+' мин':Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+function wbD(){let p=0;S.team.filter(i=>S.hs[i]).forEach(i=>{const a=stt(i)[0];p+=a*(1+(.3+.05*(S.hs[i].ab||[1])[0])/3)});return p*120*(1+.03*AL(4))}
+/* лутбокс по месту: 1 — большой, 2 — средний, 3 — малый */
+function lootbox(lv){
+ lv=lv||1;const L=[];
+ if(lv==1){S.gems+=500;S.tk+=10;L.push('💎 500','🎫 10',inm(drop(4)));S.as=(S.as||0)+40;L.push('🔹 осколки артефактов ×40')}
+ else if(lv==2){S.gems+=250;S.tk+=5;L.push('💎 250','🎫 5',inm(drop(3)));S.as=(S.as||0)+20;L.push('🔹 осколки артефактов ×20')}
+ else{S.gems+=120;S.tk+=2;L.push('💎 120','🎫 2',inm(drop(2)));S.as=(S.as||0)+8;L.push('🔹 осколки артефактов ×8')}
+ for(let k=0;k<(lv==1?3:lv==2?2:1);k++){const r=Math.random();if(r<.3){const s=SSR[Math.random()*SSR.length|0];S.sh[s]=(S.sh[s]||0)+25;L.push('осколки SSR ×25 ('+HN[s]+')')}else if(r<.55){S.us=(S.us||0)+10;L.push('осколки UR ×10')}else if(r<.7){S.aw=(S.aw||0)+1;L.push('осколок пробуждения ×1')}else if(r<.85){S.ks+=200;L.push('🔮 200')}else if(r<.95){S.pp+=100;L.push('опыт пропуска +100')}else L.push(inm(drop(6)))}
+ return L}
+function wbPay(r){
+ const rk=r.rank|0;let t;
+ if(rk>=1&&rk<=3)t=['🥇 1 место — большой','🥈 2 место — средний','🥉 3 место — малый'][rk-1]+' лутбокс: '+lootbox(rk).join(', ');
+ else{const q=ir(),k=r.killed?1.5:1;S.gems+=Math.floor(100*k);S.tk+=2;S.ks+=50;S.cash+=q[0]*3600*k;t='Утешительный приз'+(r.killed?' (босс повержен — бонус ×1,5)':'')+': 💎 '+Math.floor(100*k)+', 🎫 2, 🔮 50 и доход за '+(r.killed?'1,5 часа':'час')}
+ S.wbd=r.boss;S.wbc='';
+ msg='🐲 Мировой босс: ваше место '+rk+' из '+(r.participants|0)+'. '+t;save()}
+function wbMsg(e){
+ const m=String((e&&e.message)||e||'');
+ if(/too_fast/.test(m))return'Рано: удар раз в минуту.';
+ if(/no_boss/.test(m))return'Босса сейчас нет.';
+ if(/boss_dead/.test(m))return'Босс уже повержен.';
+ if(/no_power/.test(m))return'Сервер ещё не получил силу вашего отряда. Подождите минуту и ударьте снова.';
+ if(/not_over/.test(m))return'Бой с боссом ещё не закончился.';
+ if(/no_damage/.test(m))return'Вы не наносили урон этому боссу.';
+ return Party.msgOf(e)}
+const wbRpc=async(n,a)=>{const r=await Cloud.sb.rpc(n,a||{});if(r.error)throw r.error;return r.data};
+function wbSet(d){
+ if(!d||typeof d!='object')return;
+ if(d.now){const t=Date.parse(d.now);if(isFinite(t))WBS.off=t-Date.now()}
+ WBS.r=d;WBS.wt=Date.now()+(((d.me&&d.me.wait)|0)*1000);
+ if(d.me&&d.boss&&(d.me.damage||0)>0&&S.wbl!==d.boss.id){S.wbl=d.boss.id;save()}}
+const wbWait=()=>Math.max(0,Math.ceil((WBS.wt-Date.now())/1000));
+const wbOver=b=>!!b&&(!!b.over||Date.parse(b.ends_at)<=wbNow());
+async function wbLoad(){
+ if(WBS.busy)return;WBS.busy=1;WBS.at=Date.now();
+ try{wbSet(await wbRpc('wb_current'));WBS.err=''}catch(e){WBS.err=wbMsg(e)}
+ WBS.busy=0;if(V=='wb')render()}
+async function wbHitGo(auto){
+ const b=WBS.r&&WBS.r.boss,s=wbSlot();
+ if(WBS.hit||WBS.busy||!b||!s||b.id!==s.id||wbOver(b)||wbWait()>0)return;
+ const d=wbD();
+ if(d<=0){if(!auto){msg='Соберите отряд: без героев удара нет.';render()}return}
+ WBS.hit=1;
+ try{await Social.sync(true);wbSet(await wbRpc('wb_hit',{p_damage:d*(.9+Math.random()*.2)}));WBS.err=''}
+ catch(e){WBS.err=wbMsg(e);WBS.hp=Date.now()+(/too_fast/.test(String((e&&e.message)||e))?5000:30000);WBS.at=0}
+ WBS.hit=0;if(V=='wb')render()}
+/* забрать приз за бой с боссом id: сервер помечает «забрано», а локальная отметка S.wbc страхует от потерянного ответа */
+async function wbClaim(id){
+ if(WBS.cl||!id||S.wbd===id)return;
+ WBS.cl=1;const had=S.wbc===id;S.wbc=id;save();
+ try{
+  const r=await wbRpc('wb_claim',{p_boss:id});
+  if(r&&(r.first||had))wbPay(r);else{S.wbd=id;S.wbc='';save()}
+  WBS.err=''
+ }catch(e){
+  const m=String((e&&e.message)||e);
+  if(/no_damage|no_boss/.test(m)){S.wbd=id;S.wbc='';save()}
+  else if(/not_over/.test(m)){S.wbc='';save();WBS.cp=Date.now()+10000}
+  else{WBS.cp=Date.now()+10000;WBS.err=wbMsg(e)}}
+ WBS.cl=0;if(V=='wb'||V=='home')render()}
+function wbTick(){
+ if(++WBS.q%10)return;
+ if(!PLAY||!Cloud.user||!Social.ok)return;
+ const n=Date.now(),s=wbSlot(),r=WBS.r,b=r&&r.boss;
+ if(!WBS.t0)WBS.t0=n;
+ const live=!!(b&&s&&b.id===s.id&&!wbOver(b)),want=V=='wb'||!!S.wa;
+ if(!WBS.busy&&!WBS.hit){
+  if(!WBS.init&&n-WBS.t0>8000){WBS.init=1;return wbLoad()}
+  if(s&&!live&&want&&n-WBS.at>5000)return wbLoad();
+  if(live&&want&&n-WBS.at>(V=='wb'?4000:20000))return wbLoad();
+  if(b&&!b.over&&wbOver(b)&&n-WBS.at>3000)return wbLoad();
+ }
+ if(live&&S.wa&&!WBS.hit&&!WBS.busy&&n>WBS.hp&&wbWait()==0)wbHitGo(1);
+ const id=S.wbl;
+ if(id&&S.wbd!==id&&!WBS.cl&&n>WBS.cp&&(!b||b.id!==id||wbOver(b)))wbClaim(id)}
+function gwb(){go('wb');wbLoad()}
+function wbh(){wbHitGo(0)}
+function wba(){S.wa=S.wa?0:1;save();render()}
+function wbc(){WBS.cp=0;wbClaim(S.wbl)}
+function WB(){
+ const r=WBS.r,b=r&&r.boss,s=wbSlot(),n=wbNow();
+ let h='<p><b>🐲 Мировой босс</b><br><small>Один босс на всех игроков. Появляется в '+wbHrs()+' (по вашему времени) на 20 минут. Бейте раз в минуту: удар засчитывает сервер. Чем больше игроков, тем больше у босса здоровья. Места по нанесённому урону: 🥇 большой лутбокс, 🥈 средний, 🥉 малый; остальные участники получают утешительный приз.</small></p>';
+ if(WBS.err)h+='<div class="er">'+esc(WBS.err)+'</div>';
+ if(!r)return h+'<div class="n">⏳ Загрузка…</div>';
+ if(!b)return h+'<div class="n">Босса пока не было. Следующий появится через '+wbLeft(wbNext()-n)+'.</div>';
+ const over=wbOver(b),live=!over&&!!s&&s.id===b.id,left=Math.max(0,Math.floor((Date.parse(b.ends_at)-n)/1000)),me=r.me;
+ h+='<div class="n"><b>'+esc(b.name)+'</b><br>HP: '+fm(Math.max(0,b.hp))+' / '+fm(b.max_hp)+'<div class="bar"><i class="r" style="width:'+Math.max(0,Math.min(100,b.hp/b.max_hp*100))+'%"></i></div><small>Участников: '+(r.participants|0)+' · '+(live?'осталось '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):b.killed?'повержен!':'время вышло')+'</small></div>';
+ h+=me?'<p>Ваш урон: <b>'+fm(me.damage)+'</b> · место <b>'+(me.rank|0)+'</b> из '+(r.participants|0)+'</p>':'<p><small>Вы ещё не били этого босса.</small></p>';
+ if(live){
+  const D=wbD(),w=wbWait();
+  h+='<p><small>Сила удара: ~'+fm(D)+' (сервер не засчитывает больше 1,5% здоровья босса за удар). Авто-удар работает, пока игра открыта.</small></p><button class="p" style="width:100%"'+(w>0||WBS.hit||D<=0?' disabled':'')+' onclick="wbh()">'+(WBS.hit?'Бьём…':w>0?'Следующий удар через '+w+' с':'⚔ Ударить')+'</button><button style="width:100%;margin-top:6px" class="'+(S.wa?'on':'')+'" onclick="wba()">Авто-удар: '+(S.wa?'вкл':'выкл')+'</button>'}
+ else{
+  h+='<p><small>Следующий босс через '+wbLeft(wbNext()-n)+'.</small></p>';
+  if(me)h+=S.wbd===b.id?'<div class="n">🎁 Награда за это сражение получена.</div>':'<button class="p" style="width:100%" onclick="wbc()">🎁 Забрать награду</button>'}
+ h+='<p><b>Лучшие по урону</b></p>'+((r.top||[]).map((t,i)=>'<div class="tr'+(t.mine?' me':'')+'"><span class="rk">'+(['🥇','🥈','🥉'][i]||i+1)+'</span><span class="nm">'+esc(t.nick)+'</span><span class="vl">'+fm(t.damage)+'</span></div>').join('')||'<p><small>Пока никто не бил босса.</small></p>');
+ h+='<p><small>Призы: 🥇 💎 500, 🎫 10, эпическое снаряжение и ещё 3 бонуса · 🥈 💎 250, 🎫 5, сверхредкое снаряжение и 2 бонуса · 🥉 💎 120, 🎫 2, редкое снаряжение и бонус.</small></p>';
+ return h}
 let q=0,bgA=0;setInterval(()=>{if(!PLAY)return;if(B&&B.run&&!B.end&&V=='bat'){acc+=.1*S.spd;let k=0;while(acc>=.5&&!B.end&&k++<20){acc-=.5;rnd()}if(B.end)render();else $('bf').innerHTML=bat()}
  if(S.bg&&!(B&&B.run&&!B.end)){bgA+=.1*S.spd;if(bgA>=2){bgA=0;bg();if(V=='home')render()}}wbTick();if(V=='wb'&&q%10==0)render();upd();if(++q%50==0)save()},100);
 Auth.init();
