@@ -126,6 +126,39 @@ button.av2{font-size:26px;padding:4px 10px}
 .ps.e{opacity:.45;border-style:dashed;display:flex;align-items:center;justify-content:center;font-size:12px;min-height:56px}
 .pk{max-height:260px;overflow:auto;border:1px solid var(--bd);border-radius:8px;padding:4px;margin-bottom:8px}
 .u.on{border-color:var(--ac)}
+/* 1.1.3: Кузница и аксессуары */
+.fxg{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px;margin:8px 0}
+.fxc{display:flex;flex-direction:column;gap:3px;padding:8px;background:var(--card);border:2px solid var(--c,var(--bd));border-radius:10px;box-shadow:0 0 10px -3px var(--c,transparent);font-size:13px}
+.fxc small{color:var(--mu);line-height:1.3}
+.fxc.sel{outline:3px solid var(--ac);outline-offset:1px}
+.fxc button{width:100%;margin-top:4px}
+.fxm{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:68px;padding:6px 8px;background:var(--card);color:var(--tx);border:2px solid var(--c,var(--bd));border-radius:10px}
+.fxm b{font-size:18px;line-height:1.1}
+.fxm span{font-size:11px}
+.fxm.on{background:var(--c);color:#fff}
+.fxp{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:4px;margin:6px 0}
+.fxp span{display:flex;flex-direction:column;align-items:center;padding:4px 2px;border:1px solid var(--bd);border-radius:8px;background:var(--card);font-size:13px}
+.fxp small{font-size:10px;color:var(--mu)}
+details.n summary{cursor:pointer}
+
+/* 1.1.3: Ярмарка дротиков — два колеса и главный приз в центре.
+   Размеры считаются от ширины колеса (cqw), поэтому колесо одинаково выглядит на телефоне и на компьютере. */
+.dtw{position:relative;container-type:inline-size;width:min(100%,540px);aspect-ratio:1;margin:10px auto;border-radius:50%;
+ background:radial-gradient(circle at 50% 40%,#4a2a86,#1d1040 72%);border:3px solid #7a4fd0;box-shadow:0 0 22px rgba(122,79,208,.55),inset 0 0 30px rgba(0,0,0,.5)}
+.dts{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;
+ width:10.4cqw;height:10.4cqw;border-radius:50%;border:.7cqw solid var(--c);background:#140b30;color:#fff;font-size:5.2cqw;line-height:1;
+ transition:box-shadow .12s,background .12s}
+.dts.i{width:13cqw;height:13cqw;font-size:6.8cqw}
+.dts b{position:absolute;bottom:-1.4cqw;left:50%;transform:translateX(-50%);padding:0 .7cqw;border-radius:4px;background:rgba(0,0,0,.78);font-size:2.5cqw;white-space:nowrap}
+.dts.dim{opacity:.5}
+.dts.lock{opacity:.4;filter:grayscale(.6)}
+.dts.hl{background:#4a2c8a;box-shadow:0 0 3cqw var(--c),0 0 0 .7cqw #fff;z-index:2;opacity:1;filter:none}
+.dtc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;
+ width:24cqw;height:24cqw;padding:0;border-radius:50%;border:1cqw solid var(--c);background:radial-gradient(circle at 50% 30%,#fff1bd,#c58a1a);color:#fff;font-size:9cqw;line-height:1;
+ box-shadow:0 0 3cqw rgba(255,214,102,.65)}
+.dtc span{display:block}
+.dtc b{margin-top:.6cqw;font-size:3.6cqw;text-shadow:0 1px 3px #000}
+.dtw.w2 .dtc{opacity:.95}
 </style></head>
 <body>
 <div class="w" id="gw" hidden><div id="top"></div><main id="main"></main></div>
@@ -189,7 +222,7 @@ const SUPABASE_URL='https://icreauoptaorikkerpob.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_eaJRwnb_6mQRLr3OVg5hXQ_pAB8ciQP';
 
 /* ——— ниже ничего менять не нужно ——— */
-const VERSION='1.1.2';   // версия игры: при выпуске обновления увеличивайте номер, у игроков появится кнопка «Обновить»
+const VERSION='1.1.3';   // версия игры: при выпуске обновления увеличивайте номер, у игроков появится кнопка «Обновить»
 try{document.getElementById('au-ver').textContent=VERSION}catch(e){}
 const CFG_OK=/^https?:\/\/\S+$/.test(SUPABASE_URL)&&SUPABASE_ANON_KEY.length>20&&!/ВАШ/.test(SUPABASE_URL+SUPABASE_ANON_KEY);
 const keyRole=k=>{try{return JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role}catch(e){return''}};
@@ -333,7 +366,38 @@ function ask(k,t){if(CK&&CK.k==k&&Date.now()-CK.t<5000){CK=null;return true}CK={
 const rr=i=>HQ[i],el=i=>HL[i],SSR=HN.map((x,i)=>i).filter(i=>HQ[i]==2);
 const evW=()=>Math.floor(Date.now()/6048e5)%2,evOn=k=>[5,6,0].includes(new Date().getDay())&&evW()==(k||0);
 function mkA(){return mkU(S.team.filter(i=>S.hs[i]))}
-function mkU(L){const x=L.map(i=>{const[a,h]=stt(i);return{nm:HN[i],em:HE[i],e:el(i),hp:h,mx:h,a,k:(S.hs[i].ab||[1])[0],tr:i>=60&&i<66?URN[i-60][3]:'',dr:Math.min(.8,awb(S.hs[i])+(HC[i]==3?CL_DR:0)),cl:HC[i],w3:aw3(i),w6:aw6(i)}});if(x.some(u=>u.tr=='w'))x.forEach(u=>u.dr=Math.min(.8,(u.dr||0)+.25));x.forEach(u=>{if(u.w3&&u.w3[0]=='S')x.forEach(v=>v.dr=Math.min(.8,(v.dr||0)+u.w3[1]))});return x}
+function mkU(L){
+  const x=L.map(i=>{
+    const[a,h]=stt(i);
+    const ax=accSt(i);   /* снижение урона, крит, уклонение и регенерация от аксессуаров */
+    return{
+      nm:HN[i],em:HE[i],e:el(i),hp:h,mx:h,a,
+      k:(S.hs[i].ab||[1])[0],
+      tr:i>=60&&i<66?URN[i-60][3]:'',
+      dr:Math.min(.8,awb(S.hs[i])+(HC[i]==3?CL_DR:0)+ax.d),
+      cl:HC[i],w3:aw3(i),w6:aw6(i),
+      xc:ax.xc,xm:ax.xm,xd:ax.xd,xh:ax.xh
+    };
+  });
+  if(x.some(u=>u.tr=='w'))x.forEach(u=>u.dr=Math.min(.8,(u.dr||0)+.25));
+  x.forEach(u=>{if(u.w3&&u.w3[0]=='S')x.forEach(v=>v.dr=Math.min(.8,(v.dr||0)+u.w3[1]))});
+  return x;
+}
+
+/* Множитель критического удара: Стрелок (класс 1) и владельцы аксессуаров с шансом крита.
+   Бросает кубик ровно один раз, если у юнита есть шанс, поэтому бой остаётся одинаковым у всех игроков. */
+function critMul(u){
+  if(!(u.cl==1||u.xc))return 1;
+  const chance=Math.min(1,(u.cl==1?CL_CRC:0)+(u.xc||0));
+  if(!(Math.random()<chance))return 1;
+  return(u.cl==1?CL_CRM:1.5)+(u.xm||0);
+}
+
+/* Уклонился ли юнит t от удара: Ассасин (класс 2) и владельцы аксессуаров с уклонением (не больше 75%). */
+function dodges(t){
+  if(!(t.cl==2||t.xd))return false;
+  return Math.random()<Math.min(.75,(t.cl==2?CL_DDG:0)+(t.xd||0));
+}
 function bg(){if(!S.team.some(i=>S.hs[i]))return;const sv=B;FM=1;B={mode:'camp',n:N(),run:true,end:0,r:0,auto:0,a:mkA(),b:foes(N(),S.st%10==0)};let g=0;while(!B.end&&g++<100)rnd();B=sv}
 function tb(){S.bg=S.bg?0:1;save();render()}
 function gi(){go('inv')}
@@ -366,7 +430,29 @@ let S=def(),V='home',B=null,F=-1,last=[],msg='',acc=0,pick=false,PLAY=false;
 const SU=['','K','M','B','T','Qa','Qi'];
 function fm(n){let k=0;while(n>=1000&&k<6){n/=1000;k++}return(k?n.toFixed(n<10?2:1):Math.floor(n))+SU[k]}
 const N=()=>(S.ch-1)*30+S.st;
-function stt(i){const o=S.hs[i],m=(1+.5*(o.lv+(S.res||0)-1))*(1+.4*(o.s-1))*rkb(o)*(1+.06*(o.ab?o.ab[1]:0)),b=RB[rr(i)];let am=1,hm=1;(o.eq||[]).forEach(x=>{if(x){const q=ib(x);if(x.s==0)am+=q;else if(x.s==1)hm+=q;else{am+=q/2;hm+=q/2}}});const eb=1+.025*(S.elv?S.elv[el(i)]:0);return[b[0]*m*am*eb*(1+awb(o))*(1+.02*AL(0)),b[1]*m*hm*eb*(1+.02*AL(1))*(HC[i]==3?1+CL_HP:1)]}
+/* Атака и здоровье героя i. Возвращает [атака, здоровье].
+   Снаряжение: у каждого слота своя доля бонуса для атаки (EQA) и здоровья (EQH); старые предметы считаются как раньше.
+   Аксессуары из кузницы добавляют проценты к атаке и здоровью (accSt). */
+function stt(i){
+  const o=S.hs[i];
+  const m=(1+.5*(o.lv+(S.res||0)-1))*(1+.4*(o.s-1))*rkb(o)*(1+.06*(o.ab?o.ab[1]:0));
+  const b=RB[rr(i)];
+  let am=1,hm=1;
+  (o.eq||[]).forEach(x=>{
+    if(!x)return;
+    const q=ib(x);
+    am+=q*(EQA[x.s]===undefined?.5:EQA[x.s]);
+    hm+=q*(EQH[x.s]===undefined?.5:EQH[x.s]);
+  });
+  const ax=accSt(i);
+  am+=ax.a;
+  hm+=ax.h;
+  const eb=1+.025*(S.elv?S.elv[el(i)]:0);
+  return[
+    b[0]*m*am*eb*(1+awb(o))*(1+.02*AL(0)),
+    b[1]*m*hm*eb*(1+.02*AL(1))*(HC[i]==3?1+CL_HP:1)
+  ];
+}
 const pw=i=>{const[a,h]=stt(i);return a*3+h/3};
 function tp(){return S.team.filter(i=>S.hs[i]).reduce((s,i)=>s+pw(i),0)}
 const lc=i=>Math.floor(10*Math.pow(S.hs[i].lv,1.6));
@@ -387,11 +473,11 @@ function rnd0(){const A=B.a,C=B.b;[[A,C],[C,A]].forEach(p=>{const sb=1+CL_BUFF*M
   /* дезориентированный (💫) в свой ход бьёт случайного живого союзника, а если его нет, промахивается */
   if(u.dz){u.dz=0;fr=1;const al=p[0].filter(v=>v!=u&&v.hp>0);t=al.length?al[Math.random()*al.length|0]:null}
   if(t){if(fr)t.hp-=u.a*mu(u.e,t.e)*(.9+Math.random()*.2);
-   else if(!(t.cl==2&&Math.random()<CL_DDG)){   /* Ассасин уклоняется: удар не наносит урона */
-    const d=u.a*(u.tr=='b'?Math.max(1,mu(u.e,t.e)):mu(u.e,t.e))*(.9+Math.random()*.2)*(1-(t.dr||0))*wf(u,t)*(u.cl==1&&Math.random()<CL_CRC?CL_CRM:1)*sb;t.hp-=d;wx(u,t,d,p);if(u.tr=='l')u.hp=Math.min(u.mx,u.hp+d*.25);if(u.tr=='c'){const t2=p[1].find(v=>v.hp>0&&v!=t);if(t2)t2.hp-=d*.6}
+   else if(!dodges(t)){   /* Ассасин уклоняется: удар не наносит урона */
+    const d=u.a*(u.tr=='b'?Math.max(1,mu(u.e,t.e)):mu(u.e,t.e))*(.9+Math.random()*.2)*(1-(t.dr||0))*wf(u,t)*critMul(u)*sb;t.hp-=d;wx(u,t,d,p);if(u.tr=='l')u.hp=Math.min(u.mx,u.hp+d*.25);if(u.tr=='c'){const t2=p[1].find(v=>v.hp>0&&v!=t);if(t2)t2.hp-=d*.6}
     if(u.cl==4&&t.hp>0&&Math.random()<CL_DZC)t.dz=1}}
   if(u.k&&B.r%3==2)p[1].forEach(v=>{if(v.hp>0)v.hp-=u.a*(.3+.05*u.k)*mu(u.e,v.e)*sb})})});
- B.r++;A.forEach(u=>{if(u.hp<=0)return;aw3f(u,A,C);if(u.tr=='h')A.forEach(v=>{if(v.hp>0)v.hp=Math.min(v.mx,v.hp+v.mx*.04)});if(u.tr=='b')C.forEach(v=>{if(v.hp>0)v.hp-=v.mx*.03});if(u.tr=='r'&&!B.rv){const d=A.find(v=>v.hp<=0);if(d){d.hp=d.mx*.5;B.rv=1}}});
+ B.r++;A.forEach(u=>{if(u.hp<=0)return;aw3f(u,A,C);if(u.xh)u.hp=Math.min(u.mx,u.hp+u.mx*u.xh);   /* регенерация от аксессуаров */if(u.tr=='h')A.forEach(v=>{if(v.hp>0)v.hp=Math.min(v.mx,v.hp+v.mx*.04)});if(u.tr=='b')C.forEach(v=>{if(v.hp>0)v.hp-=v.mx*.03});if(u.tr=='r'&&!B.rv){const d=A.find(v=>v.hp<=0);if(d){d.hp=d.mx*.5;B.rv=1}}});
  {const ns=Math.min(3,A.filter(v=>v.hp>0&&v.cl==0).length);if(ns)A.forEach(v=>{if(v.hp>0)v.hp=Math.min(v.mx,v.hp+v.mx*CL_HEAL*ns)})}
  if(B.pr)Math.random=B.rr;const wa=A.some(u=>u.hp>0),wb=C.some(u=>u.hp>0);
  if(!wb){B.end=1;evUse(B.mode);const k=Math.pow(1.02,N())*(1+.03*AL(2)),bs=B.mode=='camp'&&S.st%10==0?5:1;
@@ -480,21 +566,21 @@ SP.o=['Аэон','🌌'];SP.i=['Ирма','🗡️'];
 ['Аэон без маски',['*|На вершине шпиля Аэон снимает капюшон. Лицо у него усталое, как у человека, давно не спавшего.','o|Тысячу лет я хранил мир, который не хочет, чтобы его хранили.','b|Брат, довольно. Эта корона сожжёт и тебя.','o|Пусть. Лучше сгореть, чем смотреть, как мир забывает сам себя.','v|Мир забывает, потому что вы его заставляете. Сломайте корону.',[430,1],[434,1]]],
 ['Эпилог: Новая Печать',['*|Корона рассыпалась светлой пылью, и над миром впервые за тысячу лет настала тишина.','o|Я проиграл. И всё же чувствую облегчение. Странно.','b|Я возьму Печать на себя. Это моя вина, и мне её нести.','a|Мы будем рядом. Не как стражи, а как друзья.','v|Это конец третьей книги, но не конец истории.','*|Конец третьей книги.']]
 ].forEach((c,k)=>ST.push([c[0],c[1].map(l=>typeof l=='string'?[SP[l[0]][0],SP[l[0]][1],l.slice(2)]:l),{g:900+k*25}]));
-const SL=['⚔️ Оружие','🛡️ Броня','💍 Амулет'],TN=['Обычное','Необычное','Редкое','Сверхредкое','Эпическое','Легендарное','Мифическое'],IN=[['Ржавый меч','Клинок стража','Меч Хранителя','Реликвия Печати'],['Роба ученика','Кираса стража','Мантия Хранителя','Доспех Печати'],['Талисман','Амулет стража','Печать Хранителя','Сердце Печати']],ABN=['Луч Печати','Тёмный разрыв','Цепная молния','Огненный шторм','Прилив','Шипы леса'];
+const SL=['⚔️ Оружие','🛡️ Броня','💍 Амулет','⛑️ Шлем','🥾 Ботинки'],TN=['Обычное','Необычное','Редкое','Сверхредкое','Эпическое','Легендарное','Мифическое'],IN=[['Ржавый меч','Клинок стража','Меч Хранителя','Реликвия Печати'],['Роба ученика','Кираса стража','Мантия Хранителя','Доспех Печати'],['Талисман','Амулет стража','Печать Хранителя','Сердце Печати']],ABN=['Луч Печати','Тёмный разрыв','Цепная молния','Огненный шторм','Прилив','Шипы леса'];
 const ib=x=>.15*(1+x.t*.8)*(1+.1*x.l)*(1+.25*(x.sr||0)),ec=x=>Math.floor(100*Math.pow(1.3,x.l)*(1+x.t)),ac=l=>Math.floor(40*Math.pow(1.35,l));
-const inm=x=>TN[x.t]+' '+['меч','броня','амулет'][x.s]+(x.sr?' '+'★'.repeat(x.sr):'')+' +'+x.l+' (+'+Math.round(ib(x)*100)+'%)';
-function drop(m){const r=Math.random(),it={s:Math.random()*3|0,t:Math.max(m||0,r<.002?6:r<.012?5:r<.05?4:r<.15?3:r<.35?2:r<.65?1:0),l:0};S.inv.push(it);if(S.inv.length>500){let m=0;const v=x=>x.t*10+(x.sr||0)*100+x.l/100;S.inv.forEach((x,k)=>{if(v(x)<v(S.inv[m]))m=k});S.inv.splice(m,1)};return it}
+const inm=x=>TN[x.t]+' '+['меч','броня','амулет','шлем','ботинки'][x.s]+(x.sr?' '+'★'.repeat(x.sr):'')+' +'+x.l+' (+'+Math.round(ib(x)*100)+'%)';
+function drop(m){const r=Math.random(),it={s:Math.random()*5|0,t:Math.max(m||0,r<.002?6:r<.012?5:r<.05?4:r<.15?3:r<.35?2:r<.65?1:0),l:0};S.inv.push(it);if(S.inv.length>500){let m=0;const v=x=>x.t*10+(x.sr||0)*100+x.l/100;S.inv.forEach((x,k)=>{if(v(x)<v(S.inv[m]))m=k});S.inv.splice(m,1)};return it}
 function sel(i){S.sel=i;go('hd')}
 function gl(){go('her')}
 function su(i){const o=S.hs[i];if(o.s<10&&(o.f||0)>=o.s){o.f-=o.s;o.s++;save();render()}}
 function eu(s){const x=S.hs[S.sel].eq[s],c=ec(x);if(x.l<30&&S.cash>=c){S.cash-=c;x.l++;save();render()}}
 function eq(s,k){const o=S.hs[S.sel],y=S.inv.splice(k,1)[0];if(o.eq[s])S.inv.push(o.eq[s]);o.eq[s]=y;save();render()}
 function au(j){const o=S.hs[S.sel],c=ac(o.ab[j]);if(o.ab[j]<50&&S.gold>=c){S.gold-=c;o.ab[j]++;save();render()}}
-function HD(){const i=S.sel,o=S.hs[i];if(!o)return'';o.eq=o.eq||[null,null,null];o.ab=o.ab||[1,0];
+function HD(){const i=S.sel,o=S.hs[i];if(!o)return'';o.eq=o.eq||[];while(o.eq.length<5)o.eq.push(null);o.ab=o.ab||[1,0];
  let h='<p><button onclick="gl()">← К героям</button></p><div class="g" style="grid-template-columns:1fr">'+card(i,'<button onclick="lvup('+i+',1)">Ур +1 · '+fm(lc(i))+'</button><button onclick="lvup('+i+',10)">+10</button>'+advBtn(i)+'<button onclick="hr('+i+')">Сброс</button>')+'</div>'+(i>=60&&i<66?'<div class="n">⭐ UR+: '+URD[URN[i-60][3]]+'</div>':'')+CLH(i)+RKH(i)+(HQ[i]>=3?AWH(i):'')+'<b>Снаряжение</b> <small>(падает после боёв)</small>';
- [0,1,2].forEach(s=>{const x=o.eq[s];h+='<div class="u">'+SL[s]+': '+(x?inm(x)+' <button onclick="eu('+s+')">Ур+ '+fm(ec(x))+'💵</button> <button onclick="mge('+s+')">★ ('+nd(x)+')</button> <button onclick="er('+s+')">Сброс</button>':'пусто')+'</div>';
+ [0,1,2,3,4].forEach(s=>{const x=o.eq[s];h+='<div class="u">'+SL[s]+': '+(x?inm(x)+' <button onclick="eu('+s+')">Ур+ '+fm(ec(x))+'💵</button> <button onclick="mge('+s+')">★ ('+nd(x)+')</button> <button onclick="er('+s+')">Сброс</button>':'пусто')+'</div>';
   S.inv.map((y,k)=>[y,k]).filter(p=>p[0].s==s).slice(-6).forEach(p=>h+='<button style="margin:2px" onclick="eq('+s+','+p[1]+')">'+inm(p[0])+'</button>')});
- h+='<br><b>Способности</b>'+[0,1].map(j=>'<div class="u">'+(j?'Закалка духа (+6% к статам)':ABN[el(i)]+' (каждый 3-й раунд, урон по всем)')+' · ур. '+o.ab[j]+' <button onclick="au('+j+')">Ур+ '+fm(ac(o.ab[j]))+'<i class="cn"></i></button></div>').join('');
+ h+=ACCH(i)+'<br><b>Способности</b>'+[0,1].map(j=>'<div class="u">'+(j?'Закалка духа (+6% к статам)':ABN[el(i)]+' (каждый 3-й раунд, урон по всем)')+' · ур. '+o.ab[j]+' <button onclick="au('+j+')">Ур+ '+fm(ac(o.ab[j]))+'<i class="cn"></i></button></div>').join('');
  return h}
 /* Резервная копия: ручной экспорт/импорт сохранения и сброс прогресса */
 function expo(){const t=$('io');t.value=JSON.stringify(S);t.select();try{navigator.clipboard.writeText(t.value).catch(()=>{})}catch(e){}}
@@ -517,7 +603,7 @@ function bat(){const pa=B.a.reduce((s,u)=>s+u.a*3+u.mx/3,0),pb=B.b.reduce((s,u)=
  +(B.end==1?'<div class="n">🏆 Победа!'+(B.drop?' Добыча: '+inm(B.drop):'')+'</div>':B.end==-1?'<div class="n">💀 Поражение — усильте героев.</div>':'')}
 function render(){
  $('top').innerHTML=HUD();
- let h=V!='home'?'<p><button onclick="B=null;go(\'home\')">← Назад</button></p>':'';
+ let h=V!='home'?'<p><button onclick="B=null;go(\''+(V=='forge'?'camp':'home')+'\')">← Назад</button></p>':'';
  if(msg){h+='<div class="n">'+msg+'</div>';msg=''}
  if(V=='home'){h+=HOME()}
  else if(V=='her'){h+=SB()+CFB()+'<div class="f"><button class="'+(F<0?'on':'')+'" onclick="F=-1;render()">Все</button>'+EL.map((x,k)=>'<button class="'+(F==k?'on':'')+'" onclick="F='+k+';render()">'+x[1]+'</button>').join('')+'</div><div class="g">'
@@ -528,6 +614,9 @@ function render(){
  else if(V=='bat'){h+='<div id="bf">'+bat()+'</div>'+(B.mode=='story'&&B.end==1?'<button class="p" style="width:100%" onclick="gr()">Продолжить сюжет ▶</button>':'')+'<div class="row"><button class="p" onclick="B.run=true;render()"'+(B.run&&!B.end?' disabled':'')+'>'+(B.end?'—':'Начать')+'</button><button onclick="start(B.mode)">'+(B.end?'Ещё раз':'Сбросить')+'</button><button class="'+(B.auto?'on':'')+'" onclick="B.auto=!B.auto;if(B.auto)B.run=true;render()">Повтор: '+(B.auto?'вкл':'выкл')+'</button><button onclick="go(\'team\')">Настроить состав</button></div>'}
  else if(V=='sum'){h+='<p>Призыв: 🎫 1 или 💎 150. UR гарантирован каждые 200 попыток (сейчас '+S.pity+'/200). Шанс UR: '+S.ur+'%, SSR: '+S.ssr+'%, SR: '+S.sr+'%. Копии героев повышают звёзды, а у SSR, UR и UR+ дальше — луны и солнца.</p><div class="row"><button class="p" onclick="pull(1)">Призвать ×1</button><button class="p" onclick="pull(10)">Призвать ×10</button></div><div class="g">'+last.map(i=>card(i)).join('')+'</div>'}
  else if(V=='hd')h+=HD();
+ else if(V=='camp')h+=CAMP();
+ else if(V=='forge')h+=FORGE();
+ else if(V=='dart')h+=DART();
  else if(V=='inv')h+=IV();
  else if(V=='ev')h+=EV();
  else if(V=='pf')h+=PF();
@@ -843,9 +932,1482 @@ function HUD(){
  return'<div class="pb" onclick="gp()" title="Профиль"><div class="av">'+avOf()+'<b>'+S.pl+'</b></div><div class="pn"><div>'+esc(Cloud.nick())+' · ур. '+S.pl+' · <span class="vp">VIP '+S.vip+'</span></div><div class="xp"><s style="width:'+Math.min(100,S.px/need*100)+'%"></s></div></div></div>'
  +'<div class="hud"><span title="Сила отряда">⚔ '+fm(tp())+'</span><span title="Деньги">💵 <i id="r1"></i></span><span title="Монеты"><i class="cn"></i> <i id="r2"></i></span><span title="Кристаллы">💎 <i id="r3"></i></span><span title="Билеты призыва">🎫 <i id="r4"></i></span><span id="cs" style="font-size:13px"></span><button onclick="Auth.logout()" title="Выйти из аккаунта">🚪</button></div>'}
 
+/* ═══════════════════════════════════════════════════════════════════════════
+   1.1.3: ШЛЕМ И БОТИНКИ, МАГИЧЕСКИЙ ЛАГЕРЬ, КУЗНИЦА
+   Все числа, которые можно менять для баланса, собраны в константах ниже.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+
+/* ───────────── Снаряжение: шлем и ботинки ─────────────
+   Какую долю бонуса предмета получают атака (EQA) и здоровье (EQH).
+   Порядок слотов: 0 меч, 1 броня, 2 амулет, 3 шлем, 4 ботинки. */
+const EQA = [1, 0, .5, .25, .75];
+const EQH = [0, 1, .5, .75, .25];
+
+
+/* ───────────── Аксессуары: названия и числа ───────────── */
+
+/* Четыре типа аксессуаров. gender: n — средний род, m — мужской; gen — родительный падеж. */
+const AT = [
+  { name: 'Кольцо',   icon: '⭕', gender: 'n', gen: 'кольца' },
+  { name: 'Браслет',  icon: '🔗', gender: 'm', gen: 'браслета' },
+  { name: 'Ожерелье', icon: '📿', gender: 'n', gen: 'ожерелья' },
+  { name: 'Талисман', icon: '🧿', gender: 'm', gen: 'талисмана' }
+];
+
+/* Шесть качеств аксессуара: форма для мужского рода (m), для среднего (n) и цвет. */
+const AQ = [
+  { m: 'Фиолетовый', n: 'Фиолетовое', color: '#9b59d6' },
+  { m: 'Золотой',    n: 'Золотое',    color: '#e0a81a' },
+  { m: 'Красный',    n: 'Красное',    color: '#e0443c' },
+  { m: 'Розовый',    n: 'Розовое',    color: '#f06bbf' },
+  { m: 'Оранжевый',  n: 'Оранжевое',  color: '#f28c28' },
+  { m: 'Радужный',   n: 'Радужное',   color: '#2cc9b4' }
+];
+
+/* Четыре класса материалов (чертежи и осколки ядра). */
+const MG = [
+  { name: 'Синий',      color: '#4a8de0' },
+  { name: 'Фиолетовый', color: '#9b59d6' },
+  { name: 'Золотой',    color: '#e0a81a' },
+  { name: 'Красный',    color: '#e0443c' }
+];
+
+/* Основной бонус на 0 уровне по качеству: от +1,5% до +48% (как на референсе). */
+const AB  = [.015, .03, .06, .12, .24, .48];
+/* Дополнительный бонус на 0 уровне по качеству, в процентных пунктах. */
+const SBV = [1, 1.5, 2.5, 4, 6, 8];
+
+/* Названия бонусов. Основные: атака, здоровье, снижение урона. Дополнительные: шанс крита, сила крита, уклонение, регенерация. */
+const AMN = ['Атака', 'Здоровье', 'Снижение урона'];
+const ASN = ['Шанс крита', 'Сила крита', 'Уклонение', 'Регенерация'];
+
+/* Сколько бонусов получает аксессуар каждого качества: основных (из 3) и дополнительных (из 4). */
+const ANM = [1, 1, 2, 2, 3, 3];
+const ANS = [1, 1, 1, 2, 2, 3];
+
+const AMAX  = 20;    /* максимальный уровень аксессуара */
+const AGR   = .06;   /* рост бонусов за каждый уровень (+6% от базового значения) */
+const ACMAX = 300;   /* сколько аксессуаров помещается в хранилище */
+
+/* Камни переплавки: сколько опыта даёт один камень и сколько камней даёт переплавка аксессуара по качеству. */
+const SPX = 6;
+const SPY = [2, 3, 6, 12, 25, 50];
+
+/* Опыт, который даёт аксессуар как материал для усиления, и опыт, нужный для первого уровня (по качеству). */
+const AXV = [10, 15, 25, 40, 70, 120];
+const AXN = [20, 30, 45, 70, 110, 170];
+
+/* Шанс качества аксессуара (в процентах) при ковке.
+   Строка выбирается по сумме классов материалов: чертёж + осколок ядра, от 0 (синий+синий) до 6 (красный+красный).
+   Столбцы: фиолетовый, золотой, красный, розовый, оранжевый, радужный. Первая строка взята с референса. */
+const FQ = [
+  [61.2, 27,  10.8, 1,    0,    0  ],
+  [45,   32,  18,   4.5,  .5,   0  ],
+  [30,   32,  26,   10,   1.9,  .1 ],
+  [18,   28,  30,   18,   5.5,  .5 ],
+  [8,    20,  32,   28,   10.5, 1.5],
+  [3,    11,  30,   35,   17.5, 3.5],
+  [0,    4,   24,   40,   26,   6  ]
+];
+
+/* Уровень мастерской. Каждый уровень добавляет шанс на одно из качеств (таблица повторяется каждые 5 уровней):
+   [номер качества, очки из таблицы]. WSK — какая часть очков действительно прибавляется к шансу. */
+const WSB   = [[2, 8], [2, 8], [3, 6], [4, 4], [5, 2]];
+const WSK   = .25;
+const WSMAX = 50;                          /* максимальный уровень мастерской */
+const wsn   = lv => 400 + 450 * (lv - 1);  /* опыт, нужный для следующего уровня мастерской */
+const wsx   = (gb, gs) => 5 * (1 + gb) * (1 + gs);   /* опыт мастерской за одну ковку по классам материалов */
+
+
+/* ───────────── Состояние кузницы: S.fg ─────────────
+   Создаётся и чинится при каждом обращении, поэтому старые сохранения подходят без изменений.
+     lv, xp   уровень и опыт мастерской
+     nid      номер следующего аксессуара
+     ac       все аксессуары: { номер: { id, t тип, q качество, lv, xp, xt вложенный опыт, m основные, s дополнительные, h герой или -1 } }
+     bp       чертежи: bp[тип][класс]
+     cs       осколки ядра: cs[класс]
+     sp       камни переплавки
+     al       альбом: какие аксессуары уже получали */
+function FGS() {
+  let f = S.fg;
+  if (!f || typeof f !== 'object' || Array.isArray(f)) f = S.fg = {};
+
+  if (!(f.lv >= 1))  f.lv = 1;
+  if (!(f.xp >= 0))  f.xp = 0;
+  if (!(f.nid >= 1)) f.nid = 1;
+  if (!(f.sp >= 0))  f.sp = 0;
+
+  if (!f.ac || typeof f.ac !== 'object' || Array.isArray(f.ac)) f.ac = {};
+  if (!f.al || typeof f.al !== 'object') f.al = {};
+
+  if (!Array.isArray(f.bp) || f.bp.length !== 4) f.bp = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]];
+  for (let t = 0; t < 4; t++) {
+    if (!Array.isArray(f.bp[t]) || f.bp[t].length !== 4) f.bp[t] = [0, 0, 0, 0];
+  }
+  if (!Array.isArray(f.cs) || f.cs.length !== 4) f.cs = [0, 0, 0, 0];
+
+  return f;
+}
+
+
+/* ───────────── Бонусы надетых аксессуаров ─────────────
+   Читается при расчёте статов героя и ничего не создаёт.
+   Возвращает: a — прибавка к атаке, h — к здоровью, d — снижение урона,
+   xc — шанс крита, xm — прибавка к силе крита, xd — шанс уклонения, xh — регенерация за раунд (доля здоровья). */
+function accSt(i) {
+  const r = { a: 0, h: 0, d: 0, xc: 0, xm: 0, xd: 0, xh: 0 };
+  const hero = S.hs[i];
+  const f = S.fg;
+  if (!hero || !f || !f.ac || !Array.isArray(hero.ac)) return r;
+
+  for (const id of hero.ac) {
+    const x = id && f.ac[id];
+    if (!x || !(x.q >= 0 && x.q < 6)) continue;
+
+    const k = 1 + AGR * (x.lv | 0);   /* множитель за уровень */
+    const main = AB[x.q] * k;         /* основной бонус */
+    const side = SBV[x.q] * k;        /* дополнительный бонус в процентных пунктах */
+
+    (x.m || []).forEach(j => {
+      if (j === 0) r.a += main;
+      else if (j === 1) r.h += main;
+      else r.d += main * .1;          /* снижение урона — десятая часть основного значения */
+    });
+    (x.s || []).forEach(j => {
+      if (j === 0) r.xc += side / 100;          /* шанс крита */
+      else if (j === 1) r.xm += side * .05;     /* сила крита */
+      else if (j === 2) r.xd += side / 100;     /* уклонение */
+      else r.xh += side * .004;                 /* регенерация */
+    });
+  }
+  return r;
+}
+
+
+/* ───────────── Вспомогательные функции аксессуаров ───────────── */
+
+/* Число с одним знаком после запятой по-русски: 1.5 → «1,5», 12.0 → «12». */
+function pcs(v, digits) {
+  const d = digits == null ? 1 : digits;
+  return (+v).toFixed(d).replace(/\.0+$/, '').replace('.', ',');
+}
+
+/* Прилагательное качества в нужном роде: «Радужное» кольцо, «Радужный» браслет. */
+function accAdj(q, t) {
+  return AT[t].gender === 'n' ? AQ[q].n : AQ[q].m;
+}
+
+/* Название с цветом и значком, для HTML. */
+function accNm(x) {
+  return '<b style="color:' + AQ[x.q].color + '">' + accAdj(x.q, x.t) + '</b> ' + AT[x.t].icon + ' ' + AT[x.t].name;
+}
+
+/* Название обычным текстом (для надписей на кнопках). */
+function accTxt(x) {
+  return accAdj(x.q, x.t) + ' ' + AT[x.t].name.toLowerCase();
+}
+
+/* Строки с бонусами аксессуара на заданном уровне. */
+function accLines(x, lv) {
+  const level = lv == null ? x.lv : lv;
+  const k = 1 + AGR * level;
+  const main = AB[x.q] * k * 100;
+  const side = SBV[x.q] * k;
+  const lines = [];
+
+  x.m.forEach(j => {
+    if (j === 0) lines.push('⚔ Атака +' + pcs(main) + '%');
+    else if (j === 1) lines.push('❤ Здоровье +' + pcs(main) + '%');
+    else lines.push('🛡 Получаемый урон −' + pcs(main * .1) + '%');
+  });
+  x.s.forEach(j => {
+    if (j === 0) lines.push('🎯 Шанс крита +' + pcs(side) + '%');
+    else if (j === 1) lines.push('💥 Сила крита +' + pcs(side * 5) + '%');
+    else if (j === 2) lines.push('💨 Уклонение +' + pcs(side) + '%');
+    else lines.push('💚 Регенерация ' + pcs(side * .4) + '% HP за раунд');
+  });
+  return lines;
+}
+
+/* Карточка аксессуара. btn — HTML кнопок под карточкой, sel — выделить рамкой. */
+function accCard(x, btn, sel) {
+  const owner = x.h >= 0 && S.hs[x.h] ? ' · надет: ' + HE[x.h] + ' ' + HN[x.h] : '';
+  return '<div class="fxc' + (sel ? ' sel' : '') + '" style="--c:' + AQ[x.q].color + '">' +
+    '<div>' + accNm(x) + '</div>' +
+    '<small>Ур. ' + x.lv + '/' + AMAX + owner + '</small>' +
+    '<small>' + accLines(x).join('<br>') + '</small>' +
+    (btn || '') +
+    '</div>';
+}
+
+/* Опыт, нужный аксессуару для следующего уровня. */
+function exNeed(x) {
+  return Math.floor(AXN[x.q] * (1 + .3 * x.lv));
+}
+
+/* Сколько опыта даёт аксессуар как материал: базовое значение плюс 70% того, что в него вложили. */
+function xpVal(x) {
+  return AXV[x.q] + Math.floor((x.xt || 0) * .7);
+}
+
+/* Выбрать n разных чисел из 0..m-1 (для случайных бонусов). */
+function pickSome(n, m) {
+  const pool = [];
+  for (let k = 0; k < m; k++) pool.push(k);
+  const out = [];
+  for (let k = 0; k < n; k++) out.push(pool.splice(Math.random() * pool.length | 0, 1)[0]);
+  return out.sort((a, b) => a - b);
+}
+
+/* Создать новый аксессуар типа t и качества q со случайными бонусами. */
+function mkAcc(t, q) {
+  const f = FGS();
+  return {
+    id: f.nid++,
+    t: t,
+    q: q,
+    lv: 0,
+    xp: 0,
+    xt: 0,
+    m: pickSome(ANM[q], 3),
+    s: pickSome(ANS[q], 4),
+    h: -1
+  };
+}
+
+/* Шанс каждого качества (в процентах) при ковке из материалов классов gb и gs в мастерской уровня L.
+   Берём строку таблицы, прибавляем накопленные бонусы мастерской и забираем столько же у самых низких качеств. */
+function fqProb(gb, gs, L) {
+  const base = FQ[gb + gs].slice();
+  const add = [0, 0, 0, 0, 0, 0];
+  let extra = 0;
+
+  for (let l = 1; l <= L; l++) {
+    const row = WSB[(l - 1) % 5];
+    const v = row[1] * WSK;
+    add[row[0]] += v;
+    extra += v;
+  }
+
+  const p = base.map((v, k) => v + add[k]);
+  for (let k = 0; k < 6 && extra > 1e-9; k++) {
+    const take = Math.min(base[k], extra);
+    p[k] -= take;
+    extra -= take;
+  }
+  return p;
+}
+
+/* Бросок качества по шансам p. */
+function rollQ(p) {
+  const r = Math.random() * 100;
+  let sum = 0;
+  for (let k = 0; k < 6; k++) {
+    sum += p[k];
+    if (r < sum) return k;
+  }
+  let k = 5;
+  while (k > 0 && p[k] <= 0) k--;
+  return k;
+}
+
+
+/* ───────────── Выбор на экране кузницы ───────────── */
+const Fx = {
+  tab: 'f',   /* вкладка: f выковать, e усилить, s плавка, a альбом */
+  t: 0,       /* выбранный тип аксессуара */
+  gb: 0,      /* выбранный класс чертежа */
+  gs: 0,      /* выбранный класс осколка ядра */
+  te: 0,      /* аксессуар, который усиливаем (номер) */
+  mat: {},    /* выбранные материалы для усиления: { номер: 1 } */
+  sp: 0,      /* сколько камней переплавки тратим */
+  sm: {}      /* выбранное для переплавки: { номер: 1 } */
+};
+
+/* Кнопка выбора класса материала: цветная рамка, количество и название. */
+function mgb(color, onclick, on, count, label) {
+  return '<button class="fxm' + (on ? ' on' : '') + '" style="--c:' + color + '" onclick="' + onclick + ';render()">' +
+    '<b>' + count + '</b><span>' + label + '</span></button>';
+}
+
+/* Что получится при усилении аксессуара x с текущим выбором материалов. */
+function enPlan(x) {
+  const f = FGS();
+
+  /* свободные аксессуары, которые ещё существуют и не надеты */
+  const ids = Object.keys(Fx.mat).map(Number).filter(id => id !== x.id && f.ac[id] && f.ac[id].h < 0);
+
+  let xp = 0;
+  ids.forEach(id => { xp += xpVal(f.ac[id]); });
+
+  const sp = Math.max(0, Math.min(Fx.sp | 0, f.sp));
+  xp += sp * SPX;
+
+  /* считаем, до какого уровня хватит опыта */
+  let lv = x.lv;
+  let left = x.xp + xp;
+  while (lv < AMAX && left >= exNeed({ q: x.q, lv: lv })) {
+    left -= exNeed({ q: x.q, lv: lv });
+    lv++;
+  }
+  return { ids: ids, sp: sp, xp: xp, lv: lv, left: lv >= AMAX ? 0 : left };
+}
+
+
+/* ───────────── Действия кузницы ───────────── */
+const Forge = {
+
+  /* Выковать n аксессуаров из выбранных материалов (сколько хватит). */
+  craft(n) {
+    const f = FGS();
+    n = Math.min(n, f.bp[Fx.t][Fx.gb], f.cs[Fx.gs]);
+    if (n < 1) return;
+
+    const room = ACMAX - Object.keys(f.ac).length;
+    if (room < 1) {
+      msg = 'Хранилище аксессуаров заполнено (' + ACMAX + '). Переплавьте лишнее на вкладке «Плавка».';
+      render();
+      return;
+    }
+    n = Math.min(n, room);
+
+    const got = [0, 0, 0, 0, 0, 0];   /* сколько получили каждого качества */
+    const oldLevel = f.lv;
+
+    for (let k = 0; k < n; k++) {
+      f.bp[Fx.t][Fx.gb]--;
+      f.cs[Fx.gs]--;
+
+      const q = rollQ(fqProb(Fx.gb, Fx.gs, f.lv));
+      const a = mkAcc(Fx.t, q);
+      f.ac[a.id] = a;
+      f.al[Fx.t + '_' + q] = 1;
+      got[q]++;
+
+      /* опыт мастерской и повышение её уровня */
+      if (f.lv < WSMAX) {
+        f.xp += wsx(Fx.gb, Fx.gs);
+        while (f.lv < WSMAX && f.xp >= wsn(f.lv)) {
+          f.xp -= wsn(f.lv);
+          f.lv++;
+        }
+      }
+      if (f.lv >= WSMAX) f.xp = 0;
+    }
+
+    const parts = [];
+    got.forEach((c, q) => {
+      if (c) parts.push('<b style="color:' + AQ[q].color + '">' + accAdj(q, Fx.t) + ' ' + AT[Fx.t].name.toLowerCase() + '</b> ×' + c);
+    });
+    msg = '🔨 Выковано: ' + parts.join(', ') + (f.lv > oldLevel ? '<br>⬆️ Мастерская достигла уровня ' + f.lv + '!' : '');
+    save();
+    render();
+  },
+
+  /* Надеть аксессуар на героя, открытого на экране. Прежний аксессуар этого типа снимается. */
+  eq(id) {
+    const f = FGS();
+    const x = f.ac[id];
+    const i = S.sel;
+    const hero = S.hs[i];
+    if (!x || !hero || x.h >= 0) return;
+
+    if (!Array.isArray(hero.ac)) hero.ac = [0, 0, 0, 0];
+    const old = hero.ac[x.t];
+    if (old && f.ac[old]) f.ac[old].h = -1;
+
+    hero.ac[x.t] = id;
+    x.h = i;
+    save();
+    render();
+  },
+
+  /* Снять аксессуар с героя. */
+  un(id) {
+    const f = FGS();
+    const x = f.ac[id];
+    if (!x || x.h < 0) return;
+
+    const hero = S.hs[x.h];
+    if (hero && Array.isArray(hero.ac) && hero.ac[x.t] === id) hero.ac[x.t] = 0;
+    x.h = -1;
+    save();
+    render();
+  },
+
+  /* Открыть вкладку «Усилить» сразу с этим аксессуаром (кнопка на экране героя). */
+  toEnh(id) {
+    Fx.te = id;
+    Fx.mat = {};
+    Fx.sp = 0;
+    Fx.tab = 'e';
+    go('forge');
+  },
+
+  /* Отметить или снять отметку: материал для усиления. */
+  tg(id) {
+    if (Fx.mat[id]) delete Fx.mat[id];
+    else Fx.mat[id] = 1;
+    render();
+  },
+
+  /* Изменить число камней переплавки, которые тратим на усиление. */
+  setSp(d) {
+    const f = FGS();
+    Fx.sp = Math.max(0, Math.min(f.sp, (Fx.sp | 0) + d));
+    render();
+  },
+
+  /* Сбросить выбор материалов. */
+  clear() {
+    Fx.mat = {};
+    Fx.sp = 0;
+    render();
+  },
+
+  /* «Выбрать автоматически»: сначала камни, потом самые слабые свободные аксессуары, пока не хватит на следующий уровень. */
+  fill() {
+    const f = FGS();
+    const x = f.ac[Fx.te];
+    if (!x || x.lv >= AMAX) return;
+
+    Fx.mat = {};
+    let need = exNeed(x) - x.xp;
+
+    const sp = Math.min(f.sp, Math.max(0, Math.ceil(need / SPX)));
+    Fx.sp = sp;
+    need -= sp * SPX;
+
+    const free = Object.values(f.ac)
+      .filter(y => y.h < 0 && y.id !== x.id)
+      .sort((a, b) => xpVal(a) - xpVal(b));
+    free.forEach(y => {
+      if (need > 0) {
+        Fx.mat[y.id] = 1;
+        need -= xpVal(y);
+      }
+    });
+
+    if (need > 0) msg = 'Материалов не хватает даже на один уровень: выбрано всё свободное.';
+    render();
+  },
+
+  /* Усилить выбранный аксессуар: материалы сгорают, опыт идёт аксессуару. */
+  enh() {
+    const f = FGS();
+    const x = f.ac[Fx.te];
+    if (!x || x.lv >= AMAX) return;
+
+    const p = enPlan(x);
+    if (p.xp <= 0) return;
+
+    p.ids.forEach(id => { delete f.ac[id]; });
+    f.sp -= p.sp;
+
+    const oldLevel = x.lv;
+    x.xt = (x.xt || 0) + p.xp;
+    x.lv = p.lv;
+    x.xp = p.left;
+
+    msg = '⬆️ ' + accTxt(x) + ': +' + p.xp + ' опыта' + (x.lv > oldLevel ? ', уровень ' + oldLevel + ' → <b>' + x.lv + '</b>' : '');
+    Fx.mat = {};
+    Fx.sp = 0;
+    save();
+    render();
+  },
+
+  /* Выбрать для переплавки все свободные аксессуары качества q. */
+  selQ(q) {
+    const f = FGS();
+    Object.values(f.ac).forEach(y => {
+      if (y.h < 0 && y.q === q) Fx.sm[y.id] = 1;
+    });
+    render();
+  },
+
+  /* Отметить или снять отметку: аксессуар для переплавки. */
+  tgS(id) {
+    if (Fx.sm[id]) delete Fx.sm[id];
+    else Fx.sm[id] = 1;
+    render();
+  },
+
+  clearS() {
+    Fx.sm = {};
+    render();
+  },
+
+  /* Сколько камней даст переплавка аксессуара: по качеству плюс половина вложенного в усиление опыта. */
+  smeltYield(y) {
+    return SPY[y.q] + Math.floor((y.xt || 0) * .5 / SPX);
+  },
+
+  /* Переплавить выбранные аксессуары в камни. Для редких и усиленных спрашиваем подтверждение. */
+  async smelt() {
+    const f = FGS();
+    const list = Object.keys(Fx.sm).map(Number)
+      .filter(id => f.ac[id] && f.ac[id].h < 0)
+      .map(id => f.ac[id]);
+    if (!list.length) return;
+
+    const total = list.reduce((s, y) => s + this.smeltYield(y), 0);
+    const risky = list.some(y => y.q >= 3 || y.lv > 0);
+    if (risky) {
+      const yes = await Ui.ask(
+        'Переплавка',
+        '<p>Будет переплавлено аксессуаров: <b>' + list.length + '</b>, среди них редкие или усиленные. ' +
+        'Вы получите <b>' + total + '</b> 🔷. Это нельзя отменить.</p>',
+        [{ t: 'Отмена', v: 0 }, { t: 'Переплавить', v: 1, c: 'p' }]
+      );
+      if (!yes) return;
+    }
+
+    list.forEach(y => { delete f.ac[y.id]; });
+    f.sp += total;
+    Fx.sm = {};
+    if (!f.ac[Fx.te]) Fx.te = 0;
+    msg = '♨️ Переплавлено: ' + list.length + '. Получено 🔷 ' + total + '.';
+    save();
+    render();
+  }
+};
+
+
+/* ───────────── Экраны кузницы ───────────── */
+
+/* Вкладка «Выковать». */
+function FGf() {
+  const f = FGS();
+  const gb = Fx.gb;
+  const gs = Fx.gs;
+  const chances = fqProb(gb, gs, f.lv);
+  const haveBp = f.bp[Fx.t][gb];
+  const haveCs = f.cs[gs];
+  const can = haveBp >= 1 && haveCs >= 1;
+
+  /* кнопки выбора типа, чертежа и осколка */
+  const typeBtns = AT.map((a, k) =>
+    '<button class="' + (Fx.t === k ? 'on' : '') + '" onclick="Fx.t=' + k + ';render()">' + a.icon + ' ' + a.name + '</button>'
+  ).join('');
+  const bpBtns = MG.map((g, k) => mgb(g.color, 'Fx.gb=' + k, gb === k, f.bp[Fx.t][k], g.name)).join('');
+  const csBtns = MG.map((g, k) => mgb(g.color, 'Fx.gs=' + k, gs === k, f.cs[k], g.name)).join('');
+
+  /* шансы качества */
+  const chanceCells = chances.map((p, k) =>
+    '<span style="color:' + AQ[k].color + '"><b>' + pcs(p) + '%</b><small>' + AQ[k].m + '</small></span>'
+  ).join('');
+
+  let h = '<div class="n">';
+  h += '<b>Тип аксессуара</b><div class="f">' + typeBtns + '</div>';
+  h += '<b>Чертёж ' + AT[Fx.t].gen + '</b><div class="f">' + bpBtns + '</div>';
+  h += '<b>Осколок ядра</b><div class="f">' + csBtns + '</div>';
+  h += '<b>Шанс качества</b><div class="fxp">' + chanceCells + '</div>';
+  h += '<small>Расход: 1 чертёж и 1 осколок ядра. Опыт мастерской: +' + wsx(gb, gs) + '. ' +
+       'Чем выше класс материалов, тем лучше шанс и больше опыта; ' +
+       'чем выше уровень мастерской, тем чаще выпадают красные и выше.</small>';
+  h += '<div class="row">' +
+       '<button class="p" ' + (can ? '' : 'disabled ') + 'onclick="Forge.craft(1)">🔨 Выковать</button>' +
+       '<button ' + (can ? '' : 'disabled ') + 'onclick="Forge.craft(10)">Выковать ×10</button>' +
+       '</div></div>';
+
+  h += '<div class="n"><small>Чертежи и осколки ядра падают только в событии «Ярмарка дротиков» ' +
+       '(рулетка и лавка), раз в месяц с понедельника по четверг.</small></div>';
+
+  /* таблица бонусов мастерской: текущий уровень и девять следующих */
+  h += '<details class="n"><summary><b>Бонусы мастерской</b></summary>' +
+       '<small>Каждый уровень мастерской добавляет шанс на качество из таблицы (бонусы складываются):</small>';
+  const last = Math.min(WSMAX, f.lv + 9);
+  for (let l = 1; l <= last; l++) {
+    const row = WSB[(l - 1) % 5];
+    h += '<div class="u" style="' + (l === f.lv ? 'border-color:var(--ac)' : '') + '">' +
+         'Ур. ' + l + ': <b style="color:' + AQ[row[0]].color + '">' + AQ[row[0]].m + '</b> +' + pcs(row[1] * WSK, 2) + '%' +
+         (l === f.lv ? ' · сейчас' : '') + '</div>';
+  }
+  h += '</details>';
+  return h;
+}
+
+/* Вкладка «Усилить». */
+function FGe() {
+  const f = FGS();
+  const x = f.ac[Fx.te];
+
+  /* аксессуар ещё не выбран: показываем список */
+  if (!x) {
+    Fx.te = 0;
+    const all = Object.values(f.ac).sort((a, b) => b.q - a.q || b.lv - a.lv);
+    let h = '<div class="n"><b>Усиление</b><br><small>Выберите аксессуар. Опыт дают другие аксессуары (не надетые) ' +
+            'и 🔷 камни переплавки, которые получают на вкладке «Плавка».</small></div>';
+    if (!all.length) return h + '<div class="n">Аксессуаров пока нет. Куйте их на вкладке «Выковать».</div>';
+
+    h += '<div class="fxg">';
+    all.forEach(y => {
+      h += accCard(y, '<button class="p" onclick="Fx.te=' + y.id + ';Fx.mat={};Fx.sp=0;render()">Выбрать</button>');
+    });
+    return h + '</div>';
+  }
+
+  /* аксессуар выбран */
+  const plan = enPlan(x);
+  const max = x.lv >= AMAX;
+  const barWidth = max ? 100 : Math.min(100, x.xp / exNeed(x) * 100);
+
+  let h = '<div class="n"><b>Усиление</b> <button onclick="Fx.te=0;render()">Выбрать другой</button></div>';
+  h += accCard(x);
+  h += '<div class="bar"><i style="width:' + barWidth + '%"></i></div>';
+  h += '<small>' + (max ? 'Максимальный уровень' : 'Опыт ' + x.xp + ' / ' + exNeed(x)) + '</small>';
+  if (max) return h;
+
+  /* что получится */
+  let preview;
+  if (plan.xp > 0) {
+    preview = 'После усиления: +' + plan.xp + ' опыта · уровень ' + x.lv + ' → <b>' + plan.lv + '</b>';
+    if (plan.lv > x.lv) preview += '<br><small>' + accLines(x, plan.lv).join(' · ') + '</small>';
+  } else {
+    preview = '<small>Выберите материалы ниже.</small>';
+  }
+  h += '<div class="n" style="margin-top:8px">' + preview + '</div>';
+
+  /* камни переплавки */
+  h += '<div class="u">🔷 Камни переплавки: ' + f.sp + ' · использовать: <b>' + plan.sp + '</b> (+' + plan.sp * SPX + ' опыта) ' +
+       '<button onclick="Forge.setSp(-1)">−1</button>' +
+       '<button onclick="Forge.setSp(1)">+1</button>' +
+       '<button onclick="Forge.setSp(10)">+10</button>' +
+       '<button onclick="Forge.setSp(9999)">Все</button></div>';
+
+  h += '<div class="row">' +
+       '<button onclick="Forge.fill()">Выбрать автоматически</button>' +
+       '<button onclick="Forge.clear()">Сбросить выбор</button></div>';
+  h += '<button class="p" style="width:100%" ' + (plan.xp > 0 ? '' : 'disabled ') + 'onclick="Forge.enh()">⬆️ Усилить</button>';
+
+  /* свободные аксессуары как материалы */
+  const free = Object.values(f.ac)
+    .filter(y => y.h < 0 && y.id !== x.id)
+    .sort((a, b) => a.q - b.q || a.lv - b.lv);
+  h += '<b>Материалы: свободные аксессуары</b> <small>(надетые не используются)</small>';
+  if (!free.length) return h + '<div class="n">Свободных аксессуаров нет.</div>';
+
+  h += '<div class="fxg">';
+  free.forEach(y => {
+    const on = !!Fx.mat[y.id];
+    h += accCard(
+      y,
+      '<button class="' + (on ? 'p' : '') + '" onclick="Forge.tg(' + y.id + ')">' + (on ? '✔ Выбран' : 'Добавить') + ' · +' + xpVal(y) + '</button>',
+      on
+    );
+  });
+  return h + '</div>';
+}
+
+/* Вкладка «Плавка». */
+function FGm() {
+  const f = FGS();
+  const free = Object.values(f.ac)
+    .filter(y => y.h < 0)
+    .sort((a, b) => a.q - b.q || a.lv - b.lv);
+  const chosen = free.filter(y => Fx.sm[y.id]);
+  const total = chosen.reduce((s, y) => s + Forge.smeltYield(y), 0);
+
+  const perQuality = SPY.map((v, q) => AQ[q].m.toLowerCase() + ' ' + v).join(', ');
+  let h = '<div class="n"><b>Плавка</b><br><small>Лишние аксессуары превращаются в 🔷 камни переплавки ' +
+          '(за аксессуар: ' + perQuality + '; плюс половина вложенного в усиление опыта). ' +
+          'Камни дают опыт при усилении. Надетые аксессуары не переплавляются.</small></div>';
+
+  h += '<div class="f"><small>Выбрать все:</small>' +
+       [0, 1, 2].map(q => '<button onclick="Forge.selQ(' + q + ')" style="border-color:' + AQ[q].color + '">' + AQ[q].m + 'е</button>').join('') +
+       '<button onclick="Forge.clearS()">Очистить</button></div>';
+  h += '<button class="p" style="width:100%" ' + (chosen.length ? '' : 'disabled ') + 'onclick="Forge.smelt()">' +
+       '♨️ Переплавить: ' + chosen.length + ' → 🔷 ' + total + '</button>';
+
+  if (!free.length) return h + '<div class="n">Свободных аксессуаров нет.</div>';
+
+  h += '<div class="fxg">';
+  free.forEach(y => {
+    const on = !!Fx.sm[y.id];
+    h += accCard(
+      y,
+      '<button class="' + (on ? 'p' : '') + '" onclick="Forge.tgS(' + y.id + ')">' + (on ? '✔ Выбран' : 'Выбрать') + ' · 🔷 ' + Forge.smeltYield(y) + '</button>',
+      on
+    );
+  });
+  return h + '</div>';
+}
+
+/* Вкладка «Альбом»: какие аксессуары бывают и какие уже были у игрока. */
+function FGa() {
+  const f = FGS();
+  const mx = 1 + AGR * AMAX;
+
+  let h = '<div class="n"><small>Каждый аксессуар получает случайные бонусы из своих групп. ' +
+          'Чем выше качество, тем больше бонусов и тем они сильнее. Максимальный уровень: ' + AMAX +
+          ' (бонусы ×' + pcs(mx, 2) + '). Галочка — такой аксессуар у вас уже был.</small></div>';
+
+  for (let q = 5; q >= 0; q--) {
+    const cells = AT.map((a, t) =>
+      '<div class="fxm" style="--c:' + AQ[q].color + '"><b>' + a.icon + '</b><span>' + a.name + (f.al[t + '_' + q] ? ' ✔' : '') + '</span></div>'
+    ).join('');
+
+    h += '<div class="n" style="border-color:' + AQ[q].color + '">' +
+         '<b style="color:' + AQ[q].color + '">' + AQ[q].m + '</b>' +
+         '<div class="f">' + cells + '</div>' +
+         '<small>Основные: ' + ANM[q] + ' из 3 (' + AMN.join(', ') + '): +' + pcs(AB[q] * 100) + '% на 0 ур. → +' +
+         pcs(AB[q] * mx * 100) + '% на макс. ур. (снижение урона — десятая часть этого числа)<br>' +
+         'Дополнительные: ' + ANS[q] + ' из 4 (' + ASN.join(', ') + '): ' + pcs(SBV[q]) + '% на 0 ур. → ' +
+         pcs(SBV[q] * mx) + '% на макс. ур. (сила крита ×5, регенерация ×0,4)</small></div>';
+  }
+  return h;
+}
+
+/* Весь экран кузницы: шапка с уровнем мастерской, вкладки и выбранная вкладка. */
+function FORGE() {
+  const f = FGS();
+  const maxed = f.lv >= WSMAX;
+  const need = maxed ? 1 : wsn(f.lv);
+  const barWidth = maxed ? 100 : Math.min(100, f.xp / need * 100);
+
+  let h = '<div class="n"><b>🔥 Кузница</b> · Мастерская ур. <b>' + f.lv + '</b>' + (maxed ? ' (максимум)' : '') +
+          '<div class="bar"><i style="width:' + barWidth + '%"></i></div>' +
+          '<small>Опыт мастерской: ' + (maxed ? '—' : f.xp + ' / ' + need) +
+          ' · 🔷 Камни переплавки: ' + f.sp + ' · аксессуаров: ' + Object.keys(f.ac).length + '/' + ACMAX + '</small></div>';
+
+  const tabs = [['f', '🔨 Выковать'], ['e', '⬆️ Усилить'], ['s', '♨️ Плавка'], ['a', '📖 Альбом']];
+  h += '<div class="f">' + tabs.map(t =>
+    '<button class="' + (Fx.tab === t[0] ? 'on' : '') + '" onclick="Fx.tab=\'' + t[0] + '\';render()">' + t[1] + '</button>'
+  ).join('') + '</div>';
+
+  if (Fx.tab === 'e') return h + FGe();
+  if (Fx.tab === 's') return h + FGm();
+  if (Fx.tab === 'a') return h + FGa();
+  return h + FGf();
+}
+
+/* Аксессуары на экране героя: четыре слота и лучшие свободные аксессуары каждого типа. */
+function ACCH(i) {
+  const f = FGS();
+  const hero = S.hs[i];
+  if (!Array.isArray(hero.ac)) hero.ac = [0, 0, 0, 0];
+
+  let h = '<br><b>Аксессуары</b> <small>(куются в Кузнице: 🏕️ Магический лагерь)</small>';
+  AT.forEach((a, t) => {
+    const worn = f.ac[hero.ac[t]];
+    let row = '<div class="u">' + a.icon + ' ' + a.name + ': ';
+    if (worn) {
+      row += '<b style="color:' + AQ[worn.q].color + '">' + accAdj(worn.q, worn.t) + '</b> · ур. ' + worn.lv + '/' + AMAX +
+             '<br><small>' + accLines(worn).join(' · ') + '</small>' +
+             '<button onclick="Forge.un(' + worn.id + ')">Снять</button> ' +
+             '<button onclick="Forge.toEnh(' + worn.id + ')">Усилить</button>';
+    } else {
+      row += 'пусто';
+    }
+    h += row + '</div>';
+
+    /* до пяти лучших свободных аксессуаров этого типа */
+    Object.values(f.ac)
+      .filter(y => y.t === t && y.h < 0)
+      .sort((u, v) => v.q - u.q || v.lv - u.lv)
+      .slice(0, 5)
+      .forEach(y => {
+        h += '<button style="margin:2px;border-color:' + AQ[y.q].color + '" onclick="Forge.eq(' + y.id + ')">' +
+             accTxt(y) + ' ур.' + y.lv + '</button>';
+      });
+  });
+  return h;
+}
+
+
+/* ───────────── Магический лагерь: меню в меню ───────────── */
+function CAMP() {
+  const f = FGS();
+  return '<div class="n"><b>🏕️ Магический лагерь</b><br>' +
+         '<small>Здесь герои готовятся к битвам. Скоро появятся новые постройки.</small></div>' +
+         '<div class="g" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">' +
+         '<button class="p" style="padding:16px 10px" onclick="Fx.tab=\'f\';go(\'forge\')">' +
+         '<span style="font-size:38px;display:block">🔥</span><b>Кузница</b>' +
+         '<span style="display:block;font-size:12px;color:#e8defc">Мастерская ур. ' + f.lv + ' · аксессуаров: ' + Object.keys(f.ac).length + '</span>' +
+         '</button></div>';
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   1.1.3: СОБЫТИЕ «ЯРМАРКА ДРОТИКОВ»
+   Раз в месяц, с понедельника по четверг (первая неделя месяца, которая начинается с понедельника).
+   Четыре вкладки: рулетка, лавка за белые жетоны, наборы дротиков за кристаллы, награды за 4 дня.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Шанс попасть на стрелку: на внешнем колесе 30% (то есть 7 бросков из 10 дают обычный приз),
+   на внутреннем колесе 10%. */
+const DTP1 = .3;
+const DTP2 = .1;
+
+/* Наборы дротиков. d — дротиков, c — цена в кристаллах, lim — сколько раз можно взять за событие.
+   Первый набор бесплатный: 1 дротик, обновляется каждый день. */
+const DTK = [
+  { n: 'Ежедневный подарок', d: 1,   c: 0,     lim: 1 },
+  { n: 'Малый набор',        d: 10,  c: 400,   lim: 1 },
+  { n: 'Набор путника',      d: 15,  c: 600,   lim: 1 },
+  { n: 'Набор мастера',      d: 34,  c: 1360,  lim: 1 },
+  { n: 'Большой набор',      d: 64,  c: 2560,  lim: 5 },
+  { n: 'Огромный набор',     d: 164, c: 6560,  lim: 5 },
+  { n: 'Королевский набор',  d: 324, c: 12960, lim: 100 }
+];
+
+/* Награда за каждый из четырёх дней события: дротики и белые жетоны. */
+const DTD = { d: 10, t: 100 };
+
+/* Награды за раунды: [сколько раундов всего, сколько дротиков получаете]. Раунд — это главный приз. */
+const DTM = [[1, 2], [2, 2], [3, 2], [5, 4], [8, 5], [12, 6], [16, 8], [20, 10], [30, 15], [40, 20], [50, 30]];
+
+/* Лавка за белые жетоны. t: ch — ящик на выбор (g — класс материалов), sp — камни переплавки, tk — билет.
+   c — цена в жетонах, lim — сколько раз можно купить за событие. */
+const DTS = [
+  { id: 'c3', t: 'ch', g: 3, n: 'Красный ящик на выбор',      c: 60, lim: 20 },
+  { id: 'c2', t: 'ch', g: 2, n: 'Золотой ящик на выбор',      c: 12, lim: 100 },
+  { id: 'c1', t: 'ch', g: 1, n: 'Фиолетовый ящик на выбор',   c: 4,  lim: 200 },
+  { id: 'c0', t: 'ch', g: 0, n: 'Синий ящик на выбор',        c: 2,  lim: 500 },
+  { id: 'sp', t: 'sp',       n: '🔷 Камни переплавки ×10',    c: 10, lim: 100 },
+  { id: 'tk', t: 'tk',       n: '🎫 Билет призыва ×1',        c: 30, lim: 20 }
+];
+
+/* Главный приз на выбор (в центре колеса, ×10). От выбора зависят и призы на колёсах:
+   там появляются золотые и красные версии выбранного предмета. */
+const DTG = [
+  { n: 'Чертёж кольца',    k: 'bp', t: 0 },
+  { n: 'Чертёж браслета',  k: 'bp', t: 1 },
+  { n: 'Чертёж ожерелья',  k: 'bp', t: 2 },
+  { n: 'Чертёж талисмана', k: 'bp', t: 3 },
+  { n: 'Осколок ядра',     k: 'cs' },
+  { n: 'Камни переплавки', k: 'sp' }
+];
+
+/* Предмет семейства fam: c='r' красный (класс 3), c='g' золотой (класс 2), n штук. */
+function famItem(fam, c, n) {
+  if (fam.k === 'sp') return { k: 'sp', n: n * (c === 'r' ? 15 : 5) };
+  const it = { k: fam.k, g: c === 'r' ? 3 : 2, n: n };
+  if (fam.k === 'bp') it.t = fam.t;
+  return it;
+}
+
+
+/* ───────────── Время события ───────────── */
+
+/* Окно события для даты d: первый понедельник месяца 00:00 → пятница 00:00 (четыре дня).
+   on — идёт ли сейчас, di — номер дня события (0–3), nxt — когда начнётся следующее (если сейчас не идёт). */
+function dtWin(d) {
+  d = d || new Date();
+  const y = d.getFullYear();
+  const m = d.getMonth();
+
+  const firstMonday = (yy, mm) => {
+    const first = new Date(yy, mm, 1);
+    return new Date(yy, mm, 1 + (8 - first.getDay()) % 7);
+  };
+
+  const start = firstMonday(y, m);
+  const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 4);
+  const nextStart = firstMonday(m === 11 ? y + 1 : y, (m + 1) % 12);
+  const on = d >= start && d < end;
+
+  let di = -1;
+  if (on) {
+    const today = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const first = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+    di = Math.round((today - first) / 864e5);
+  }
+
+  return {
+    on: on,
+    id: y + '-' + (m + 1),
+    s: start,
+    e: end,
+    di: di,
+    nxt: d < start ? start : (d >= end ? nextStart : null)
+  };
+}
+
+const dtOn = () => dtWin().on;
+
+/* «2 д 21 ч 3 мин». */
+function dtLeft(ms) {
+  ms = Math.max(0, ms);
+  const d = Math.floor(ms / 864e5);
+  const h = Math.floor(ms % 864e5 / 36e5);
+  const m = Math.floor(ms % 36e5 / 6e4);
+  return (d ? d + ' д ' : '') + h + ' ч ' + m + ' мин';
+}
+
+
+/* ───────────── Состояние события: S.rl ─────────────
+   Каждый месяц начинается с чистого состояния: неиспользованные дротики и жетоны сгорают.
+     dart, tok   дротики и белые жетоны
+     rounds, ms  сколько раундов пройдено и сколько наград за раунды уже получено
+     w           на каком колесе сейчас игрок (0 внешнее, 1 внутреннее)
+     gp          выбранный главный приз (номер в DTG)
+     lp, last    где остановился указатель на каждом колесе и где упал последний бросок
+     pk          сколько раз куплен каждый набор дротиков
+     fr          дата последнего бесплатного дротика
+     dy          забранные награды четырёх дней
+     sh          покупки в лавке */
+function RLs() {
+  const w = dtWin();
+  let r = S.rl;
+
+  if (!r || typeof r !== 'object' || Array.isArray(r) || r.id !== w.id) {
+    r = S.rl = {
+      id: w.id, dart: 0, tok: 0, rounds: 0, ms: 0, w: 0, gp: 0,
+      lp: [0, 0], pk: [0, 0, 0, 0, 0, 0, 0], fr: '', dy: [0, 0, 0, 0], sh: {}, ps: 0, last: null
+    };
+  }
+
+  ['dart', 'tok', 'rounds', 'ms', 'ps'].forEach(k => { if (!(r[k] >= 0)) r[k] = 0; });
+  if (r.w !== 1) r.w = 0;
+  if (!(r.gp >= 0 && r.gp < DTG.length)) r.gp = 0;
+  if (!Array.isArray(r.lp) || r.lp.length !== 2) r.lp = [0, 0];
+  if (!Array.isArray(r.pk) || r.pk.length !== 7) r.pk = [0, 0, 0, 0, 0, 0, 0];
+  if (!Array.isArray(r.dy) || r.dy.length !== 4) r.dy = [0, 0, 0, 0];
+  if (typeof r.fr !== 'string') r.fr = '';
+  if (!r.sh || typeof r.sh !== 'object') r.sh = {};
+  return r;
+}
+
+
+/* ───────────── Колёса ─────────────
+   Внешнее колесо: 22 слота, один из них стрелка (она открывает внутреннее колесо).
+   Внутреннее колесо: 9 слотов, один из них стрелка (она ведёт к главному призу).
+   w — вес слота: чем больше, тем чаще выпадает. Стрелка выпадает по шансам DTP1 / DTP2. */
+function dtOuter(fam) {
+  const red  = n => famItem(fam, 'r', n);
+  const gold = n => famItem(fam, 'g', n);
+  const tok  = n => ({ k: 'tok', n: n });
+  const box  = g => ({ k: 'rf', g: g, n: 1 });          /* ящик: случайный фрагмент класса g */
+  const spar = { k: 'sp', n: 2 };
+  const inc  = { k: 'inc', n: 30 };                     /* доход за 30 минут */
+
+  return [
+    { i: red(1), w: 2 },
+    { i: box(1), w: 6 },
+    { i: tok(10), w: 7 },
+    { i: { k: 'gem', n: 30 }, w: 5 },
+    { i: gold(3), w: 7 },
+    { i: spar, w: 8 },
+    { i: spar, w: 8 },
+    { i: gold(2), w: 9 },
+    { i: inc, w: 6 },
+    { i: tok(5), w: 10 },
+    { i: box(2), w: 3 },
+    { arrow: 1 },
+    { i: box(0), w: 6 },
+    { i: tok(5), w: 10 },
+    { i: inc, w: 6 },
+    { i: gold(2), w: 9 },
+    { i: spar, w: 8 },
+    { i: spar, w: 8 },
+    { i: gold(3), w: 7 },
+    { i: { k: 'tk', n: 1 }, w: 3 },
+    { i: tok(10), w: 7 },
+    { i: box(1), w: 6 }
+  ];
+}
+
+function dtInner(fam) {
+  const red = famItem(fam, 'r', 1);
+  const tok = n => ({ k: 'tok', n: n });
+
+  return [
+    { i: red, w: 8 },
+    { i: tok(20), w: 4 },
+    { i: red, w: 8 },
+    { i: tok(10), w: 5 },
+    { arrow: 1 },
+    { i: tok(10), w: 5 },
+    { i: red, w: 8 },
+    { i: tok(20), w: 4 },
+    { i: red, w: 8 }
+  ];
+}
+
+/* Значок и цвет предмета для слота колеса. */
+function dtLook(it) {
+  switch (it.k) {
+    case 'tok': return ['🤍', '#cfd3e6'];
+    case 'gem': return ['💎', '#6aa7ff'];
+    case 'tk':  return ['🎫', '#e0a81a'];
+    case 'sp':  return ['🔷', '#4a8de0'];
+    case 'inc': return ['💰', '#e0a81a'];
+    case 'rf':  return ['🎁', MG[it.g].color];
+    case 'bp':  return [AT[it.t].icon, MG[it.g].color];
+    case 'cs':  return ['💠', MG[it.g].color];
+  }
+  return ['❔', '#888'];
+}
+
+/* Текст предмета для сообщений. */
+function dtTxt(it) {
+  const count = ' ×' + it.n;
+  switch (it.k) {
+    case 'tok': return '🤍 Белые жетоны' + count;
+    case 'gem': return '💎 Кристаллы' + count;
+    case 'tk':  return '🎫 Билеты призыва' + count;
+    case 'sp':  return '🔷 Камни переплавки' + count;
+    case 'inc': return '💰 Доход за ' + it.n + ' мин';
+    case 'rf':  return '🎁 Ящик: случайный фрагмент (' + MG[it.g].name.toLowerCase() + ')';
+    case 'bp':  return AT[it.t].icon + ' Чертёж ' + AT[it.t].gen + ' (' + MG[it.g].name.toLowerCase() + ')' + count;
+    case 'cs':  return '💠 Осколок ядра (' + MG[it.g].name.toLowerCase() + ')' + count;
+  }
+  return '?';
+}
+
+/* Выдать приз игроку и вернуть текст о том, что выдано. */
+function dtGive(it) {
+  const f = FGS();
+  const r = RLs();
+
+  switch (it.k) {
+    case 'tok': r.tok += it.n; break;
+    case 'gem': S.gems += it.n; break;
+    case 'tk':  S.tk += it.n; break;
+    case 'sp':  f.sp += it.n; break;
+    case 'bp':  f.bp[it.t][it.g] += it.n; break;
+    case 'cs':  f.cs[it.g] += it.n; break;
+    case 'inc': {
+      /* доход за it.n минут: считаем от текущего дохода в секунду */
+      const rate = ir();
+      S.cash += rate[0] * it.n * 60;
+      S.gold += rate[1] * it.n * 60;
+      break;
+    }
+    case 'rf': {
+      /* ящик: один случайный фрагмент заданного класса — чертёж любого из 4 типов или осколок ядра */
+      const j = Math.random() * 5 | 0;
+      if (j < 4) {
+        f.bp[j][it.g]++;
+        return dtTxt({ k: 'bp', t: j, g: it.g, n: 1 });
+      }
+      f.cs[it.g]++;
+      return dtTxt({ k: 'cs', g: it.g, n: 1 });
+    }
+  }
+  return dtTxt(it);
+}
+
+/* Куда упадёт бросок на колесе w: стрелка с шансом DTP1/DTP2, иначе слот с учётом весов. */
+function dtRoll(w, fam) {
+  const slots = w ? dtInner(fam) : dtOuter(fam);
+  const arrowAt = slots.findIndex(s => s.arrow);
+
+  if (Math.random() < (w ? DTP2 : DTP1)) return { idx: arrowAt, arrow: 1 };
+
+  let total = 0;
+  slots.forEach(s => { if (!s.arrow) total += s.w; });
+
+  let roll = Math.random() * total;
+  let last = 0;
+  for (let k = 0; k < slots.length; k++) {
+    const s = slots[k];
+    if (s.arrow) continue;
+    last = k;
+    roll -= s.w;
+    if (roll < 0) return { idx: k, it: s.i };
+  }
+  return { idx: last, it: slots[last].i };
+}
+
+
+/* ───────────── Рисование колеса ───────────── */
+
+/* Один слот колеса. pos — позиция в процентах, cls — o внешний / i внутренний, hl — подсветить. */
+function dtSlot(s, id, pos, cls, hl) {
+  const look = s.arrow ? ['🔼', '#9b59d6'] : dtLook(s.i);
+  let count = '';
+  if (!s.arrow) {
+    if (s.i.k === 'inc') count = '30м';
+    else if (s.i.k !== 'rf') count = '×' + s.i.n;
+  }
+  return '<div class="dts ' + cls + (hl ? ' hl' : '') + '" id="' + id + '" style="' + pos + ';--c:' + look[1] + '">' +
+         look[0] + (count ? '<b>' + count + '</b>' : '') + '</div>';
+}
+
+function dtWheel(r, fam) {
+  const outer = dtOuter(fam);
+  const inner = dtInner(fam);
+  const grand = dtLook(famItem(fam, 'r', 10));
+
+  /* позиция слота k из n на окружности радиуса rad (в процентах), отсчёт от верха по часовой стрелке */
+  const pos = (k, n, rad) => {
+    const a = k / n * 2 * Math.PI - Math.PI / 2;
+    return 'left:' + (50 + rad * Math.cos(a)).toFixed(2) + '%;top:' + (50 + rad * Math.sin(a)).toFixed(2) + '%';
+  };
+  const lit = (wheel, k) => !!(r.last && r.last[0] === wheel && r.last[1] === k);
+
+  let h = '<div class="dtw' + (r.w ? ' w2' : '') + '">';
+  outer.forEach((s, k) => { h += dtSlot(s, 'dts0_' + k, pos(k, 22, 44), 'o' + (r.w ? ' dim' : ''), lit(0, k)); });
+  inner.forEach((s, k) => { h += dtSlot(s, 'dts1_' + k, pos(k, 9, 26), 'i' + (r.w ? '' : ' lock'), lit(1, k)); });
+  h += '<button class="dtc" id="dtc" style="--c:' + grand[1] + '" onclick="Dart.pick()" title="Выбрать главный приз">' +
+       '<span>' + grand[0] + '</span><b>×10</b></button></div>';
+  return h;
+}
+
+
+/* ───────────── Действия события ───────────── */
+const Dart = {
+  tab: 'r',        /* вкладка: r рулетка, s лавка, p наборы, d награды */
+  skip: false,     /* пропускать анимацию */
+  busy: 0,         /* 1 — идёт анимация броска */
+
+  /* Один бросок: тратит дротик, определяет результат, выдаёт приз. Анимацию показывает anim(). */
+  spin() {
+    const r = RLs();
+    const fam = DTG[r.gp];
+    const w = r.w;
+    const from = r.lp[w];
+
+    r.dart--;
+    r.ps++;
+
+    const roll = dtRoll(w, fam);
+    const out = { w: w, idx: roll.idx, from: from, txt: '', round: 0 };
+
+    if (roll.arrow) {
+      if (w === 0) {
+        /* стрелка внешнего колеса: открывается внутреннее */
+        r.w = 1;
+        out.txt = '🔼 Стрелка! Открылось внутреннее колесо.';
+      } else {
+        /* стрелка внутреннего колеса: главный приз, раунд пройден */
+        r.w = 0;
+        r.rounds++;
+        out.round = 1;
+        out.txt = '🏆 Главный приз: ' + dtGive(famItem(fam, 'r', 10));
+        while (r.ms < DTM.length && r.rounds >= DTM[r.ms][0]) {
+          r.dart += DTM[r.ms][1];
+          out.txt += '<br>🎯 Награда за раунд ' + r.rounds + ': +' + DTM[r.ms][1] + ' дротиков';
+          r.ms++;
+        }
+      }
+    } else {
+      out.txt = dtGive(roll.it);
+    }
+
+    r.lp[w] = roll.idx;
+    r.last = [w, roll.idx];
+    return out;
+  },
+
+  /* Бросить n дротиков. Один бросок показывается с анимацией, несколько — сразу итогом. */
+  draw(n) {
+    const w = dtWin();
+    const r = RLs();
+    if (!w.on || this.busy) return;
+
+    n = Math.min(n, r.dart);
+    if (n < 1) return;
+
+    if (n === 1 && !this.skip) {
+      const out = this.spin();
+      save();
+      this.anim(out);
+      return;
+    }
+
+    const tally = {};
+    for (let k = 0; k < n; k++) {
+      const out = this.spin();
+      tally[out.txt] = (tally[out.txt] || 0) + 1;
+    }
+    msg = '🎯 Брошено дротиков: ' + n + '<br>' +
+          Object.keys(tally).map(t => t + (tally[t] > 1 ? ' ×' + tally[t] + ' раз' : '')).join('<br>');
+    save();
+    render();
+  },
+
+  /* Анимация: подсветка бежит по слотам колеса и замедляется у цели. */
+  anim(out) {
+    this.busy = 1;
+    const r = RLs();
+    const kept = r.last;     /* где остановился бросок, вернём после анимации */
+    r.last = null;
+    render();
+
+    const count = out.w ? 9 : 22;
+    const total = (out.idx - out.from + count) % count + count;   /* один полный круг и добег до цели */
+    const slotId = k => 'dts' + out.w + '_' + (k % count);
+    let step = 0;
+
+    const finish = () => {
+      this.busy = 0;
+      r.last = kept;
+      if (V === 'dart') {
+        msg = out.txt;
+        render();
+      }
+    };
+
+    const tick = () => {
+      if (V !== 'dart') {            /* игрок ушёл с экрана: анимацию заканчиваем молча */
+        this.busy = 0;
+        r.last = kept;
+        return;
+      }
+      const prev = $(slotId(out.from + step - 1));
+      if (prev) prev.classList.remove('hl');
+      const cur = $(slotId(out.from + step));
+      if (cur) cur.classList.add('hl');
+
+      if (step >= total) {
+        setTimeout(finish, 450);
+        return;
+      }
+      step++;
+      setTimeout(tick, 26 + Math.pow(step / total, 3) * 230);   /* чем ближе к цели, тем медленнее */
+    };
+    tick();
+  },
+
+  /* Окно выбора главного приза. */
+  async pick() {
+    if (this.busy) return;
+    const r = RLs();
+    const buttons = DTG.map((g, k) => ({ t: (k === r.gp ? '✔ ' : '') + g.n, v: k, c: k === r.gp ? 'p' : '' }));
+    buttons.push({ t: 'Закрыть', v: -1 });
+
+    const v = await Ui.ask(
+      'Главный приз',
+      '<p>Главный приз лежит в центре колеса (×10). От выбора зависят и остальные призы на колёсах: ' +
+      'появятся золотые и красные версии выбранного предмета. Сменить приз можно в любой момент, дротик не тратится.</p>',
+      buttons
+    );
+    if (v >= 0 && v < DTG.length) {
+      const cur = RLs();
+      cur.gp = v;
+      cur.last = null;
+      save();
+      if (V === 'dart') render();
+    }
+  },
+
+  /* Бесплатный дротик: раз в день. */
+  claimFree() {
+    const w = dtWin();
+    const r = RLs();
+    const today = new Date().toDateString();
+    if (!w.on || r.fr === today) return;
+
+    r.fr = today;
+    r.dart += 1;
+    msg = '🎯 Ежедневный дротик получен.';
+    save();
+    render();
+  },
+
+  /* Купить набор дротиков за кристаллы. */
+  buyPack(k) {
+    const w = dtWin();
+    const r = RLs();
+    const p = DTK[k];
+    if (!w.on || k < 1 || r.pk[k] >= p.lim || S.gems < p.c) return;
+
+    S.gems -= p.c;
+    r.pk[k]++;
+    r.dart += p.d;
+    msg = '🎯 ' + p.n + ': +' + p.d + ' дротиков.';
+    save();
+    render();
+  },
+
+  /* Забрать награду дня (k от 0 до 3). Пропущенные дни можно забрать, пока идёт событие. */
+  claimDay(k) {
+    const w = dtWin();
+    const r = RLs();
+    if (!w.on || w.di < k || r.dy[k]) return;
+
+    r.dy[k] = 1;
+    r.dart += DTD.d;
+    r.tok += DTD.t;
+    msg = '📅 День ' + (k + 1) + ': +' + DTD.d + ' 🎯 и +' + DTD.t + ' 🤍.';
+    save();
+    render();
+  },
+
+  /* Купить в лавке. Для ящика на выбор сначала спрашиваем, что именно получить. */
+  async buy(id) {
+    const w = dtWin();
+    let r = RLs();
+    const item = DTS.find(x => x.id === id);
+    if (!item || !w.on || this.busy) return;
+    if ((r.sh[id] | 0) >= item.lim || r.tok < item.c) return;
+
+    let choice = -1;
+    if (item.t === 'ch') {
+      const buttons = AT.map((a, t) => ({ t: a.icon + ' Чертёж ' + a.gen, v: t }));
+      buttons.push({ t: '💠 Осколок ядра', v: 4 });
+      buttons.push({ t: 'Отмена', v: -1 });
+      choice = await Ui.ask(
+        'Выберите фрагмент (' + MG[item.g].name.toLowerCase() + ')',
+        '<p>Ящик: <b>' + item.n + '</b> за ' + item.c + ' 🤍. Что получить?</p>',
+        buttons
+      );
+      if (choice < 0 || choice > 4) return;
+    }
+
+    /* пока игрок выбирал, всё могло измениться: проверяем ещё раз */
+    r = RLs();
+    if (!dtOn() || (r.sh[id] | 0) >= item.lim || r.tok < item.c) return;
+
+    r.tok -= item.c;
+    r.sh[id] = (r.sh[id] | 0) + 1;
+    const f = FGS();
+
+    if (item.t === 'ch') {
+      if (choice < 4) {
+        f.bp[choice][item.g]++;
+        msg = '🛒 Куплено: ' + dtTxt({ k: 'bp', t: choice, g: item.g, n: 1 });
+      } else {
+        f.cs[item.g]++;
+        msg = '🛒 Куплено: ' + dtTxt({ k: 'cs', g: item.g, n: 1 });
+      }
+    } else if (item.t === 'sp') {
+      f.sp += 10;
+      msg = '🛒 Куплено: 🔷 Камни переплавки ×10';
+    } else {
+      S.tk += 1;
+      msg = '🛒 Куплено: 🎫 Билет призыва ×1';
+    }
+    save();
+    render();
+  }
+};
+
+/* Переход на экран события. */
+function gdt() {
+  go('dart');
+}
+
+
+/* ───────────── Экраны события ───────────── */
+
+/* Вкладка «Рулетка». */
+function DTr(w, r) {
+  const on = w.on;
+  const fam = DTG[r.gp];
+  const canDraw = on && !Dart.busy;
+
+  let h = dtWheel(r, fam);
+
+  h += '<div class="n" style="text-align:center">' +
+       (r.w ? 'Внутреннее колесо: стрелка ведёт к главному призу' : 'Внешнее колесо: стрелка открывает внутреннее колесо') +
+       ' · Всего раундов: <b>' + r.rounds + '</b><br>' +
+       '<small>Главный приз: ' + dtTxt(famItem(fam, 'r', 10)) + '. Нажмите на центр колеса, чтобы выбрать другой. ' +
+       'Шанс стрелки: на внешнем колесе ' + Math.round(DTP1 * 100) + '%, на внутреннем ' + Math.round(DTP2 * 100) + '%.</small></div>';
+
+  h += '<label style="display:flex;gap:8px;align-items:center;color:var(--tx)">' +
+       '<input type="checkbox" style="width:auto" ' + (Dart.skip ? 'checked ' : '') + 'onchange="Dart.skip=this.checked"> ' +
+       'Пропускать анимацию</label>';
+
+  h += '<div class="row">' +
+       '<button class="p" ' + (canDraw && r.dart >= 1 ? '' : 'disabled ') + 'onclick="Dart.draw(1)">Бросок ×1 · 1 🎯</button>' +
+       '<button class="p" ' + (canDraw && r.dart >= 10 ? '' : 'disabled ') + 'onclick="Dart.draw(10)">Бросок ×10 · 10 🎯</button>' +
+       '</div>';
+
+  h += '<b>Награды за раунды</b> <small>(раунд — это главный приз; дротики выдаются сразу)</small><div class="f">' +
+       DTM.map((m, k) =>
+         '<span class="u" style="margin:2px' + (k < r.ms ? ';opacity:.55' : '') + '">' +
+         (k < r.ms ? '✔ ' : '') + m[0] + ' → +' + m[1] + ' 🎯</span>'
+       ).join('') + '</div>';
+
+  if (!on) h = '<div class="n">Событие не идёт: бросать дротики можно с понедельника по четверг.</div>' + h;
+  return h;
+}
+
+/* Вкладка «Лавка». */
+function DTs(w, r) {
+  let h = '<div class="n"><b>Лавка</b> · 🤍 Белые жетоны: <b>' + r.tok + '</b><br>' +
+          '<small>Жетоны выпадают на колёсах и даются за вход. Ящик «на выбор» — любой чертёж или осколок ядра этого класса.</small></div>';
+
+  DTS.forEach(item => {
+    const bought = r.sh[item.id] | 0;
+    const ok = w.on && bought < item.lim && r.tok >= item.c && !Dart.busy;
+    const stripe = item.t === 'ch' ? MG[item.g].color : 'var(--bd)';
+    h += '<div class="u" style="border-left:6px solid ' + stripe + '"><b>' + item.n + '</b><br>' +
+         '<small>Куплено в этом событии: ' + bought + '/' + item.lim + '</small>' +
+         '<button class="' + (ok ? 'p' : '') + '" ' + (ok ? '' : 'disabled ') + 'onclick="Dart.buy(\'' + item.id + '\')">' + item.c + ' 🤍</button></div>';
+  });
+  return h;
+}
+
+/* Вкладка «Наборы». */
+function DTp(w, r) {
+  const today = new Date().toDateString();
+  let h = '<div class="n"><b>Наборы дротиков</b> · 🎯 Дротики: <b>' + r.dart + '</b> · 💎 ' + fm(S.gems) + '<br>' +
+          '<small>Дротики действуют только в этом событии: остаток сгорает с началом следующего месяца.</small></div>';
+
+  DTK.forEach((p, k) => {
+    if (k === 0) {
+      const ok = w.on && r.fr !== today;
+      h += '<div class="u"><b>🎁 ' + p.n + '</b>: +' + p.d + ' 🎯 · бесплатно, раз в день' +
+           '<button class="' + (ok ? 'p' : '') + '" ' + (ok ? '' : 'disabled ') + 'onclick="Dart.claimFree()">' +
+           (r.fr === today ? 'Получено сегодня' : 'Забрать') + '</button></div>';
+      return;
+    }
+    const bought = r.pk[k];
+    const ok = w.on && bought < p.lim && S.gems >= p.c;
+    h += '<div class="u"><b>' + p.n + '</b>: +' + p.d + ' 🎯 · куплено ' + bought + '/' + p.lim +
+         '<button class="' + (ok ? 'p' : '') + '" ' + (ok ? '' : 'disabled ') + 'onclick="Dart.buyPack(' + k + ')">' +
+         (bought >= p.lim ? 'Лимит исчерпан' : p.c + ' 💎') + '</button></div>';
+  });
+  return h;
+}
+
+/* Вкладка «Награды»: четыре дня события. */
+function DTd(w, r) {
+  const names = ['Понедельник', 'Вторник', 'Среда', 'Четверг'];
+  let h = '<div class="n"><b>Награды за вход</b><br><small>Каждый из четырёх дней события: +' + DTD.d + ' 🎯 и +' + DTD.t +
+          ' 🤍. Пропущенный день можно забрать, пока идёт событие.</small></div>';
+
+  names.forEach((name, k) => {
+    const open = w.on && w.di >= k;
+    const ok = open && !r.dy[k];
+    const label = r.dy[k] ? 'Получено ✔' : (open ? 'Забрать' : 'Ещё закрыто');
+    h += '<div class="u"><b>День ' + (k + 1) + ' · ' + name + '</b>: +' + DTD.d + ' 🎯 · +' + DTD.t + ' 🤍' +
+         '<button class="' + (ok ? 'p' : '') + '" ' + (ok ? '' : 'disabled ') + 'onclick="Dart.claimDay(' + k + ')">' + label + '</button></div>';
+  });
+  return h;
+}
+
+/* Весь экран события: шапка со временем и валютами, вкладки, выбранная вкладка. */
+function DART() {
+  const w = dtWin();
+  const r = RLs();
+
+  let status;
+  if (w.on) {
+    status = 'Событие идёт! Закончится через ' + dtLeft(w.e - Date.now()) + '.';
+  } else {
+    const when = w.nxt.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
+    status = 'Событие проходит раз в месяц с понедельника по четверг. Следующее начнётся ' + when +
+             ' (через ' + dtLeft(w.nxt - Date.now()) + ').';
+  }
+
+  let h = '<div class="n"><b>🎯 Ярмарка дротиков</b><br><small>' + status + '</small><br>' +
+          '🎯 Дротики: <b>' + r.dart + '</b> · 🤍 Белые жетоны: <b>' + r.tok + '</b></div>';
+
+  const tabs = [['r', '🎡 Рулетка'], ['s', '🛒 Лавка'], ['p', '🎯 Наборы'], ['d', '📅 Награды']];
+  h += '<div class="f">' + tabs.map(t =>
+    '<button class="' + (Dart.tab === t[0] ? 'on' : '') + '" onclick="Dart.tab=\'' + t[0] + '\';render()">' + t[1] + '</button>'
+  ).join('') + '</div>';
+
+  if (Dart.tab === 's') return h + DTs(w, r);
+  if (Dart.tab === 'p') return h + DTp(w, r);
+  if (Dart.tab === 'd') return h + DTd(w, r);
+  return h + DTr(w, r);
+}
+
+/* Положение новых кнопок на карте (в процентах) */
+const CAMP_X = 47, CAMP_Y = 50;
+const DART_X = 44, DART_Y = 74;
+
 /* Главное меню: карта с круглыми кнопками, как на макете. x и y — положение в процентах */
 function HOME(){
- const s=Math.min((Date.now()-S.it)/1000,28800),ev=evOn(),ev2=evOn(1),wb=wbSlot(),
+ const s=Math.min((Date.now()-S.it)/1000,28800),ev=evOn(),ev2=evOn(1),wb=wbSlot(),dt=dtOn(),
  N=[
   [82,18,'start()','⚔️','Кампания'],
   [67,18,'ge()','🎪','Событие',ev?'идёт!':'Пт–Вс',ev],
@@ -865,7 +2427,9 @@ function HOME(){
   [17,25,'grz()','📡','Резонанс'],
   [19,43,'gaf()','🏺','Артефакты'],
   [7,60,'gwb()','🐲','Мировой босс',wb?'идёт!':wbHrs(),wb],
-  [27,62,"go('shop')",'🛒','Торговый район']];
+  [27,62,"go('shop')",'🛒','Торговый район'],
+  [CAMP_X,CAMP_Y,"go('camp')",'🏕️','Магический лагерь'],
+  [DART_X,DART_Y,'gdt()','🎯','Ярмарка дротиков',dt?'идёт!':'Пн–Чт',dt]];
  return'<div class="scw"><div class="sc">'
   +N.map(n=>'<button class="nd'+(n[6]?' on':'')+'" style="--x:'+n[0]+';--y:'+n[1]+'" onclick="'+n[2]+'"><i>'+n[3]+(n[7]?'<u class="dot"></u>':'')+'</i><span>'+n[4]+(n[5]?'<small>'+n[5]+'</small>':'')+'</span></button>').join('')
   +'<button class="inc" onclick="claim()"><em>💰</em><span><b>Доход</b><small id="idl"></small></span>'+(s>600?'<u class="dot"></u>':'')+'</button>'
@@ -1111,7 +2675,8 @@ const Party={my:null,list:null,ld:0,err:'',busy:0,pb:0,at:0,gen:0,sim:0,rep:null
   if(!h||typeof h!='object')return null;
   const a=+h.a,mx=+h.mx;if(!(a>0&&mx>0&&isFinite(a)&&isFinite(mx)))return null;
   const w=x=>Array.isArray(x)&&typeof x[0]=='string'&&isFinite(+x[1])?[x[0].slice(0,1),+x[1]]:null;
-  return{nm:pTxt(h.nm,20)||'Герой',em:pTxt(h.em,2)||'🦸',e:Math.max(0,Math.min(5,h.e|0)),hp:mx,mx:mx,a:a,k:Math.max(0,Math.min(30,h.k|0)),tr:pTxt(h.tr,1),dr:Math.max(0,Math.min(.8,+h.dr||0)),cl:(h.cl>=0&&h.cl<5)?h.cl|0:-1,w3:w(h.w3),w6:w(h.w6)}},
+  const lim=(v,mx)=>Math.max(0,Math.min(mx,+v||0));   /* число от 0 до mx */
+  return{nm:pTxt(h.nm,20)||'Герой',em:pTxt(h.em,2)||'🦸',e:Math.max(0,Math.min(5,h.e|0)),hp:mx,mx:mx,a:a,k:Math.max(0,Math.min(30,h.k|0)),tr:pTxt(h.tr,1),dr:Math.max(0,Math.min(.8,+h.dr||0)),cl:(h.cl>=0&&h.cl<5)?h.cl|0:-1,w3:w(h.w3),w6:w(h.w6),xc:lim(h.xc,1),xm:lim(h.xm,3),xd:lim(h.xd,.75),xh:lim(h.xh,.2)}},
  tier(){const p=this.my;return p?(p.status=='fighting'?p.tier|0:(p.members.length?Math.min(...p.members.map(m=>m.dm|0)):0)+1):(S.dm|0)+1},
  slotsUsed(p,skip){return p.members.filter(m=>m.user_id!=skip).reduce((s,m)=>s+(Array.isArray(m.heroes)?m.heroes.length:0),0)},
 
