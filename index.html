@@ -222,7 +222,7 @@ const SUPABASE_URL='https://icreauoptaorikkerpob.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_eaJRwnb_6mQRLr3OVg5hXQ_pAB8ciQP';
 
 /* ——— ниже ничего менять не нужно ——— */
-const VERSION='1.1.3';   // версия игры: при выпуске обновления увеличивайте номер, у игроков появится кнопка «Обновить»
+const VERSION='1.1.3.1';   // версия игры: при выпуске обновления увеличивайте номер, у игроков появится кнопка «Обновить»
 try{document.getElementById('au-ver').textContent=VERSION}catch(e){}
 const CFG_OK=/^https?:\/\/\S+$/.test(SUPABASE_URL)&&SUPABASE_ANON_KEY.length>20&&!/ВАШ/.test(SUPABASE_URL+SUPABASE_ANON_KEY);
 const keyRole=k=>{try{return JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role}catch(e){return''}};
@@ -290,7 +290,7 @@ function RKH(i){const o=S.hs[i],a=adv(i),up=HQ[i]>=2,m=mnv(o),n=snv(o);
 const gx=v=>{S.px+=v*(1+.03*AL(3));while(S.px>=30+6*S.pl){S.px-=30+6*S.pl;S.pl++}};
 const rc=r=>Math.floor(2e5*Math.pow(1+r,1.7)),rok=()=>S.pl>=500&&Object.values(S.hs).filter(o=>o.lv>=500).length>=5;
 const ref=x=>{let c=0;for(let l=0;l<x.l;l++)c+=Math.floor(100*Math.pow(1.3,l)*(1+x.t));return c},sv=x=>Math.floor(40*Math.pow(2,x.t)*Math.pow(1.02,N()))+ref(x);
-function hr(i){const o=S.hs[i];if(!ask('h'+i,'Сброс героя вернёт затраты на уровень, способности и звёзды. Луны и солнца сохранятся.'))return;let c=0,g=0,f=0;for(let l=1;l<o.lv;l++)c+=Math.floor(10*Math.pow(l,1.6));(o.ab||[1,0]).forEach((v,j)=>{for(let l=j?0:1;l<v;l++)g+=ac(l)});for(let s=1;s<o.s;s++)f+=s;S.cash+=c;S.gold+=g;o.lv=1;o.ab=[1,0];o.s=1;o.f=(o.f||0)+f;save();render()}
+function hr(i){const o=S.hs[i];if(!ask('h'+i,'Сброс героя вернёт затраты на уровень, способности и звёзды. Луны и солнца сохранятся.'))return;let c=0,g=0,f=0;for(let l=1;l<o.lv;l++)c+=lcAt(o,l);(o.ab||[1,0]).forEach((v,j)=>{for(let l=j?0:1;l<v;l++)g+=ac(l)});for(let s=1;s<o.s;s++)f+=s;S.cash+=c;S.gold+=g;o.lv=1;o.lo=0;o.ab=[1,0];o.s=1;o.f=(o.f||0)+f;save();render()}
 function er(s){const x=S.hs[S.sel].eq[s];if(x&&ask('e'+s,'Сброс предмета вернёт затраты на улучшение.')){S.cash+=ref(x);x.l=0;save();render()}}
 function qs(t){let c=0;S.inv=S.inv.filter(x=>{if(x.t==t&&!x.sr){c+=sv(x);return false}return true});S.cash+=c;msg='Продано на '+fm(c)+' 💵';save();render()}
 function gp(){go('pf')}
@@ -414,7 +414,7 @@ function EV(){const on=evOn();let h='<p><b>🎪 Испытание Эха</b><br
  URN.forEach((u,k)=>{const i=60+k,o=S.hs[i],c=3000,b='<button '+(on&&S.ec>=c?'':'disabled ')+'onclick="bu('+i+')">'+(o?'Копия':'Герой')+' '+c+' 💠</button>';
   h+=o?card(i,b):'<div class="c s4"><div class="e">'+HE[i]+'</div><b>'+u[0]+'</b> '+EL[u[2]][1]+'<br><small>UR · '+URD[u[3]]+'</small><div>'+b+'</div></div>'});
  return h+'</div>'}
-function def(){return{v:3,evu:{ev:[],ev2:[]},af:[0,0,0,0,0],as:0,wb:null,wa:0,dm:0,us:0,pp:0,pb:0,dr:'',pcl:{f:{},p:{}},dt:{d:'',n:{},c:{}},wt:{k:0,n:{},c:{}},tr:0,ks:0,elv:[0,0,0,0,0,0],ur:.5,pl:1,px:0,res:0,sx:{w:0,l:0,cl:0},ec:0,sh:{},bg:0,sr:25,inv:[],sel:0,sc:0,si:0,cash:500,gold:200,gems:1500,tk:5,ch:1,st:1,hs:{2:{lv:1,s:1},6:{lv:1,s:1},10:{lv:1,s:1},14:{lv:1,s:1},18:{lv:1,s:1}},team:[2,6,10,14,18],pity:0,spd:1,ssr:5,vip:10,imul:1,ar:0,it:Date.now()}}
+function def(){return{v:3,lvv:1,evu:{ev:[],ev2:[]},af:[0,0,0,0,0],as:0,wb:null,wa:0,dm:0,us:0,pp:0,pb:0,dr:'',pcl:{f:{},p:{}},dt:{d:'',n:{},c:{}},wt:{k:0,n:{},c:{}},tr:0,ks:0,elv:[0,0,0,0,0,0],ur:.5,pl:1,px:0,res:0,sx:{w:0,l:0,cl:0},ec:0,sh:{},bg:0,sr:25,inv:[],sel:0,sc:0,si:0,cash:500,gold:200,gems:1500,tk:5,ch:1,st:1,hs:{2:{lv:1,s:1},6:{lv:1,s:1},10:{lv:1,s:1},14:{lv:1,s:1},18:{lv:1,s:1}},team:[2,6,10,14,18],pity:0,spd:1,ssr:5,vip:10,imul:1,ar:0,it:Date.now()}}
 /* Проверка и приведение сохранения к рабочему виду (из облака, файла или старой локальной версии).
    Заодно вычищает следы режима создателя: читы из старых сохранений не переносятся. */
 function norm(x){
@@ -422,6 +422,9 @@ function norm(x){
  const o=Object.assign(def(),x),d=def();
  if((x.v||0)<3){o.ssr=5;o.sr=25;o.ur=.5;o.v=3}
  delete o.god;delete o.evf;delete o.wbf;
+ /* 1.1.3.1: новая цена уровней. Уже прокачанные уровни героев остаются как были (номер уровня не меняется),
+    а в «lo» запоминаем, сколько уровней куплено по старой цене: при сбросе героя вернётся ровно потраченное. */
+ if(!x.lvv){Object.keys(o.hs).forEach(k=>{const h=o.hs[k];if(h&&typeof h=='object')h.lo=Math.max(0,h.lv|0)});o.lvv=1}
  o.imul=1;o.spd=1;o.ssr=d.ssr;o.sr=d.sr;o.ur=d.ur;o.vip=d.vip;
  return o}
 /* Сохранение: локальный кэш аккаунта + отправка в облако (Supabase) с задержкой */
@@ -435,7 +438,7 @@ const N=()=>(S.ch-1)*30+S.st;
    Аксессуары из кузницы добавляют проценты к атаке и здоровью (accSt). */
 function stt(i){
   const o=S.hs[i];
-  const m=(1+.5*(o.lv+(S.res||0)-1))*(1+.4*(o.s-1))*rkb(o)*(1+.06*(o.ab?o.ab[1]:0));
+  const m=(1+LV_GAIN*(o.lv+(S.res||0)-1))*(1+.4*(o.s-1))*rkb(o)*(1+.06*(o.ab?o.ab[1]:0));
   const b=RB[rr(i)];
   let am=1,hm=1;
   (o.eq||[]).forEach(x=>{
@@ -455,7 +458,16 @@ function stt(i){
 }
 const pw=i=>{const[a,h]=stt(i);return a*3+h/3};
 function tp(){return S.team.filter(i=>S.hs[i]).reduce((s,i)=>s+pw(i),0)}
-const lc=i=>Math.floor(10*Math.pow(S.hs[i].lv,1.6));
+/* ═══ 1.1.3.1: ПРОКАЧКА УРОВНЯ ГЕРОЕВ ═══
+   Уровни стали дороже в LV_COST раз, а каждый уровень даёт больше мощи (LV_GAIN вместо прежних 0,5).
+   Все числа можно менять здесь, в одном месте. */
+const LV_COST=4;     /* во сколько раз дороже стоит каждый новый уровень героя */
+const LV_GAIN=1;     /* прирост мощи за уровень: 1 = +100% от базовой мощи за уровень (раньше было 0,5) */
+/* Старая цена перехода с уровня l на l+1 */
+const lcOld=l=>Math.floor(10*Math.pow(l,1.6));
+/* Цена перехода героя o с уровня l на l+1: уровни, купленные до обновления (номера ниже o.lo), считаются по старой цене */
+const lcAt=(o,l)=>l<(o.lo|0)?lcOld(l):lcOld(l)*LV_COST;
+const lc=i=>lcAt(S.hs[i],S.hs[i].lv);
 function lvup(i,n){for(let k=0;k<n;k++){const c=lc(i);if(S.cash<c||S.hs[i].lv>=500)break;S.cash-=c;S.hs[i].lv++;tq('l',1)}save();render()}
 function mu(a,d){if(a<2&&d<2&&a!=d)return 1.5;if(a<2||d<2)return 1;const c=[5,4,3,2],x=c.indexOf(a),y=c.indexOf(d);if((x+1)%4==y)return 1.5;if((y+1)%4==x)return .75;return 1}
 function ir(){const k=Math.pow(1.02,N())*S.imul*(1+.03*AL(2));return[2*k,.5*k]}
@@ -2628,7 +2640,7 @@ const Social_after=()=>{
 
 /* ——— Проверка новой версии: окно не нужно перезапускать вручную ——— */
 const Upd={shown:0,
- cmp(a,b){const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0?1:-1}return 0},
+ cmp(a,b){const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<4;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0?1:-1}return 0},
  async check(){
   if(this.shown||!/^https?:$/.test(location.protocol))return;
   try{
