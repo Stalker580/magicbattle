@@ -288,18 +288,18 @@ function RKH(i){const o=S.hs[i],a=adv(i),up=HQ[i]>=2,m=mnv(o),n=snv(o);
  else{const sp=ssrPick(i,a.ssr);h+='<br><small>'+(a.k=='m'?'🌙 Луна '+(m+1):'☀️ Солнце '+(n+1))+': копии героя '+(o.f||0)+'/'+a.own+' + копии других SSR-героев '+ssrHave(i)+'/'+a.ssr+(sp.length?'<br>Будут потрачены: '+sp.map(j=>HE[j]+' '+HN[j]).join(', '):'')+'</small>'}
  return h+'</div>'}
 const gx=v=>{S.px+=v*(1+.03*AL(3));while(S.px>=30+6*S.pl){S.px-=30+6*S.pl;S.pl++}};
-const rc=r=>Math.floor(2e5*Math.pow(1+r,1.7)),rok=()=>S.pl>=500&&Object.values(S.hs).filter(o=>o.lv>=500).length>=5;
+const rc=r=>Math.floor(2e5*Math.pow(1+r,1.7)),rok=()=>S.pl>=500&&Object.values(S.hs).filter(o=>o.lv>=LV_MAX).length>=5;
 const ref=x=>{let c=0;for(let l=0;l<x.l;l++)c+=Math.floor(100*Math.pow(1.3,l)*(1+x.t));return c},sv=x=>Math.floor(40*Math.pow(2,x.t)*Math.pow(1.02,N()))+ref(x);
-function hr(i){const o=S.hs[i];if(!ask('h'+i,'Сброс героя вернёт затраты на уровень, способности и звёзды. Луны и солнца сохранятся.'))return;let c=0,g=0,f=0;for(let l=1;l<o.lv;l++)c+=lcAt(o,l);(o.ab||[1,0]).forEach((v,j)=>{for(let l=j?0:1;l<v;l++)g+=ac(l)});for(let s=1;s<o.s;s++)f+=s;S.cash+=c;S.gold+=g;o.lv=1;o.lo=0;o.ab=[1,0];o.s=1;o.f=(o.f||0)+f;save();render()}
+function hr(i){const o=S.hs[i];if(!ask('h'+i,'Сброс героя вернёт затраты на уровень, способности и звёзды. Луны и солнца сохранятся.'))return;let c=0,g=0,f=0;c=lvSpent(o);(o.ab||[1,0]).forEach((v,j)=>{for(let l=j?0:1;l<v;l++)g+=ac(l)});for(let s=1;s<o.s;s++)f+=s;S.cash+=c;S.gold+=g;o.lv=1;o.lo=1;o.rf=0;o.ab=[1,0];o.s=1;o.f=(o.f||0)+f;save();render()}
 function er(s){const x=S.hs[S.sel].eq[s];if(x&&ask('e'+s,'Сброс предмета вернёт затраты на улучшение.')){S.cash+=ref(x);x.l=0;save();render()}}
 function qs(t){let c=0;S.inv=S.inv.filter(x=>{if(x.t==t&&!x.sr){c+=sv(x);return false}return true});S.cash+=c;msg='Продано на '+fm(c)+' 💵';save();render()}
 function gp(){go('pf')}
 function grz(){go('rs')}
-function ru(n){for(let k=0;k<n;k++){const c=rc(S.res||0);if(S.cash<c)break;S.cash-=c;S.res=(S.res||0)+1}save();render()}
-function PF(){const x=S.sx,n=Object.keys(S.hs).length,m=Object.values(S.hs).filter(o=>o.lv>=500).length;
- return'<p><b>👤 Профиль</b></p>'+ACC()+'<div class="n">Уровень профиля: <b>'+S.pl+'</b><div class="bar"><i style="width:'+Math.min(100,S.px/(30+6*S.pl)*100)+'%"></i></div><small>Опыт '+fm(S.px)+' / '+fm(30+6*S.pl)+' · за бои и получение дохода</small></div><div class="u">VIP: '+S.vip+'<br>Сила отряда: '+fm(tp())+'<br>Героев: '+n+' / '+HN.length+' (500 ур.: '+m+')<br>Резонанс: ур. '+(S.res||0)+'<br>Кампания: глава '+S.ch+' — '+S.st+'<br>Хроники: глава '+Math.min(S.sc+1,ST.length)+' из '+ST.length+'<br>Победы: '+x.w+' · поражения: '+x.l+'<br>Получено доходов: '+x.cl+'<br>Побед на арене: '+S.ar+'<br>Снаряжения: '+S.inv.length+'<br>💠 Эхо: '+(S.ec||0)+'</div>'+BAK()}
-function RS(){const m=Object.values(S.hs).filter(o=>o.lv>=500).length,ok=S.ru||rok();if(ok)S.ru=1;
- return'<p><b>📡 Резонанс</b> · ур. '+(S.res||0)+'</p><small>Условие: профиль 500 ур. и 5 героев 500 ур. (сейчас профиль '+S.pl+'/500, героев '+m+'/5). Потолок героя 500 ур.; дальше он растёт только резонансом: каждый уровень резонанса даёт +1 уровень всем героям.</small>'+(ok?'<div class="row"><button class="p" onclick="ru(1)">+1 · '+fm(rc(S.res||0))+' 💵</button><button onclick="ru(10)">+10</button></div>':'<p>🔒 Заблокировано</p>')}
+function ru(n){for(let k=0;k<n;k++){const c=rcNew(S.res||0);if(S.cash<c)break;S.cash-=c;S.res=(S.res||0)+1}save();render()}
+function PF(){const x=S.sx,n=Object.keys(S.hs).length,m=Object.values(S.hs).filter(o=>o.lv>=LV_MAX).length;
+ return'<p><b>👤 Профиль</b></p>'+ACC()+'<div class="n">Уровень профиля: <b>'+S.pl+'</b><div class="bar"><i style="width:'+Math.min(100,S.px/(30+6*S.pl)*100)+'%"></i></div><small>Опыт '+fm(S.px)+' / '+fm(30+6*S.pl)+' · за бои и получение дохода</small></div><div class="u">VIP: '+S.vip+'<br>Сила отряда: '+fm(tp())+'<br>Героев: '+n+' / '+HN.length+' ('+LV_MAX+' ур.: '+m+')<br>Резонанс: ур. '+(S.res||0)+'<br>Кампания: глава '+S.ch+' — '+S.st+'<br>Хроники: глава '+Math.min(S.sc+1,ST.length)+' из '+ST.length+'<br>Победы: '+x.w+' · поражения: '+x.l+'<br>Получено доходов: '+x.cl+'<br>Побед на арене: '+S.ar+'<br>Снаряжения: '+S.inv.length+'<br>💠 Эхо: '+(S.ec||0)+'</div>'+BAK()}
+function RS(){const m=Object.values(S.hs).filter(o=>o.lv>=LV_MAX).length,ok=S.ru||rok();if(ok)S.ru=1;
+ return'<p><b>📡 Резонанс</b> · ур. '+(S.res||0)+'</p><small>Условие: профиль 500 ур. и 5 героев '+LV_MAX+' ур. (сейчас профиль '+S.pl+'/500, героев '+m+'/5). Потолок героя '+LV_MAX+' ур.; дальше он растёт только резонансом: каждый уровень резонанса даёт +1 уровень всем героям.</small>'+(ok?'<div class="row"><button class="p" onclick="ru(1)">+1 · '+fm(rcNew(S.res||0))+' 💵</button><button onclick="ru(10)">+10</button></div>':'<p>🔒 Заблокировано</p>')}
 function gin(){go('inf')}
 function gsc(){go('sc')}
 function ib2(){start('inf')}
@@ -414,7 +414,7 @@ function EV(){const on=evOn();let h='<p><b>🎪 Испытание Эха</b><br
  URN.forEach((u,k)=>{const i=60+k,o=S.hs[i],c=3000,b='<button '+(on&&S.ec>=c?'':'disabled ')+'onclick="bu('+i+')">'+(o?'Копия':'Герой')+' '+c+' 💠</button>';
   h+=o?card(i,b):'<div class="c s4"><div class="e">'+HE[i]+'</div><b>'+u[0]+'</b> '+EL[u[2]][1]+'<br><small>UR · '+URD[u[3]]+'</small><div>'+b+'</div></div>'});
  return h+'</div>'}
-function def(){return{v:3,lvv:1,evu:{ev:[],ev2:[]},af:[0,0,0,0,0],as:0,wb:null,wa:0,dm:0,us:0,pp:0,pb:0,dr:'',pcl:{f:{},p:{}},dt:{d:'',n:{},c:{}},wt:{k:0,n:{},c:{}},tr:0,ks:0,elv:[0,0,0,0,0,0],ur:.5,pl:1,px:0,res:0,sx:{w:0,l:0,cl:0},ec:0,sh:{},bg:0,sr:25,inv:[],sel:0,sc:0,si:0,cash:500,gold:200,gems:1500,tk:5,ch:1,st:1,hs:{2:{lv:1,s:1},6:{lv:1,s:1},10:{lv:1,s:1},14:{lv:1,s:1},18:{lv:1,s:1}},team:[2,6,10,14,18],pity:0,spd:1,ssr:5,vip:10,imul:1,ar:0,it:Date.now()}}
+function def(){return{v:3,lvv:2,evu:{ev:[],ev2:[]},af:[0,0,0,0,0],as:0,wb:null,wa:0,dm:0,us:0,pp:0,pb:0,dr:'',pcl:{f:{},p:{}},dt:{d:'',n:{},c:{}},wt:{k:0,n:{},c:{}},tr:0,ks:0,elv:[0,0,0,0,0,0],ur:.5,pl:1,px:0,res:0,sx:{w:0,l:0,cl:0},ec:0,sh:{},bg:0,sr:25,inv:[],sel:0,sc:0,si:0,cash:500,gold:200,gems:1500,tk:5,ch:1,st:1,hs:{2:{lv:1,s:1},6:{lv:1,s:1},10:{lv:1,s:1},14:{lv:1,s:1},18:{lv:1,s:1}},team:[2,6,10,14,18],pity:0,spd:1,ssr:5,vip:10,imul:1,ar:0,it:Date.now()}}
 /* Проверка и приведение сохранения к рабочему виду (из облака, файла или старой локальной версии).
    Заодно вычищает следы режима создателя: читы из старых сохранений не переносятся. */
 function norm(x){
@@ -422,9 +422,9 @@ function norm(x){
  const o=Object.assign(def(),x),d=def();
  if((x.v||0)<3){o.ssr=5;o.sr=25;o.ur=.5;o.v=3}
  delete o.god;delete o.evf;delete o.wbf;
- /* 1.1.3.1: новая цена уровней. Уже прокачанные уровни героев остаются как были (номер уровня не меняется),
-    а в «lo» запоминаем, сколько уровней куплено по старой цене: при сбросе героя вернётся ровно потраченное. */
- if(!x.lvv){Object.keys(o.hs).forEach(k=>{const h=o.hs[k];if(h&&typeof h=='object')h.lo=Math.max(0,h.lv|0)});o.lvv=1}
+ /* 1.1.3.1: новая шкала уровней. Старый 500-й уровень теперь 125-й, мощь героя при этом не падает.
+    Все герои и резонанс игрока переводятся один раз; метка lvv=2 говорит, что перевод уже сделан. */
+ if(x.lvv!==2){lvConvert(o);o.lvv=2}
  o.imul=1;o.spd=1;o.ssr=d.ssr;o.sr=d.sr;o.ur=d.ur;o.vip=d.vip;
  return o}
 /* Сохранение: локальный кэш аккаунта + отправка в облако (Supabase) с задержкой */
@@ -459,16 +459,53 @@ function stt(i){
 const pw=i=>{const[a,h]=stt(i);return a*3+h/3};
 function tp(){return S.team.filter(i=>S.hs[i]).reduce((s,i)=>s+pw(i),0)}
 /* ═══ 1.1.3.1: ПРОКАЧКА УРОВНЯ ГЕРОЕВ ═══
-   Уровни стали дороже в LV_COST раз, а каждый уровень даёт больше мощи (LV_GAIN вместо прежних 0,5).
+   Раньше у героя было до 500 уровней, каждый давал +50% к базовой мощи.
+   Теперь уровней в 4 раза меньше, но каждый даёт в 4 раза больше мощи: старый 500-й уровень стал 125-м.
+   А копить на тот же уровень мощи нужно в 4 раза дольше (LV_COST).
    Все числа можно менять здесь, в одном месте. */
-const LV_COST=4;     /* во сколько раз дороже стоит каждый новый уровень героя */
-const LV_GAIN=1;     /* прирост мощи за уровень: 1 = +100% от базовой мощи за уровень (раньше было 0,5) */
-/* Старая цена перехода с уровня l на l+1 */
+const LV_MAX=125;    /* максимальный уровень героя (раньше 500) */
+const LV_GAIN=2;     /* прирост мощи за уровень (раньше 0,5): 2 = +200% базовой мощи за уровень */
+const LV_COST=4;     /* во сколько раз дороже набирать ту же мощь, чем раньше */
+const LV_K=4;        /* сколько старых уровней вмещает один новый */
+/* Старая цена перехода с уровня l на l+1 (до 1.1.3.1) */
 const lcOld=l=>Math.floor(10*Math.pow(l,1.6));
-/* Цена перехода героя o с уровня l на l+1: уровни, купленные до обновления (номера ниже o.lo), считаются по старой цене */
-const lcAt=(o,l)=>l<(o.lo|0)?lcOld(l):lcOld(l)*LV_COST;
-const lc=i=>lcAt(S.hs[i],S.hs[i].lv);
-function lvup(i,n){for(let k=0;k<n;k++){const c=lc(i);if(S.cash<c||S.hs[i].lv>=500)break;S.cash-=c;S.hs[i].lv++;tq('l',1)}save();render()}
+/* Новая цена перехода с уровня n на n+1: четыре старых шага, умноженные на LV_COST */
+function lcNew(n){
+  let c=0;
+  for(let j=LV_K*(n-1)+1;j<=LV_K*n;j++)c+=lcOld(j);
+  return c*LV_COST;
+}
+const lc=i=>lcNew(S.hs[i].lv);
+/* Сколько всего стоил героя o подъём до его текущего уровня:
+   o.rf — сумма, уже потраченная по старой системе до перевода (до уровня o.lo), дальше считается по новой цене.
+   Это сумма, которую вернёт сброс героя, поэтому выгоды от перевода не получить и ничего не теряется. */
+function lvSpent(o){
+  let c=o.rf||0;
+  for(let l=Math.max(1,o.lo|0||1);l<o.lv;l++)c+=lcNew(l);
+  return c;
+}
+/* Новая цена резонанса: четыре старых шага × LV_COST (rc — старая цена, она ниже) */
+function rcNew(r){
+  let c=0;
+  for(let j=LV_K*r;j<LV_K*(r+1);j++)c+=rc(j);
+  return c*LV_COST;
+}
+/* Перевод сохранения o со старой шкалы на новую (вызывается один раз из norm) */
+function lvConvert(o){
+  Object.keys(o.hs).forEach(k=>{
+    const h=o.hs[k];
+    if(!h||typeof h!='object')return;
+    const L=Math.max(1,Math.min(500,h.lv|0||1));       /* старый уровень */
+    let paid=0;
+    for(let l=1;l<L;l++)paid+=lcOld(l);                /* сколько реально потрачено на него */
+    const n=Math.max(1,Math.min(LV_MAX,Math.ceil((L-1)/LV_K)+1));    /* новый уровень (округляем вверх: мощь не падает) */
+    h.lv=n;
+    h.lo=n;                                            /* с этого уровня считаем по новой цене */
+    h.rf=paid;                                         /* а за прежние уровни при сбросе вернётся потраченное */
+  });
+  o.res=Math.ceil((o.res||0)/LV_K);                   /* резонанс: один уровень теперь равен четырём прежним */
+}
+function lvup(i,n){for(let k=0;k<n;k++){const c=lc(i);if(S.cash<c||S.hs[i].lv>=LV_MAX)break;S.cash-=c;S.hs[i].lv++;tq('l',1)}save();render()}
 function mu(a,d){if(a<2&&d<2&&a!=d)return 1.5;if(a<2||d<2)return 1;const c=[5,4,3,2],x=c.indexOf(a),y=c.indexOf(d);if((x+1)%4==y)return 1.5;if((y+1)%4==x)return .75;return 1}
 function ir(){const k=Math.pow(1.02,N())*S.imul*(1+.03*AL(2));return[2*k,.5*k]}
 function claim(){const s=Math.min((Date.now()-S.it)/1000,28800),r=ir();S.cash+=s*r[0];S.gold+=s*r[1];S.it=Date.now();gx(20);S.sx.cl++;tq('c',1);msg='Доход получен: +'+fm(s*r[0])+' 💵 +'+fm(s*r[1])+' <i class="cn"></i>';save();render()}
