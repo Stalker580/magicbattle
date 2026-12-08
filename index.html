@@ -989,6 +989,7 @@ const ANS = [1, 1, 1, 2, 2, 3];
 const AMAX  = 20;    /* максимальный уровень аксессуара */
 const AGR   = .06;   /* рост бонусов за каждый уровень (+6% от базового значения) */
 const ACMAX = 300;   /* сколько аксессуаров помещается в хранилище */
+const ACOST = 10;    /* сколько чертежей и сколько осколков ядра нужно на один аксессуар */
 
 /* Камни переплавки: сколько опыта даёт один камень и сколько камней даёт переплавка аксессуара по качеству. */
 const SPX = 6;
@@ -1258,10 +1259,11 @@ function enPlan(x) {
 /* ───────────── Действия кузницы ───────────── */
 const Forge = {
 
-  /* Выковать n аксессуаров из выбранных материалов (сколько хватит). */
+  /* Выковать n аксессуаров из выбранных материалов (сколько хватит).
+     Один аксессуар стоит ACOST чертежей и ACOST осколков ядра. */
   craft(n) {
     const f = FGS();
-    n = Math.min(n, f.bp[Fx.t][Fx.gb], f.cs[Fx.gs]);
+    n = Math.min(n, Math.floor(f.bp[Fx.t][Fx.gb] / ACOST), Math.floor(f.cs[Fx.gs] / ACOST));
     if (n < 1) return;
 
     const room = ACMAX - Object.keys(f.ac).length;
@@ -1276,8 +1278,8 @@ const Forge = {
     const oldLevel = f.lv;
 
     for (let k = 0; k < n; k++) {
-      f.bp[Fx.t][Fx.gb]--;
-      f.cs[Fx.gs]--;
+      f.bp[Fx.t][Fx.gb] -= ACOST;
+      f.cs[Fx.gs] -= ACOST;
 
       const q = rollQ(fqProb(Fx.gb, Fx.gs, f.lv));
       const a = mkAcc(Fx.t, q);
@@ -1484,7 +1486,8 @@ function FGf() {
   const chances = fqProb(gb, gs, f.lv);
   const haveBp = f.bp[Fx.t][gb];
   const haveCs = f.cs[gs];
-  const can = haveBp >= 1 && haveCs >= 1;
+  const canN = Math.min(Math.floor(haveBp / ACOST), Math.floor(haveCs / ACOST));   /* сколько аксессуаров хватит выковать */
+  const can = canN >= 1;
 
   /* кнопки выбора типа, чертежа и осколка */
   const typeBtns = AT.map((a, k) =>
@@ -1503,12 +1506,13 @@ function FGf() {
   h += '<b>Чертёж ' + AT[Fx.t].gen + '</b><div class="f">' + bpBtns + '</div>';
   h += '<b>Осколок ядра</b><div class="f">' + csBtns + '</div>';
   h += '<b>Шанс качества</b><div class="fxp">' + chanceCells + '</div>';
-  h += '<small>Расход: 1 чертёж и 1 осколок ядра. Опыт мастерской: +' + wsx(gb, gs) + '. ' +
+  h += '<small>Один аксессуар: ' + ACOST + ' чертежей и ' + ACOST + ' осколков ядра. Хватает на: <b>' + canN + '</b>. ' +
+       'Опыт мастерской за аксессуар: +' + wsx(gb, gs) + '. ' +
        'Чем выше класс материалов, тем лучше шанс и больше опыта; ' +
        'чем выше уровень мастерской, тем чаще выпадают красные и выше.</small>';
   h += '<div class="row">' +
        '<button class="p" ' + (can ? '' : 'disabled ') + 'onclick="Forge.craft(1)">🔨 Выковать</button>' +
-       '<button ' + (can ? '' : 'disabled ') + 'onclick="Forge.craft(10)">Выковать ×10</button>' +
+       '<button ' + (canN >= 2 ? '' : 'disabled ') + 'onclick="Forge.craft(10)">Выковать ×' + (canN >= 2 ? Math.min(10, canN) : 10) + '</button>' +
        '</div></div>';
 
   h += '<div class="n"><small>Чертежи и осколки ядра падают только в событии «Ярмарка дротиков» ' +
