@@ -159,6 +159,15 @@ details.n summary{cursor:pointer}
 .dtc span{display:block}
 .dtc b{margin-top:.6cqw;font-size:3.6cqw;text-shadow:0 1px 3px #000}
 .dtw.w2 .dtc{opacity:.95}
+/* 1.1.3.4: карточки даров режима «Бездна волн» */
+.abc{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px;text-align:center;background:var(--card);border:2px solid var(--ac);border-radius:10px;font-size:13px}
+.abc[onclick]{cursor:pointer}
+.abc[onclick]:hover{box-shadow:0 0 12px -2px var(--ac)}
+.abc i{font-style:normal;font-size:30px;line-height:1}
+.abc small{color:var(--mu);line-height:1.3}
+.abc em{font-style:normal;font-size:11px;color:var(--ac)}
+.abc.bad{border-color:#c0392b}
+.abc .bd{color:#c0392b;font-weight:600}
 </style></head>
 <body>
 <div class="w" id="gw" hidden><div id="top"></div><main id="main"></main></div>
@@ -222,7 +231,7 @@ const SUPABASE_URL='https://icreauoptaorikkerpob.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_eaJRwnb_6mQRLr3OVg5hXQ_pAB8ciQP';
 
 /* ——— ниже ничего менять не нужно ——— */
-const VERSION='1.1.3.2';   // версия игры: при выпуске обновления увеличивайте номер, у игроков появится кнопка «Обновить»
+const VERSION='1.1.3.4';   // версия игры: при выпуске обновления увеличивайте номер, у игроков появится кнопка «Обновить»
 try{document.getElementById('au-ver').textContent=VERSION}catch(e){}
 const CFG_OK=/^https?:\/\/\S+$/.test(SUPABASE_URL)&&SUPABASE_ANON_KEY.length>20&&!/ВАШ/.test(SUPABASE_URL+SUPABASE_ANON_KEY);
 const keyRole=k=>{try{return JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role}catch(e){return''}};
@@ -287,6 +296,7 @@ function RKH(i){const o=S.hs[i],a=adv(i),up=HQ[i]>=2,m=mnv(o),n=snv(o);
  else if(!a)h+='<br><small>Максимальный ранг достигнут.</small>';
  else{const sp=ssrPick(i,a.ssr);h+='<br><small>'+(a.k=='m'?'🌙 Луна '+(m+1):'☀️ Солнце '+(n+1))+': копии героя '+(o.f||0)+'/'+a.own+' + копии других SSR-героев '+ssrHave(i)+'/'+a.ssr+(sp.length?'<br>Будут потрачены: '+sp.map(j=>HE[j]+' '+HN[j]).join(', '):'')+'</small>'}
  return h+'</div>'}
+/* Опыт профиля. Бонус ускорения ×1,5 теперь даёт только режим «Бездна волн» (см. ABY_XP), а не кнопка. */
 const gx=v=>{S.px+=v*(1+.03*AL(3));while(S.px>=30+6*S.pl){S.px-=30+6*S.pl;S.pl++}};
 const rc=r=>Math.floor(2e5*Math.pow(1+r,1.7)),rok=()=>S.pl>=500&&Object.values(S.hs).filter(o=>o.lv>=LV_MAX).length>=5;
 const ref=x=>{let c=0;for(let l=0;l<x.l;l++)c+=Math.floor(100*Math.pow(1.3,l)*(1+x.t));return c},sv=x=>Math.floor(40*Math.pow(2,x.t)*Math.pow(1.02,N()))+ref(x);
@@ -295,11 +305,21 @@ function er(s){const x=S.hs[S.sel].eq[s];if(x&&ask('e'+s,'Сброс предм�
 function qs(t){let c=0;S.inv=S.inv.filter(x=>{if(x.t==t&&!x.sr){c+=sv(x);return false}return true});S.cash+=c;msg='Продано на '+fm(c)+' 💵';save();render()}
 function gp(){go('pf')}
 function grz(){go('rs')}
-function ru(n){for(let k=0;k<n;k++){const c=rcNew(S.res||0);if(S.cash<c)break;S.cash-=c;S.res=(S.res||0)+1}save();render()}
+function ru(n){if(!(S.ru||rok()))return;for(let k=0;k<n;k++){if((S.res||0)>=resCap())break;const c=rcNew(S.res||0);if(S.cash<c)break;S.cash-=c;S.res=(S.res||0)+1}save();render()}
 function PF(){const x=S.sx,n=Object.keys(S.hs).length,m=Object.values(S.hs).filter(o=>o.lv>=LV_MAX).length;
- return'<p><b>👤 Профиль</b></p>'+ACC()+'<div class="n">Уровень профиля: <b>'+S.pl+'</b><div class="bar"><i style="width:'+Math.min(100,S.px/(30+6*S.pl)*100)+'%"></i></div><small>Опыт '+fm(S.px)+' / '+fm(30+6*S.pl)+' · за бои и получение дохода</small></div><div class="u">VIP: '+S.vip+'<br>Сила отряда: '+fm(tp())+'<br>Героев: '+n+' / '+HN.length+' ('+LV_MAX+' ур.: '+m+')<br>Резонанс: ур. '+(S.res||0)+'<br>Кампания: глава '+S.ch+' — '+S.st+'<br>Хроники: глава '+Math.min(S.sc+1,ST.length)+' из '+ST.length+'<br>Победы: '+x.w+' · поражения: '+x.l+'<br>Получено доходов: '+x.cl+'<br>Побед на арене: '+S.ar+'<br>Снаряжения: '+S.inv.length+'<br>💠 Эхо: '+(S.ec||0)+'</div>'+BAK()}
-function RS(){const m=Object.values(S.hs).filter(o=>o.lv>=LV_MAX).length,ok=S.ru||rok();if(ok)S.ru=1;
- return'<p><b>📡 Резонанс</b> · ур. '+(S.res||0)+'</p><small>Условие: профиль 500 ур. и 5 героев '+LV_MAX+' ур. (сейчас профиль '+S.pl+'/500, героев '+m+'/5). Потолок героя '+LV_MAX+' ур.; дальше он растёт только резонансом: каждый уровень резонанса даёт +1 уровень всем героям.</small>'+(ok?'<div class="row"><button class="p" onclick="ru(1)">+1 · '+fm(rcNew(S.res||0))+' 💵</button><button onclick="ru(10)">+10</button></div>':'<p>🔒 Заблокировано</p>')}
+ return'<p><b>👤 Профиль</b></p>'+ACC()+'<div class="n">Уровень профиля: <b>'+S.pl+'</b><div class="bar"><i style="width:'+Math.min(100,S.px/(30+6*S.pl)*100)+'%"></i></div><small>Опыт '+fm(S.px)+' / '+fm(30+6*S.pl)+' · за бои и получение дохода</small></div><div class="u">VIP: '+S.vip+'<br>Сила отряда: '+fm(tp())+'<br>Героев: '+n+' / '+HN.length+' ('+LV_MAX+' ур.: '+m+')<br>Резонанс: ур. '+(S.res||0)+'<br>Кампания: глава '+S.ch+' — '+S.st+'<br>Хроники: глава '+Math.min(S.sc+1,ST.length)+' из '+ST.length+'<br>Бездна волн: рекорд — волна '+abyS().best+'<br>Победы: '+x.w+' · поражения: '+x.l+'<br>Получено доходов: '+x.cl+'<br>Побед на арене: '+S.ar+'<br>Снаряжения: '+S.inv.length+'<br>💠 Эхо: '+(S.ec||0)+'</div>'+BAK()}
+function RS(){
+  const m=Object.values(S.hs).filter(o=>o.lv>=LV_MAX).length,ok=S.ru||rok();
+  if(ok)S.ru=1;
+  const res=S.res||0,cap=resCap(),can=res<cap;
+  return'<p><b>📡 Резонанс</b> · ур. '+res+'</p>'
+    +'<small>Условие: профиль 500 ур. и 5 героев '+LV_MAX+' ур. (сейчас профиль '+S.pl+'/500, героев '+m+'/5). '
+    +'Потолок героя '+LV_MAX+' ур.; дальше он растёт только резонансом. '
+    +'Резонанс поднимается только вместе с уровнем профиля: профиль 501 ур. — резонанс до 1, профиль 502 ур. — до 2 и так далее. '
+    +'Один уровень резонанса даёт каждому герою мощь '+String(RES_POW).replace('.',',')+' обычных уровней: в '+String(RES_MULT).replace('.',',')+' раза больше обычного уровня и ещё ×'+RES_TEAM+', потому что он поднимает сразу пятерых бойцов отряда.</small>'
+    +(ok?'<div class="n">Сейчас можно поднять резонанс до: <b>'+cap+'</b> (профиль '+S.pl+' − 500)'+(can?'':'<br><small>Чтобы поднять резонанс дальше, повысьте уровень профиля.</small>')+'</div>'
+      +'<div class="row"><button class="p" '+(can?'':'disabled ')+'onclick="ru(1)">+1 · '+fm(rcNew(res))+' 💵</button><button '+(can?'':'disabled ')+'onclick="ru(10)">+10</button></div>'
+      :'<p>🔒 Заблокировано</p>')}
 function gin(){go('inf')}
 function gsc(){go('sc')}
 function ib2(){start('inf')}
@@ -307,6 +327,439 @@ function infw(){tq('i',1);const t=++S.tr,k=Math.pow(1.02,20+3*t),st=Math.floor(1
 function INF(){const t=S.tr+1;let h='<p><b>♾️ Бесконечная битва</b><br><small>Пройдено ярусов: '+S.tr+' · 🔮 Камни стихий: '+fm(S.ks)+'</small></p><button class="p" style="width:100%" onclick="ib2()">Начать ярус '+t+(t%5==0?' (БОСС)':'')+'</button><p><b>Награды ярусов</b></p>';
  for(let j=t+4;j>=t;j--){const k=Math.pow(1.02,20+3*j);h+='<div class="u">Ярус '+j+': 💵 '+fm(40*k)+' <i class="cn"></i> '+fm(10*k)+' 💎 5 🔮 '+Math.floor(10+j*.5)+(j%5==0?' 🎫 5':'')+(j%10==0?' 🎫 10 + снаряжение':'')+(j%25==0?' + 30 осколков SSR':'')+'</div>'}
  return h}
+/* ══════════════════════════════════════════════════════════════════════════
+   1.1.3.4 · РЕЖИМ «БЕЗДНА ВОЛН»
+   ──────────────────────────────────────────────────────────────────────────
+   Бесконечный волновой режим в духе рогалика. Главное свойство режима:
+   за каждую победу в волне опыт профиля начисляется ×1,5 (ABY_XP).
+
+   Как устроен забег:
+   • Волны врагов идут одна за другой. Первая волна чуть слабее вашей главы
+     кампании, каждая следующая сильнее.
+   • Здоровье отряда переносится между волнами. Живые бойцы лечатся на 30%,
+     павшие встают с 25% — отряд не обновляется полностью.
+   • После каждой победы выбирается 1 дар из 3 (после босса — из 5).
+     Дары живут только до конца забега и складываются друг с другом.
+   • «Проклятые» дары очень сильны, но берут плату.
+   • С 3-й волны у врагов появляются особенности. Особенность СЛЕДУЮЩЕЙ
+     волны видна заранее, прямо на экране выбора дара.
+   • Каждая 10-я волна — босс с особой наградой.
+   • Забег кончается, когда падает весь отряд, либо когда игрок уходит сам.
+     Награды и опыт выдаются сразу за каждую волну, поэтому терять
+     при поражении нечего, кроме набранных даров.
+
+   Состояние забега лежит в глобальной переменной AR и НЕ сохраняется в
+   облако (сохраняются только рекорды S.ab и сами награды). Серверные
+   функции не нужны, SQL-файл к этой версии не требуется.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ——— Настройки режима (все числа в одном месте) ——— */
+const ABY_XP=1.5;       // множитель опыта профиля за победу в волне
+const ABY_HEAL=.30;     // доля макс. здоровья, которую живые бойцы лечат между волнами
+const ABY_REVIVE=.25;   // с какой долей здоровья поднимаются павшие между волнами
+const ABY_START=.8;     // первая волна: враги уровня 0,8 × прогресс кампании
+const ABY_STEP=2;       // на сколько «уровней кампании» сильнее каждая следующая волна
+const ABY_BOSS=10;      // каждая N-я волна — босс
+const ABY_OFFER=3;      // даров на выбор (после босса на 2 больше)
+const ABY_REROLL=10;    // цена обновления даров, 💎 (один раз за выбор)
+const ABY_AFX_FROM=3;   // с какой волны у врагов бывают особенности
+
+/* ——— Дары Бездны ———
+   id    — короткий код (ключ в AR.p, где хранится, сколько раз дар взят)
+   em/nm — значок и название, ds — описание для игрока
+   max   — сколько раз дар можно взять за забег (если не задано — без лимита по числу)
+   bad   — «проклятый» дар: даёт много, но с платой
+   st    — функция, которая меняет характеристики СВЕЖЕСОЗДАННОГО бойца; c — сколько раз взят дар
+   av    — дополнительное условие, когда дар вообще можно предложить
+   Остальные эффекты (ауры, феникс, лечение) обрабатываются в abyTick / abyPick. */
+const ABY_PERKS=[
+ /* Усиления характеристик */
+ {id:'atk',em:'⚔️',nm:'Ярость Бездны',ds:'+12% атаки всех бойцов',max:8,
+  st:(u,c)=>{u.a*=1+.12*c}},
+ {id:'hp',em:'❤️',nm:'Каменное сердце',ds:'+15% максимального здоровья',max:8,
+  st:(u,c)=>{u.mx*=1+.15*c}},
+ {id:'dr',em:'🛡️',nm:'Шкура Бездны',ds:'−6% входящего урона',max:6,
+  st:(u,c)=>{u.dr=Math.min(.8,(u.dr||0)+.06*c)}},
+ {id:'crit',em:'🎯',nm:'Глаз бури',ds:'+8% шанс крита и +0,15 к силе крита',max:5,
+  st:(u,c)=>{u.xc=(u.xc||0)+.08*c;u.xm=(u.xm||0)+.15*c}},
+ {id:'dodge',em:'💨',nm:'Тень ветра',ds:'+6% шанс уклониться от удара',max:5,
+  st:(u,c)=>{u.xd=(u.xd||0)+.06*c}},
+ {id:'regen',em:'💚',nm:'Живая вода',ds:'Бойцы лечатся на 1,5% здоровья каждый раунд',max:5,
+  st:(u,c)=>{u.xh=(u.xh||0)+.015*c}},
+ /* Боевые ауры: работают каждый раунд (см. abyTick) */
+ {id:'fire',em:'🔥',nm:'Пепельная аура',ds:'Каждый раунд враги теряют 1,5% своего макс. здоровья',max:6},
+ {id:'thunder',em:'⚡',nm:'Раскат грома',ds:'Каждые 3 раунда молния бьёт всех врагов',max:5},
+ {id:'vamp',em:'🦇',nm:'Жажда крови',ds:'За каждого убитого врага отряд лечится на 3% макс. здоровья',max:5},
+ /* Разовые */
+ {id:'heal',em:'🧪',nm:'Эликсир',ds:'Сразу лечит всех бойцов на 60% здоровья',
+  av:()=>AR.hpr.some(r=>r<.95)},
+ {id:'phoenix',em:'🕊️',nm:'Дыхание феникса',ds:'Заряд: в бою один павший боец воскресает с 50% здоровья (до 3 зарядов)',
+  av:()=>AR.ph<3},
+ /* Проклятые дары */
+ {id:'blood',em:'🩸',nm:'Кровавая сделка',ds:'+35% атаки, но −12% макс. здоровья',max:3,bad:1,
+  st:(u,c)=>{u.a*=1+.35*c;u.mx*=Math.max(.3,1-.12*c)}},
+ {id:'glass',em:'🔮',nm:'Стеклянная пушка',ds:'+60% атаки, но −10% защиты',max:3,bad:1,
+  st:(u,c)=>{u.a*=1+.6*c;u.dr=Math.max(-.5,(u.dr||0)-.1*c)}},
+ {id:'greed',em:'💰',nm:'Золотая лихорадка',ds:'+25% наград за волны, но враги сильнее на 8%',max:4,bad:1}
+];
+
+/* ——— Особенности волн ———
+   fo — функция, меняющая врагов при создании волны; tick — эффект каждый раунд (см. abyTick).
+   У врагов можно включить классовые способности: cl=0 Содействие, 1 Стрелок, 2 Ассасин, 4 Заклинатель. */
+const ABY_AFX=[
+ {id:'rage',em:'😡',nm:'Берсерки',ds:'Атака врагов ×1,3, но здоровье ×0,85',
+  fo:f=>f.forEach(u=>{u.a*=1.3;u.hp*=.85;u.mx*=.85})},
+ {id:'armor',em:'🪨',nm:'Бронированные',ds:'Здоровье врагов ×1,6',
+  fo:f=>f.forEach(u=>{u.hp*=1.6;u.mx*=1.6})},
+ {id:'ghost',em:'👻',nm:'Призраки',ds:'Враги уклоняются от ударов (как Ассасины)',
+  fo:f=>f.forEach(u=>{u.cl=2})},
+ {id:'arch',em:'🏹',nm:'Меткие',ds:'Враги наносят критические удары (как Стрелки)',
+  fo:f=>f.forEach(u=>{u.cl=1})},
+ {id:'priest',em:'✨',nm:'Жрецы',ds:'Двое врагов лечат и усиливают остальных (как Содействие)',
+  fo:f=>{f[0].cl=0;f[1].cl=0}},
+ {id:'warlock',em:'🔮',nm:'Колдуны',ds:'Удары врагов могут дезориентировать бойцов (как Заклинатели)',
+  fo:f=>f.forEach(u=>{u.cl=4})},
+ {id:'regen',em:'💚',nm:'Регенерация',ds:'Враги лечатся на 4% здоровья каждый раунд',tick:1},
+ {id:'wrath',em:'🔥',nm:'Нарастающая ярость',ds:'Атака врагов растёт на 7% каждый раунд',tick:1},
+ {id:'fog',em:'☠️',nm:'Ядовитый туман',ds:'Ваши бойцы теряют 2,5% здоровья каждый раунд',tick:1}
+];
+
+/* Глобальное состояние текущего забега (null — забега нет) */
+let AR=null;
+
+/* ——— Вспомогательные функции ——— */
+
+/* Сколько раз взят дар id в текущем забеге */
+const abyCnt=id=>(AR&&AR.p[id])||0;
+/* Описание дара / особенности по коду */
+/* Запасной «дар»: предлагается, только когда настоящих даров не осталось (всё набрано до максимума),
+   чтобы на очень глубоких волнах выбор никогда не оставался пустым */
+const ABY_CHEST={id:'chest',em:'🎁',nm:'Сундук Бездны',ds:'Сразу: 💵, <i class="cn"></i> и 💎 как за 10 волн подряд'};
+const abyPerk=id=>id=='chest'?ABY_CHEST:ABY_PERKS.find(p=>p.id==id);
+const abyAfx=id=>ABY_AFX.find(a=>a.id==id);
+/* Уровень врагов в волне w (уровень кампании, как аргумент foes) */
+const abyLvl=w=>Math.max(1,Math.floor(N()*ABY_START))+ABY_STEP*(w-1);
+/* Опыт профиля за победу в волне, ДО бонуса артефакта: обычный бой ×1,5 */
+const abyXp=()=>(12+N()*.5)*ABY_XP;
+/* Босс-волна? */
+const abyIsBoss=w=>w%ABY_BOSS==0;
+/* Запись рекордов в сохранении (на случай старых сохранений без неё) */
+function abyS(){if(!S.ab||typeof S.ab!='object')S.ab={best:0,runs:0,waves:0};return S.ab}
+
+/* Можно ли сейчас предложить дар p */
+function abyAvail(p){
+  if(p.max&&abyCnt(p.id)>=p.max)return false;
+  if(p.av&&!p.av())return false;
+  return true;
+}
+
+/* Выбрать n разных даров из доступных, случайно */
+function abyOffer(n){
+  const pool=ABY_PERKS.filter(abyAvail),res=[];
+  while(res.length<n&&pool.length){
+    const k=Math.random()*pool.length|0;
+    res.push(pool.splice(k,1)[0].id);
+  }
+  if(!res.length)res.push(ABY_CHEST.id);   // все дары набраны до максимума
+  return res;
+}
+
+/* Особенность волны w: первые волны без неё, дальше — в двух случаях из трёх, у босса — всегда */
+function abyPickAfx(w){
+  if(w<ABY_AFX_FROM)return null;
+  if(!abyIsBoss(w)&&Math.random()<.33)return null;
+  return ABY_AFX[Math.random()*ABY_AFX.length|0].id;
+}
+
+/* ——— Сборка бойцов и врагов ——— */
+
+/* Свежий отряд: берём бойцов как в обычном бою, применяем все дары забега,
+   потом выставляем здоровье по сохранённой доле AR.hpr (так w6-способности и счётчики не копятся между волнами). */
+function abyBuild(){
+  const A=mkA();
+  A.forEach((u,k)=>{
+    ABY_PERKS.forEach(p=>{const c=abyCnt(p.id);if(c&&p.st)p.st(u,c)});
+    const r=AR.hpr[k]==null?1:AR.hpr[k];
+    u.hp=Math.max(1,u.mx*r);
+  });
+  return A;
+}
+
+/* Враги волны AR.w: обычные 5 врагов (на 5-й, 10-й… уровнях есть элита, на боссе — босс), потом дары-платы и особенность */
+function abyFoes(){
+  const w=AR.w,f=foes(abyLvl(w),abyIsBoss(w));
+  const g=1+.08*abyCnt('greed');       // «Золотая лихорадка» усиливает врагов
+  f.forEach(u=>{u.hp*=g;u.mx*=g;u.a*=g});
+  const fx=abyAfx(AR.afx);
+  if(fx&&fx.fo)fx.fo(f);
+  return f;
+}
+
+/* ——— Ход забега ——— */
+
+/* Новый забег */
+function abyStart(){
+  const t=S.team.filter(i=>S.hs[i]);
+  if(!t.length){msg='Соберите отряд';V='her';return render()}
+  AR={
+    w:1,                         // номер волны, которая идёт или будет
+    cleared:0,                   // сколько волн пройдено
+    hpr:t.map(()=>1),            // доли здоровья бойцов (по порядку отряда)
+    p:{},                        // взятые дары: id → сколько раз
+    ph:0,                        // заряды феникса
+    afx:null,                    // особенность текущей волны
+    nx:null,                     // особенность следующей волны
+    offer:null,                  // предложенные дары (null, пока идёт бой)
+    rr:0,                        // обновление даров уже использовано
+    auto:AR?AR.auto:0,           // авто-выбор даров (переключатель переживает новый забег)
+    over:0,                      // забег закончен
+    tot:{cash:0,gold:0,gems:0,xp:0,drops:0},   // что получено за забег
+    rec:'',                      // текст о новом рекорде
+    rw:''                        // текст награды последней волны
+  };
+  abyWave();
+}
+
+/* Начать бой в волне AR.w. Бой идёт сразу, без кнопки «Начать». */
+function abyWave(){
+  FM=1;                          // множитель врагов обычных режимов не нужен
+  AR.offer=null;
+  AR.rw='';
+  B={
+    mode:'aby',n:abyLvl(AR.w),bs:abyIsBoss(AR.w),
+    run:true,end:0,r:0,auto:false,kd:0,
+    a:abyBuild(),b:abyFoes()
+  };
+  V='bat';
+  render();
+}
+
+/* Победа в волне. Вызывается из rnd0 в момент, когда враги пали. Опыт профиля начисляет сам rnd0 (gx с множителем ABY_XP). */
+function abyWon(){
+  const w=AR.w,boss=abyIsBoss(w),ab=abyS();
+  AR.cleared=w;
+  const k=Math.pow(1.02,N())*(1+.03*AL(2));
+  const gr=1+.25*abyCnt('greed');                         // бонус «Золотой лихорадки»
+  const sm=Math.min(3,1+.05*(w-1))*gr*(AR.afx?1.15:1);    // чем глубже и опаснее волна, тем больше награда (до ×3)
+  const cash=36*k*sm,gold=9*k*sm,gems=Math.round((3+(boss?20:0))*gr);
+  S.cash+=cash;S.gold+=gold;S.gems+=gems;
+  const xp=abyXp()*(1+.03*AL(3));                         // то же, что начислит gx
+  AR.tot.cash+=cash;AR.tot.gold+=gold;AR.tot.gems+=gems;AR.tot.xp+=xp;
+  let rw='💵 '+fm(cash)+' · <i class="cn"></i> '+fm(gold)+' · 💎 '+gems+' · ⭐ опыт профиля +'+fm(xp)+' (×'+String(ABY_XP).replace('.',',')+')';
+  /* награда за босса */
+  if(boss){
+    S.tk+=1;S.as=(S.as||0)+5;
+    B.bd=drop(2);AR.tot.drops++;
+    rw+='<br>👹 Босс повержен: 🎫 1 · 🔹 5 · '+inm(B.bd);
+  }
+  /* рекорд глубины: каждые 5 новых волн рекорда — 💎 */
+  AR.rec='';
+  if(w>ab.best){
+    ab.best=w;
+    if(w%5==0){
+      const g=10*w;S.gems+=g;AR.tot.gems+=g;
+      let s='🏅 Новый рекорд: волна '+w+' · +'+g+' 💎';
+      if(w%10==0){S.tk+=3;s+=' · +3 🎫'}
+      AR.rec=s;
+    }
+  }
+  AR.rw=rw;
+  /* отдых между волнами: живые лечатся, павшие поднимаются; показываем это и на экране боя */
+  B.a.forEach((u,i)=>{
+    const r=u.hp>0?Math.min(1,u.hp/u.mx+ABY_HEAL):ABY_REVIVE;
+    u.hp=u.mx*r;u.dz=0;
+    AR.hpr[i]=r;
+  });
+  /* выбор дара и особенность следующей волны (видна заранее) */
+  AR.offer=abyOffer(boss?ABY_OFFER+2:ABY_OFFER);
+  AR.rr=0;
+  AR.nx=abyPickAfx(w+1);
+  /* авто-режим: сам выберет дар через секунду */
+  if(AR.auto)setTimeout(abyAutoPick,1200);
+}
+
+/* Поражение (весь отряд пал или бой затянулся). Вызывается из rnd0. */
+function abyLost(){
+  if(!AR||AR.over)return;
+  AR.over=1;
+  const ab=abyS();ab.runs++;ab.waves+=AR.cleared;
+  save();
+}
+
+/* Игрок выбрал дар id из предложенных */
+function abyPick(id){
+  if(!AR||AR.over||!AR.offer||!AR.offer.includes(id))return;
+  const p=abyPerk(id);
+  AR.p[id]=(AR.p[id]||0)+1;
+  /* разовые эффекты */
+  if(id=='heal')AR.hpr=AR.hpr.map(r=>Math.min(1,r+.6));
+  if(id=='phoenix')AR.ph++;
+  if(id=='chest'){
+    const k=Math.pow(1.02,N())*(1+.03*AL(2)),cash=360*k,gold=90*k;
+    S.cash+=cash;S.gold+=gold;S.gems+=30;
+    AR.tot.cash+=cash;AR.tot.gold+=gold;AR.tot.gems+=30;
+    save();
+  }
+  AR.w++;
+  AR.afx=AR.nx;AR.nx=null;
+  abyWave();
+}
+
+/* Обновить предложенные дары за 💎 (один раз за выбор) */
+function abyReroll(){
+  if(!AR||AR.over||!AR.offer||AR.rr)return;
+  if(S.gems<ABY_REROLL){msg='Не хватает 💎 для обновления даров';return render()}
+  S.gems-=ABY_REROLL;AR.rr=1;
+  AR.offer=abyOffer(AR.offer.length);
+  save();render();
+}
+
+/* Какой дар выбирает авто-режим: лечение при потерях, дальше по списку приоритетов, проклятые — в последнюю очередь */
+const ABY_PRI=['heal','phoenix','dr','hp','atk','regen','vamp','fire','thunder','crit','dodge','greed','blood','glass'];
+function abyChoose(){
+  const low=AR.hpr.reduce((s,r)=>s+r,0)/AR.hpr.length<.6;
+  const o=AR.offer.slice().sort((a,b)=>{
+    const pa=ABY_PRI.indexOf(a)-(a=='heal'&&low?100:0),pb=ABY_PRI.indexOf(b)-(b=='heal'&&low?100:0);
+    return pa-pb;
+  });
+  return o[0];
+}
+function abyAutoPick(){
+  /* срабатывает, только если игрок всё ещё на экране этого боя и ничего не менялось */
+  if(!AR||!AR.auto||AR.over||!AR.offer||!B||B.mode!='aby'||B.end!=1||V!='bat')return;
+  abyPick(abyChoose());
+}
+function abyAutoToggle(){
+  if(!AR)return;
+  AR.auto=AR.auto?0:1;
+  /* если уже ждём выбор дара — выбрать сразу */
+  if(AR.auto&&AR.offer&&B&&B.end==1)setTimeout(abyAutoPick,300);
+  render();
+}
+
+/* Игрок уходит из Бездны (до или после боя) */
+function abyRetire(){
+  if(AR&&!AR.over){
+    AR.over=1;
+    const ab=abyS();ab.runs++;ab.waves+=AR.cleared;
+    save();
+  }
+  B=null;go('aby');
+}
+
+/* ——— Эффекты каждого раунда (вызывается из rnd0 после раунда) ——— */
+function abyTick(){
+  const A=B.a,C=B.b;
+  const foe=()=>C.filter(u=>u.hp>0),mine=()=>A.filter(u=>u.hp>0);
+  /* 🔥 Пепельная аура: процент от максимума врага */
+  const fire=abyCnt('fire');
+  if(fire)foe().forEach(u=>{u.hp-=u.mx*.015*fire});
+  /* ⚡ Раскат грома: каждый третий раунд, урон от средней атаки живых бойцов */
+  const th=abyCnt('thunder');
+  if(th&&B.r%3==0&&mine().length){
+    const avg=mine().reduce((s,u)=>s+u.a,0)/mine().length;
+    foe().forEach(u=>{u.hp-=avg*.4*th});
+  }
+  /* 🕊️ Феникс: тратит заряд на первого павшего бойца */
+  if(AR.ph>0){
+    const d=A.find(u=>u.hp<=0);
+    if(d){d.hp=d.mx*.5;AR.ph--}
+  }
+  /* 🦇 Жажда крови: лечение за каждого нового убитого врага */
+  const dead=C.filter(u=>u.hp<=0).length,nd=dead-(B.kd||0);
+  B.kd=dead;
+  const vp=abyCnt('vamp');
+  if(vp&&nd>0)mine().forEach(u=>{u.hp=Math.min(u.mx,u.hp+u.mx*.03*vp*nd)});
+  /* Особенности волны, которые действуют каждый раунд */
+  const ax=AR.afx;
+  if(ax=='regen')foe().forEach(u=>{u.hp=Math.min(u.mx,u.hp+u.mx*.04)});
+  if(ax=='wrath')foe().forEach(u=>{u.a*=1.07});
+  if(ax=='fog')mine().forEach(u=>{u.hp-=u.mx*.025});
+}
+
+/* ——— Экран-вестибюль режима ——— */
+function gab(){go('aby')}
+
+function ABY(){
+  const ab=abyS(),t=S.team.filter(i=>S.hs[i]).length;
+  const xpTxt=String(ABY_XP).replace('.',',');
+  let h='<p><b>🌀 Бездна волн</b><br><small>Рекорд: волна '+ab.best+' · забегов: '+ab.runs+' · волн пройдено всего: '+ab.waves+'</small></p>';
+  /* главное свойство режима */
+  h+='<div class="n">⭐ <b>Ускоренный опыт профиля ×'+xpTxt+'</b><br><small>Каждая победа в волне даёт в '+xpTxt+' раза больше опыта профиля, чем такая же победа в других режимах (сейчас +'+fm(abyXp()*(1+.03*AL(3)))+' за волну).</small></div>';
+  /* итог прошлого забега */
+  if(AR&&AR.over)h+='<div class="n">Последний забег: пройдено волн '+AR.cleared+' · 💵 '+fm(AR.tot.cash)+' · 💎 '+AR.tot.gems+' · ⭐ +'+fm(AR.tot.xp)+'<br><small>Дары: '+abyPerksLine()+'</small></div>';
+  h+='<div class="row"><button class="p" '+(t?'':'disabled ')+'onclick="abyStart()">Войти в Бездну</button><button onclick="go(\'team\')">Настроить состав ('+t+'/5)</button></div>';
+  /* правила */
+  h+='<p><b>Как это работает</b></p><div class="u"><small>'
+    +'🌊 Волны врагов идут одна за другой. Первая волна чуть слабее вашей главы кампании, каждая следующая сильнее.<br>'
+    +'🩹 Здоровье не обновляется: между волнами живые бойцы лечатся на '+Math.round(ABY_HEAL*100)+'%, павшие встают с '+Math.round(ABY_REVIVE*100)+'%.<br>'
+    +'🎁 После победы выберите 1 дар из '+ABY_OFFER+' (после босса из '+(ABY_OFFER+2)+'). Дары действуют до конца забега и складываются. Один раз за выбор можно обновить предложение за '+ABY_REROLL+' 💎.<br>'
+    +'😈 Особенности врагов появляются с '+ABY_AFX_FROM+'-й волны. Особенность следующей волны видна заранее, пока вы выбираете дар.<br>'
+    +'👹 Каждая '+ABY_BOSS+'-я волна — босс: +20 💎, 🎫 1, 🔹 5 и снаряжение.<br>'
+    +'🏅 Рекорд глубины: за каждые 5 новых волн рекорда — 💎, за каждые 10 — ещё и 🎫.<br>'
+    +'💾 Награды и опыт выдаются сразу за каждую волну, терять при поражении нечего, кроме набранных даров.<br>'
+    +'🤖 Кнопка «Авто-дары» сама выбирает дар и запускает следующую волну: удобно для фарма опыта.'
+    +'</small></div>';
+  /* справочник даров */
+  h+='<p><b>Дары</b></p><div class="g">'+ABY_PERKS.map(p=>abyCard(p,0)).join('')+'</div>';
+  /* справочник особенностей */
+  h+='<p><b>Особенности волн</b></p>'+ABY_AFX.map(a=>'<div class="u">'+a.em+' <b>'+a.nm+'</b><br><small>'+a.ds+'</small></div>').join('');
+  return h}
+
+/* Карточка дара. cnt — сколько раз уже взят (показывается, когда забег идёт) */
+function abyCard(p,cnt,click){
+  return'<div class="abc'+(p.bad?' bad':'')+'"'+(click?' onclick="'+click+'"':'')+'>'
+    +'<i>'+p.em+'</i><b>'+p.nm+'</b>'
+    +(p.bad?'<small class="bd">проклятый дар</small>':'')
+    +'<small>'+p.ds+'</small>'
+    +(cnt?'<em>уже взят: '+cnt+(p.max?' из '+p.max:'')+'</em>':'')
+    +'</div>'}
+
+/* Строка со взятыми дарами: «⚔️×3 ❤️×2 …» */
+function abyPerksLine(){
+  if(!AR)return'—';
+  const s=ABY_PERKS.filter(p=>AR.p[p.id]).map(p=>p.em+'×'+AR.p[p.id]);
+  return s.length?s.join(' '):'пока нет';
+}
+
+/* ——— Экран боя в режиме Бездны: кнопки и выбор дара под полем боя ——— */
+function ABY_BAT(){
+  if(!AR)return'';
+  const auto='<button class="'+(AR.auto?'on':'')+'" onclick="abyAutoToggle()">🤖 Авто-дары: '+(AR.auto?'вкл':'выкл')+'</button>';
+  /* 1. Бой идёт */
+  if(!B.end){
+    return'<div class="row">'+auto+'<button onclick="abyRetire()">Покинуть Бездну</button></div>'}
+  /* 2. Поражение */
+  if(B.end==-1){
+    return'<div class="n">💀 Отряд пал на волне '+AR.w+'.<br>Пройдено волн: <b>'+AR.cleared+'</b> · получено: 💵 '+fm(AR.tot.cash)+' · 💎 '+AR.tot.gems+' · ⭐ '+fm(AR.tot.xp)
+      +'<br><small>Дары забега: '+abyPerksLine()+'</small></div>'
+      +'<div class="row"><button class="p" onclick="abyStart()">Новый забег</button><button onclick="B=null;go(\'aby\')">В вестибюль</button></div>'+'<div class="row">'+auto+'</div>'}
+  /* 3. Победа: выбор дара */
+  const nx=abyAfx(AR.nx),boss=abyIsBoss(AR.w+1);
+  let h='<div class="n">🏆 Волна '+AR.w+' пройдена!<br><small>'+AR.rw+'</small>'+(AR.rec?'<br><b>'+AR.rec+'</b>':'')+'</div>'
+    +'<div class="n">Следующая волна <b>'+(AR.w+1)+'</b>'+(boss?' · 👹 <b>БОСС</b>':'')+': '
+    +(nx?nx.em+' <b>'+nx.nm+'</b><br><small>'+nx.ds+'</small>':'<small>без особенностей</small>')+'</div>'
+    +'<p><b>Выберите дар</b></p><div class="g">'+AR.offer.map(id=>abyCard(abyPerk(id),abyCnt(id),'abyPick(\''+id+'\')')).join('')+'</div>'
+    +'<div class="row"><button '+(AR.rr?'disabled ':'')+'onclick="abyReroll()">🔄 Другие дары ('+ABY_REROLL+' 💎)</button>'+auto+'</div>'
+    +'<div class="row"><button onclick="abyRetire()">Покинуть Бездну</button></div>'
+    +'<small>Ваши дары: '+abyPerksLine()+'</small>';
+  return h}
+
+/* Заголовок боя Бездны (вызывается из bat(), стоит внутри жирного <b>) */
+function abyHead(){
+  if(!AR)return'Бездна волн';
+  return'Бездна волн · волна '+AR.w+(abyIsBoss(AR.w)?' · 👹 БОСС':'')}
+
+/* Строки под заголовком боя: особенность волны и набранные дары */
+function abyInfo(){
+  if(!AR)return'';
+  const fx=abyAfx(AR.afx);
+  return'<div style="text-align:center"><small>'
+    +(fx?fx.em+' <b>'+fx.nm+'</b>: '+fx.ds:'Особенностей у волны нет')
+    +'<br>Дары: '+abyPerksLine()
+    +(AR.ph?' · 🕊️ зарядов: '+AR.ph:'')
+    +'</small></div>'}
+
 const ec2=l=>Math.floor(10*Math.pow(l+1,1.2));
 function eu2(k){const c=ec2(S.elv[k]);if(S.elv[k]<50&&S.ks>=c){S.ks-=c;S.elv[k]++;save();render()}}
 function SC(){let h='<p><b>🏫 Школа</b><br><small>Камни стихий 🔮 '+fm(S.ks)+' повышают класс стихии: каждый уровень даёт +2,5% к статам всех героев этой стихии (макс. 50).</small></p>';
@@ -414,7 +867,7 @@ function EV(){const on=evOn();let h='<p><b>🎪 Испытание Эха</b><br
  URN.forEach((u,k)=>{const i=60+k,o=S.hs[i],c=3000,b='<button '+(on&&S.ec>=c?'':'disabled ')+'onclick="bu('+i+')">'+(o?'Копия':'Герой')+' '+c+' 💠</button>';
   h+=o?card(i,b):'<div class="c s4"><div class="e">'+HE[i]+'</div><b>'+u[0]+'</b> '+EL[u[2]][1]+'<br><small>UR · '+URD[u[3]]+'</small><div>'+b+'</div></div>'});
  return h+'</div>'}
-function def(){return{v:3,lvv:2,evu:{ev:[],ev2:[]},af:[0,0,0,0,0],as:0,wb:null,wa:0,dm:0,us:0,pp:0,pb:0,dr:'',pcl:{f:{},p:{}},dt:{d:'',n:{},c:{}},wt:{k:0,n:{},c:{}},tr:0,ks:0,elv:[0,0,0,0,0,0],ur:.5,pl:1,px:0,res:0,sx:{w:0,l:0,cl:0},ec:0,sh:{},bg:0,sr:25,inv:[],sel:0,sc:0,si:0,cash:500,gold:200,gems:1500,tk:5,ch:1,st:1,hs:{2:{lv:1,s:1},6:{lv:1,s:1},10:{lv:1,s:1},14:{lv:1,s:1},18:{lv:1,s:1}},team:[2,6,10,14,18],pity:0,spd:1,ssr:5,vip:10,imul:1,ar:0,it:Date.now()}}
+function def(){return{v:3,lvv:2,evu:{ev:[],ev2:[]},af:[0,0,0,0,0],as:0,wb:null,wa:0,dm:0,us:0,pp:0,pb:0,dr:'',pcl:{f:{},p:{}},dt:{d:'',n:{},c:{}},wt:{k:0,n:{},c:{}},tr:0,ks:0,ab:{best:0,runs:0,waves:0},elv:[0,0,0,0,0,0],ur:.5,pl:1,px:0,res:0,sx:{w:0,l:0,cl:0},ec:0,sh:{},bg:0,sr:25,inv:[],sel:0,sc:0,si:0,cash:500,gold:200,gems:1500,tk:5,ch:1,st:1,hs:{2:{lv:1,s:1},6:{lv:1,s:1},10:{lv:1,s:1},14:{lv:1,s:1},18:{lv:1,s:1}},team:[2,6,10,14,18],pity:0,spd:1,ssr:5,vip:10,imul:1,ar:0,it:Date.now()}}
 /* Проверка и приведение сохранения к рабочему виду (из облака, файла или старой локальной версии).
    Заодно вычищает следы режима создателя: читы из старых сохранений не переносятся. */
 function norm(x){
@@ -438,7 +891,7 @@ const N=()=>(S.ch-1)*30+S.st;
    Аксессуары из кузницы добавляют проценты к атаке и здоровью (accSt). */
 function stt(i){
   const o=S.hs[i];
-  const m=(1+LV_GAIN*(o.lv+(S.res||0)-1))*(1+.4*(o.s-1))*rkb(o)*(1+.06*(o.ab?o.ab[1]:0));
+  const m=(1+LV_GAIN*(o.lv+(S.res||0)*RES_POW-1))*(1+.4*(o.s-1))*rkb(o)*(1+.06*(o.ab?o.ab[1]:0));
   const b=RB[rr(i)];
   let am=1,hm=1;
   (o.eq||[]).forEach(x=>{
@@ -466,6 +919,13 @@ const LV_MAX=500;    /* максимальный уровень героя; це
 const LV_GAIN=2;     /* прирост мощи за уровень (раньше 0,5): 2 = +200% базовой мощи за уровень */
 const LV_COST=4;     /* во сколько раз дороже набирать ту же мощь, чем раньше */
 const LV_K=4;        /* сколько старых уровней вмещает один новый */
+/* Резонанс (1.1.3.3): растёт только вместе с уровнем профиля сверх 500 (профиль 501 → резонанс до 1 и т.д.).
+   Один уровень резонанса даёт каждому герою мощь RES_POW обычных уровней:
+   в RES_MULT раз больше обычного уровня и ещё в RES_TEAM раз, потому что поднимает сразу всех пятерых бойцов отряда. */
+const RES_MULT=1.5;
+const RES_TEAM=5;
+const RES_POW=RES_MULT*RES_TEAM;
+const resCap=()=>Math.max(0,(S.pl|0)-500);   /* до какого уровня сейчас можно поднять резонанс */
 /* Старая цена перехода с уровня l на l+1 (до 1.1.3.1) */
 const lcOld=l=>Math.floor(10*Math.pow(l,1.6));
 /* Новая цена перехода с уровня n на n+1: четыре старых шага, умноженные на LV_COST */
@@ -509,7 +969,7 @@ function mu(a,d){if(a<2&&d<2&&a!=d)return 1.5;if(a<2||d<2)return 1;const c=[5,4,
 function ir(){const k=Math.pow(1.02,N())*S.imul*(1+.03*AL(2));return[2*k,.5*k]}
 function claim(){const s=Math.min((Date.now()-S.it)/1000,28800),r=ir();S.cash+=s*r[0];S.gold+=s*r[1];S.it=Date.now();gx(20);S.sx.cl++;tq('c',1);msg='Доход получен: +'+fm(s*r[0])+' 💵 +'+fm(s*r[1])+' <i class="cn"></i>';save();render()}
 function foes(n,boss){const k=Math.pow(1.02,n);return[0,1,2,3,4].map(j=>{const b=boss&&j==4,q=!b&&(boss||n%5<1)&&j==2,m=b?3:q?2:1;return{nm:b?'БОСС':q?'Элита':'Проклятие',em:b?'👹':q?'👿':'👺',e:Math.random()*6|0,hp:250*k*m*(FM||1),mx:250*k*m*(FM||1),a:25*k*(b?1.6:q?1.3:1)}})}
-function start(mode,n0,bs0){mode=mode||'camp';FM=mode=='dem'?3:mode=='ev'?.6:mode=='ev2'?.8:1;if((mode=='ev'||mode=='ev2')&&evN(mode).length>=10){msg=('Лимит событий: 10 боёв в час. Следующий бой через '+Math.ceil((evN(mode)[0]+36e5-Date.now())/6e4)+' мин.');render();return}if((mode=='ev'&&!evOn())||(mode=='ev2'&&!evOn(1))){msg='Событие сейчас не идёт (Пт–Вс, события чередуются по неделям).';render();return}if(mode=='story'&&n0===undefined&&B){n0=B.n;bs0=B.bs}const t=S.team.filter(i=>S.hs[i]);if(!t.length){msg='Соберите отряд';V='her';return render()}
+function start(mode,n0,bs0){mode=mode||'camp';if(mode=='aby'){abyStart();return}FM=mode=='dem'?3:mode=='ev'?.6:mode=='ev2'?.8:1;if((mode=='ev'||mode=='ev2')&&evN(mode).length>=10){msg=('Лимит событий: 10 боёв в час. Следующий бой через '+Math.ceil((evN(mode)[0]+36e5-Date.now())/6e4)+' мин.');render();return}if((mode=='ev'&&!evOn())||(mode=='ev2'&&!evOn(1))){msg='Событие сейчас не идёт (Пт–Вс, события чередуются по неделям).';render();return}if(mode=='story'&&n0===undefined&&B){n0=B.n;bs0=B.bs}const t=S.team.filter(i=>S.hs[i]);if(!t.length){msg='Соберите отряд';V='her';return render()}
  const n=mode=='story'?n0:mode=='dem'?80+8*(S.dm+1):mode=='inf'?20+3*(S.tr+1):mode=='ev'?70:mode=='ev2'?100:mode=='arena'?N()*(.8+Math.random()*.5):N();
  B={mode,n,bs:bs0,run:false,end:0,r:0,auto:mode!='story'&&B?B.auto:false,a:mkA(),b:evMin(mode,foes(n,mode=='story'?bs0:mode=='ev2'||mode=='inf'&&(S.tr+1)%5==0||mode=='dem'&&(S.dm+1)%5==0||mode=='camp'&&S.st%10==0))};V='bat';render()}
 const EVMIN=5e6;
@@ -527,11 +987,12 @@ function rnd0(){const A=B.a,C=B.b;[[A,C],[C,A]].forEach(p=>{const sb=1+CL_BUFF*M
   if(u.k&&B.r%3==2)p[1].forEach(v=>{if(v.hp>0)v.hp-=u.a*(.3+.05*u.k)*mu(u.e,v.e)*sb})})});
  B.r++;A.forEach(u=>{if(u.hp<=0)return;aw3f(u,A,C);if(u.xh)u.hp=Math.min(u.mx,u.hp+u.mx*u.xh);   /* регенерация от аксессуаров */if(u.tr=='h')A.forEach(v=>{if(v.hp>0)v.hp=Math.min(v.mx,v.hp+v.mx*.04)});if(u.tr=='b')C.forEach(v=>{if(v.hp>0)v.hp-=v.mx*.03});if(u.tr=='r'&&!B.rv){const d=A.find(v=>v.hp<=0);if(d){d.hp=d.mx*.5;B.rv=1}}});
  {const ns=Math.min(3,A.filter(v=>v.hp>0&&v.cl==0).length);if(ns)A.forEach(v=>{if(v.hp>0)v.hp=Math.min(v.mx,v.hp+v.mx*CL_HEAL*ns)})}
+ if(B.mode=='aby')abyTick();   /* Бездна волн: дары-ауры и особенности волны */
  if(B.pr)Math.random=B.rr;const wa=A.some(u=>u.hp>0),wb=C.some(u=>u.hp>0);
  if(!wb){B.end=1;evUse(B.mode);const k=Math.pow(1.02,N())*(1+.03*AL(2)),bs=B.mode=='camp'&&S.st%10==0?5:1;
-  if(B.mode=='camp'){S.cash+=30*k*bs;S.gold+=8*k*bs;S.gems+=bs>1?20:2;if(bs>1)S.tk++;S.st++;if(S.st>30){S.st=1;S.ch++}}else if(B.mode=='ev2'){S.ed=(S.ed||0)+10;S.gems+=5}else if(B.mode=='dp'){Party.won()}else if(B.mode=='inf'){infw()}else if(B.mode=='ev'){S.ec=(S.ec||0)+25;S.gems+=5}else if(B.mode=='story'){S.cash+=60*Math.pow(1.02,B.n);S.gems+=10;S.si++}else{S.ar++;S.gems+=15;S.cash+=60*k}
-  gx(12+N()*.5);S.sx.w++;tq('w',1);B.drop=Math.random()<.6?drop():null;save();if(B.auto)setTimeout(()=>{if(V=='bat'&&B&&B.auto)start(B.mode)},1200)}
- else if(!wa||B.r>80){B.end=-1;B.auto=false;S.sx.l++;evUse(B.mode);if(B.mode=='dp')Party.lost()}}
+  if(B.mode=='camp'){S.cash+=30*k*bs;S.gold+=8*k*bs;S.gems+=bs>1?20:2;if(bs>1)S.tk++;S.st++;if(S.st>30){S.st=1;S.ch++}}else if(B.mode=='ev2'){S.ed=(S.ed||0)+10;S.gems+=5}else if(B.mode=='dp'){Party.won()}else if(B.mode=='inf'){infw()}else if(B.mode=='ev'){S.ec=(S.ec||0)+25;S.gems+=5}else if(B.mode=='story'){S.cash+=60*Math.pow(1.02,B.n);S.gems+=10;S.si++}else if(B.mode=='aby'){abyWon()}else{S.ar++;S.gems+=15;S.cash+=60*k}
+  gx(B.mode=='aby'?abyXp():12+N()*.5);S.sx.w++;tq('w',1);B.drop=Math.random()<.6?drop():null;save();if(B.auto)setTimeout(()=>{if(V=='bat'&&B&&B.auto)start(B.mode)},1200)}
+ else if(!wa||B.r>80){B.end=-1;B.auto=false;S.sx.l++;evUse(B.mode);if(B.mode=='dp')Party.lost();if(B.mode=='aby')abyLost()}}
 function pull(n){const res=[];for(let k=0;k<n;k++){if(S.tk>=1)S.tk--;else if(S.gems>=150)S.gems-=150;else break;
  S.pity++;const r=Math.random()*100;let q=r<S.ur?3:r<S.ur+S.ssr?2:r<S.ur+S.ssr+S.sr?1:0;if(S.pity>=200)q=3;if(q==3)S.pity=0;
  const pl=HN.map((x,i)=>i).filter(i=>rr(i)==q),i=pl[Math.random()*pl.length|0];
@@ -647,11 +1108,11 @@ function ACC(){const u=Cloud.user;return'<div class="n">'+avOf()+' <b>'+esc(Clou
 function BAK(){return'<p><b>💾 Резервная копия</b><br><small>Прогресс сохраняется в облаке автоматически. Экспорт и импорт нужны для ручной копии: сохраните текст в файл или вставьте его обратно.</small></p><textarea id="io" rows="3" placeholder="Здесь появится текст сохранения. Для импорта вставьте его сюда."></textarea><div class="row"><button onclick="expo()">Экспорт</button><button onclick="impo()">Импорт</button></div><div class="row"><button onclick="expf()">Скачать файл</button><button onclick="$(\'iof\').click()">Открыть файл…</button></div><input type="file" id="iof" hidden accept=".json,.txt,application/json,text/plain" onchange="impf(this)"><p><button onclick="rst()">Сбросить прогресс</button></p>'}
 function ub(u){return'<div class="u'+(u.hp<=0?' d':'')+'">'+u.em+' '+u.nm+' '+EL[u.e][1]+(u.cl>=0&&CLS[u.cl]?CLS[u.cl][1]:'')+(u.dz?' 💫':'')+' <small style="display:inline">⚔'+fm(u.a)+'</small><div class="bar"><i class="'+(u.nm=='БОСС'||B.b.includes(u)?'r':'')+'" style="width:'+Math.max(0,u.hp/u.mx*100)+'%"></i></div></div>'}
 function bat(){const pa=B.a.reduce((s,u)=>s+u.a*3+u.mx/3,0),pb=B.b.reduce((s,u)=>s+u.a*3+u.mx/3,0);
- return'<div style="text-align:center"><b>'+(B.mode=='camp'?'Глава '+S.ch+' — '+S.st+(S.st%10==0?' · БОСС':''):B.mode=='dp'?'Демоническая схватка · команда · ярус '+B.tier:B.mode=='inf'?'Бесконечная битва · ярус '+(S.tr+(B.end==1?0:1)):B.mode=='ev2'?'Лабиринт Рассвета':B.mode=='ev'?'Испытание Эха':B.mode=='story'?'Хроники · '+ST[R.c][0]:'Арена · победы: '+S.ar)+'</b><br><small>'+fm(pa)+' vs '+fm(pb)+(B.run&&!B.end?' · раунд '+B.r:'')+'</small></div><div class="bf"><div>'+B.a.map(ub).join('')+'</div><div>'+B.b.map(ub).join('')+'</div></div>'
- +(B.end==1?'<div class="n">🏆 Победа!'+(B.drop?' Добыча: '+inm(B.drop):'')+'</div>':B.end==-1?'<div class="n">💀 Поражение — усильте героев.</div>':'')}
+ return'<div style="text-align:center"><b>'+(B.mode=='camp'?'Глава '+S.ch+' — '+S.st+(S.st%10==0?' · БОСС':''):B.mode=='dp'?'Демоническая схватка · команда · ярус '+B.tier:B.mode=='inf'?'Бесконечная битва · ярус '+(S.tr+(B.end==1?0:1)):B.mode=='aby'?abyHead():B.mode=='ev2'?'Лабиринт Рассвета':B.mode=='ev'?'Испытание Эха':B.mode=='story'?'Хроники · '+ST[R.c][0]:'Арена · победы: '+S.ar)+'</b><br><small>'+fm(pa)+' vs '+fm(pb)+(B.run&&!B.end?' · раунд '+B.r:'')+'</small></div>'+(B.mode=='aby'?abyInfo():'')+'<div class="bf"><div>'+B.a.map(ub).join('')+'</div><div>'+B.b.map(ub).join('')+'</div></div>'
+ +(B.mode=='aby'?'':B.end==1?'<div class="n">🏆 Победа!'+(B.drop?' Добыча: '+inm(B.drop):'')+'</div>':B.end==-1?'<div class="n">💀 Поражение — усильте героев.</div>':'')}
 function render(){
  $('top').innerHTML=HUD();
- let h=V!='home'?'<p><button onclick="B=null;go(\''+(V=='forge'?'camp':'home')+'\')">← Назад</button></p>':'';
+ let h=V!='home'?'<p><button onclick="'+(V=='bat'&&B&&B.mode=='aby'?"if(!AR||AR.over||B.end==-1||ask('aby','Выйти из Бездны? Забег закончится, дары пропадут.'))abyRetire()":"B=null;go('"+(V=='forge'?'camp':'home')+"')")+'">← Назад</button></p>':'';
  if(msg){h+='<div class="n">'+msg+'</div>';msg=''}
  if(V=='home'){h+=HOME()}
  else if(V=='her'){h+=SB()+CFB()+'<div class="f"><button class="'+(F<0?'on':'')+'" onclick="F=-1;render()">Все</button>'+EL.map((x,k)=>'<button class="'+(F==k?'on':'')+'" onclick="F='+k+';render()">'+x[1]+'</button>').join('')+'</div><div class="g">'
@@ -659,6 +1120,7 @@ function render(){
  else if(V=='team'){h+='<p><b>Состав: '+S.team.length+'/5</b> <small>(порядок = очередь целей)</small></p>'+SB()+CFB()+'<div class="f"><button class="'+(F<0?'on':'')+'" onclick="F=-1;render()">Все</button>'+EL.map((x,k)=>'<button class="'+(F==k?'on':'')+'" onclick="F='+k+';render()">'+x[1]+'</button>').join('')+'</div><div class="g">'
   +HN.map((x,i)=>i).filter(i=>S.hs[i]&&(F<0||el(i)==F)&&(CF<0||HC[i]==CF)).sort(hso).map(i=>card(i,'<button class="'+(S.team.includes(i)?'p':'')+'" onclick="tg('+i+')">'+(S.team.includes(i)?'✔ В бою':'Выбрать')+'</button>')).join('')+'</div><button class="p" onclick="start(B?B.mode:\'camp\')">Подтвердить</button>'}
  else if(V=='bat'&&B.mode=='dp'){h+=PBAT()}
+ else if(V=='bat'&&B.mode=='aby'){h+='<div id="bf">'+bat()+'</div>'+ABY_BAT()}
  else if(V=='bat'){h+='<div id="bf">'+bat()+'</div>'+(B.mode=='story'&&B.end==1?'<button class="p" style="width:100%" onclick="gr()">Продолжить сюжет ▶</button>':'')+'<div class="row"><button class="p" onclick="B.run=true;render()"'+(B.run&&!B.end?' disabled':'')+'>'+(B.end?'—':'Начать')+'</button><button onclick="start(B.mode)">'+(B.end?'Ещё раз':'Сбросить')+'</button><button class="'+(B.auto?'on':'')+'" onclick="B.auto=!B.auto;if(B.auto)B.run=true;render()">Повтор: '+(B.auto?'вкл':'выкл')+'</button><button onclick="go(\'team\')">Настроить состав</button></div>'}
  else if(V=='sum'){h+='<p>Призыв: 🎫 1 или 💎 150. UR гарантирован каждые 200 попыток (сейчас '+S.pity+'/200). Шанс UR: '+S.ur+'%, SSR: '+S.ssr+'%, SR: '+S.sr+'%. Копии героев повышают звёзды, а у SSR, UR и UR+ дальше — луны и солнца.</p><div class="row"><button class="p" onclick="pull(1)">Призвать ×1</button><button class="p" onclick="pull(10)">Призвать ×10</button></div><div class="g">'+last.map(i=>card(i)).join('')+'</div>'}
  else if(V=='hd')h+=HD();
@@ -669,6 +1131,7 @@ function render(){
  else if(V=='ev')h+=EV();
  else if(V=='pf')h+=PF();
  else if(V=='inf')h+=INF();
+ else if(V=='aby')h+=ABY();
  else if(V=='sc')h+=SC();
  else if(V=='dm')h+=DM();
  else if(V=='ps')h+=PS();
@@ -2456,6 +2919,7 @@ function DART() {
 /* Положение новых кнопок на карте (в процентах) */
 const CAMP_X = 47, CAMP_Y = 50;
 const DART_X = 44, DART_Y = 74;
+const ABY_X = 34, ABY_Y = 48;   // узел режима «Бездна волн» на карте
 
 /* Главное меню: карта с круглыми кнопками, как на макете. x и y — положение в процентах */
 function HOME(){
@@ -2481,6 +2945,7 @@ function HOME(){
   [7,60,'gwb()','🐲','Мировой босс',wb?'идёт!':wbHrs(),wb],
   [27,62,"go('shop')",'🛒','Торговый район'],
   [CAMP_X,CAMP_Y,"go('camp')",'🏕️','Магический лагерь'],
+  [ABY_X,ABY_Y,'gab()','🌀','Бездна волн','×1,5 опыта'],
   [DART_X,DART_Y,'gdt()','🎯','Ярмарка дротиков',dt?'идёт!':'Пн–Чт',dt]];
  return'<div class="scw"><div class="sc">'
   +N.map(n=>'<button class="nd'+(n[6]?' on':'')+'" style="--x:'+n[0]+';--y:'+n[1]+'" onclick="'+n[2]+'"><i>'+n[3]+(n[7]?'<u class="dot"></u>':'')+'</i><span>'+n[4]+(n[5]?'<small>'+n[5]+'</small>':'')+'</span></button>').join('')
@@ -2884,6 +3349,7 @@ function PBAT(){
    Босс появляется дважды в сутки на 20 минут (часы по UTC: 09:00 и 17:00 = 12:00 и 20:00 по Москве).
    Здоровье, удары и места считает сервер (wb_current / wb_hit / wb_claim), здесь только экран и выдача призов. */
 const WBH=[9,17];
+const WB_SHIELD=5*60*1000;   /* первые 5 минут боя босс под щитом: урон копится у игроков, здоровье босса не снимается (то же число в SQL) */
 const WBS={r:null,err:'',busy:0,at:0,off:0,wt:0,hit:0,cl:0,init:0,t0:0,hp:0,cp:0,q:0};
 const wbNow=()=>Date.now()+(WBS.off||0);
 const wbDay=n=>{const d=new Date(n);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())};
@@ -2972,12 +3438,12 @@ function wba(){S.wa=S.wa?0:1;save();render()}
 function wbc(){WBS.cp=0;wbClaim(S.wbl)}
 function WB(){
  const r=WBS.r,b=r&&r.boss,s=wbSlot(),n=wbNow();
- let h='<p><b>🐲 Мировой босс</b><br><small>Один босс на всех игроков. Появляется в '+wbHrs()+' (по вашему времени) на 20 минут. Бейте раз в минуту: удар засчитывает сервер. Чем больше игроков, тем больше у босса здоровья. Места по нанесённому урону: 🥇 большой лутбокс, 🥈 средний, 🥉 малый; остальные участники получают утешительный приз.</small></p>';
+ let h='<p><b>🐲 Мировой босс</b><br><small>Один босс на всех игроков. Появляется в '+wbHrs()+' (по вашему времени) на 20 минут. Первые 5 минут у босса щит: урон копится в вашем счёте, но здоровье босса не снимается; потом удары идут в полную силу. Бейте раз в минуту: удар засчитывает сервер. Каждый следующий босс крепче предыдущего. Места по нанесённому урону: 🥇 большой лутбокс, 🥈 средний, 🥉 малый; остальные участники получают утешительный приз.</small></p>';
  if(WBS.err)h+='<div class="er">'+esc(WBS.err)+'</div>';
  if(!r)return h+'<div class="n">⏳ Загрузка…</div>';
  if(!b)return h+'<div class="n">Босса пока не было. Следующий появится через '+wbLeft(wbNext()-n)+'.</div>';
- const over=wbOver(b),live=!over&&!!s&&s.id===b.id,left=Math.max(0,Math.floor((Date.parse(b.ends_at)-n)/1000)),me=r.me;
- h+='<div class="n"><b>'+esc(b.name)+'</b><br>HP: '+fm(Math.max(0,b.hp))+' / '+fm(b.max_hp)+'<div class="bar"><i class="r" style="width:'+Math.max(0,Math.min(100,b.hp/b.max_hp*100))+'%"></i></div><small>Участников: '+(r.participants|0)+' · '+(live?'осталось '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):b.killed?'повержен!':'время вышло')+'</small></div>';
+ const over=wbOver(b),live=!over&&!!s&&s.id===b.id,left=Math.max(0,Math.floor((Date.parse(b.ends_at)-n)/1000)),me=r.me,sh=live?Math.max(0,Date.parse(b.starts_at)+WB_SHIELD-n):0;   /* sh: сколько мс осталось щиту */
+ h+='<div class="n"><b>'+esc(b.name)+'</b><br>HP: '+fm(Math.max(0,b.hp))+' / '+fm(b.max_hp)+'<div class="bar"><i class="r" style="width:'+Math.max(0,Math.min(100,b.hp/b.max_hp*100))+'%"></i></div>'+(sh>0?'<div class="n" style="margin:6px 0">🛡 <b>Щит: ещё '+wbLeft(sh)+'</b><br><small>Здоровье босса не снимается, ваш урон копится в счёте для мест. Через '+wbLeft(sh)+' щит спадёт и урон пойдёт в здоровье в полную силу.</small></div>':'')+'<small>Участников: '+(r.participants|0)+' · '+(live?'осталось '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):b.killed?'повержен!':'время вышло')+'</small></div>';
  h+=me?'<p>Ваш урон: <b>'+fm(me.damage)+'</b> · место <b>'+(me.rank|0)+'</b> из '+(r.participants|0)+'</p>':'<p><small>Вы ещё не били этого босса.</small></p>';
  if(live){
   const D=wbD(),w=wbWait();
