@@ -231,7 +231,7 @@ const SUPABASE_URL='https://icreauoptaorikkerpob.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_eaJRwnb_6mQRLr3OVg5hXQ_pAB8ciQP';
 
 /* ——— ниже ничего менять не нужно ——— */
-const VERSION='1.1.3.4';   // версия игры: при выпуске обновления увеличивайте номер, у игроков появится кнопка «Обновить»
+const VERSION='1.1.3.5';   // версия игры: при выпуске обновления увеличивайте номер, у игроков появится кнопка «Обновить»
 try{document.getElementById('au-ver').textContent=VERSION}catch(e){}
 const CFG_OK=/^https?:\/\/\S+$/.test(SUPABASE_URL)&&SUPABASE_ANON_KEY.length>20&&!/ВАШ/.test(SUPABASE_URL+SUPABASE_ANON_KEY);
 const keyRole=k=>{try{return JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role}catch(e){return''}};
@@ -324,7 +324,7 @@ function gin(){go('inf')}
 function gsc(){go('sc')}
 function ib2(){start('inf')}
 function infw(){tq('i',1);const t=++S.tr,k=Math.pow(1.02,20+3*t),st=Math.floor(10+t*.5);S.cash+=40*k;S.gold+=10*k;S.gems+=5;S.ks+=st;if(t%5==0)S.tk+=5;if(t%10==0){S.tk+=10;drop(2);S.as=(S.as||0)+15}if(t%25==0){const s=SSR[Math.random()*SSR.length|0];S.sh[s]=(S.sh[s]||0)+30}msg='Ярус '+t+' пройден: +'+fm(40*k)+' 💵, +'+st+' 🔮'+(t%5==0?', +билеты':'')}
-function INF(){const t=S.tr+1;let h='<p><b>♾️ Бесконечная битва</b><br><small>Пройдено ярусов: '+S.tr+' · 🔮 Камни стихий: '+fm(S.ks)+'</small></p><button class="p" style="width:100%" onclick="ib2()">Начать ярус '+t+(t%5==0?' (БОСС)':'')+'</button><p><b>Награды ярусов</b></p>';
+function INF(){const t=S.tr+1;let h='<p><b>♾️ Бесконечная битва</b><br><small>Пройдено ярусов: '+S.tr+' · 🔮 Камни стихий: '+fm(S.ks)+'</small></p>'+INFA()+'<div class="row"><button class="p" onclick="ib2()">Начать ярус '+t+(t%5==0?' (БОСС)':'')+'</button><button class="'+(S.bgi?'on':'')+'" onclick="tbi()">🤖 Автобой: '+(S.bgi?'вкл':'выкл')+'</button></div><p><b>Награды ярусов</b></p>';
  for(let j=t+4;j>=t;j--){const k=Math.pow(1.02,20+3*j);h+='<div class="u">Ярус '+j+': 💵 '+fm(40*k)+' <i class="cn"></i> '+fm(10*k)+' 💎 5 🔮 '+Math.floor(10+j*.5)+(j%5==0?' 🎫 5':'')+(j%10==0?' 🎫 10 + снаряжение':'')+(j%25==0?' + 30 осколков SSR':'')+'</div>'}
  return h}
 /* ══════════════════════════════════════════════════════════════════════════
@@ -760,6 +760,66 @@ function abyInfo(){
     +(AR.ph?' · 🕊️ зарядов: '+AR.ph:'')
     +'</small></div>'}
 
+/* ══════════════════════════════════════════════════════════════════════════
+   1.1.3.5 · АВТОБОЙ В «БЕСКОНЕЧНОЙ БИТВЕ»
+   ──────────────────────────────────────────────────────────────────────────
+   Работает в фоне так же, как «Авто» в кампании: пока игра открыта, следующий
+   ярус проходится сам примерно раз в 2 секунды, награды выдаются как за
+   обычный бой (камни стихий, билеты, снаряжение, осколки, опыт профиля).
+   Если отряд не проходит ярус, автобой сам выключается и сообщает об этом,
+   чтобы не копить впустую поражения. Автобой не мешает ручному бою:
+   пока открыт экран боя, ярусы в фоне не идут.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* Сообщение об остановке автобоя (живёт до перезагрузки, в сохранение не попадает) */
+let bgiNote='';
+
+/* Включить / выключить автобой */
+function tbi(){
+  S.bgi=S.bgi?0:1;
+  bgiNote='';
+  save();
+  render();
+}
+
+/* Блок с описанием автобоя на экране «Бесконечная битва» */
+function INFA(){
+  return'<div class="n">🤖 <b>Автобой</b>: '
+    +(S.bgi
+      ?'включён. Ярусы проходятся сами в фоне, пока игра открыта и вы не в бою (примерно один ярус в 2 секунды).'
+      :'выключен. Когда включён, ярусы проходятся сами в фоне, пока игра открыта.')
+    +'<br><small>Если отряд не пройдёт ярус, автобой остановится сам.</small>'
+    +(bgiNote?'<br><b>'+bgiNote+'</b>':'')
+    +'</div>'}
+
+/* Один фоновый ярус автобоя.
+   Возвращает true, если что-то изменилось (ярус пройден или автобой остановился) — тогда экран стоит перерисовать. */
+function bgInf(){
+  if(!S.bgi)return false;
+  /* без отряда автобою нечего делать */
+  if(!S.team.some(i=>S.hs[i])){
+    S.bgi=0;
+    bgiNote='⛔ Автобой остановлен: соберите отряд.';
+    return true;
+  }
+  /* запоминаем текущий бой и сообщение: фоновый ярус не должен их затирать */
+  const savedB=B,savedMsg=msg;
+  const t=S.tr+1,n=20+3*t;                  // те же правила, что в start('inf')
+  FM=1;
+  B={mode:'inf',n,bs:undefined,run:true,end:0,r:0,auto:0,a:mkA(),b:foes(n,t%5==0)};
+  let g=0;
+  while(!B.end&&g++<100)rnd();              // награды за победу выдаёт сам rnd0 (infw)
+  const won=B.end==1;
+  B=savedB;
+  msg=savedMsg;                             // infw() пишет своё сообщение — в фоне оно не нужно
+  if(!won){
+    S.bgi=0;
+    bgiNote='⛔ Автобой остановлен: отряд не прошёл ярус '+t+'. Усильте героев и включите снова.';
+    save();
+  }
+  return true;
+}
+
 const ec2=l=>Math.floor(10*Math.pow(l+1,1.2));
 function eu2(k){const c=ec2(S.elv[k]);if(S.elv[k]<50&&S.ks>=c){S.ks-=c;S.elv[k]++;save();render()}}
 function SC(){let h='<p><b>🏫 Школа</b><br><small>Камни стихий 🔮 '+fm(S.ks)+' повышают класс стихии: каждый уровень даёт +2,5% к статам всех героев этой стихии (макс. 50).</small></p>';
@@ -867,7 +927,7 @@ function EV(){const on=evOn();let h='<p><b>🎪 Испытание Эха</b><br
  URN.forEach((u,k)=>{const i=60+k,o=S.hs[i],c=3000,b='<button '+(on&&S.ec>=c?'':'disabled ')+'onclick="bu('+i+')">'+(o?'Копия':'Герой')+' '+c+' 💠</button>';
   h+=o?card(i,b):'<div class="c s4"><div class="e">'+HE[i]+'</div><b>'+u[0]+'</b> '+EL[u[2]][1]+'<br><small>UR · '+URD[u[3]]+'</small><div>'+b+'</div></div>'});
  return h+'</div>'}
-function def(){return{v:3,lvv:2,evu:{ev:[],ev2:[]},af:[0,0,0,0,0],as:0,wb:null,wa:0,dm:0,us:0,pp:0,pb:0,dr:'',pcl:{f:{},p:{}},dt:{d:'',n:{},c:{}},wt:{k:0,n:{},c:{}},tr:0,ks:0,ab:{best:0,runs:0,waves:0},elv:[0,0,0,0,0,0],ur:.5,pl:1,px:0,res:0,sx:{w:0,l:0,cl:0},ec:0,sh:{},bg:0,sr:25,inv:[],sel:0,sc:0,si:0,cash:500,gold:200,gems:1500,tk:5,ch:1,st:1,hs:{2:{lv:1,s:1},6:{lv:1,s:1},10:{lv:1,s:1},14:{lv:1,s:1},18:{lv:1,s:1}},team:[2,6,10,14,18],pity:0,spd:1,ssr:5,vip:10,imul:1,ar:0,it:Date.now()}}
+function def(){return{v:3,lvv:2,evu:{ev:[],ev2:[]},af:[0,0,0,0,0],as:0,wb:null,wa:0,dm:0,us:0,pp:0,pb:0,dr:'',pcl:{f:{},p:{}},dt:{d:'',n:{},c:{}},wt:{k:0,n:{},c:{}},tr:0,bgi:0,ks:0,ab:{best:0,runs:0,waves:0},elv:[0,0,0,0,0,0],ur:.5,pl:1,px:0,res:0,sx:{w:0,l:0,cl:0},ec:0,sh:{},bg:0,sr:25,inv:[],sel:0,sc:0,si:0,cash:500,gold:200,gems:1500,tk:5,ch:1,st:1,hs:{2:{lv:1,s:1},6:{lv:1,s:1},10:{lv:1,s:1},14:{lv:1,s:1},18:{lv:1,s:1}},team:[2,6,10,14,18],pity:0,spd:1,ssr:5,vip:10,imul:1,ar:0,it:Date.now()}}
 /* Проверка и приведение сохранения к рабочему виду (из облака, файла или старой локальной версии).
    Заодно вычищает следы режима создателя: читы из старых сохранений не переносятся. */
 function norm(x){
@@ -2939,7 +2999,7 @@ function HOME(){
   [63,73,"go('sum')",'🎴','Вербовка','',0,S.tk>0],
   [62,35,'gdm()','😈','Демоническая схватка'],
   [47,26,'gsc()','🏫','Школа'],
-  [34,31,'gin()','♾️','Бесконечная битва'],
+  [34,31,'gin()','♾️','Бесконечная битва',S.bgi?'авто: вкл':'',S.bgi],
   [17,25,'grz()','📡','Резонанс'],
   [19,43,'gaf()','🏺','Артефакты'],
   [7,60,'gwb()','🐲','Мировой босс',wb?'идёт!':wbHrs(),wb],
@@ -3455,6 +3515,6 @@ function WB(){
  h+='<p><small>Призы: 🥇 💎 500, 🎫 10, эпическое снаряжение и ещё 3 бонуса · 🥈 💎 250, 🎫 5, сверхредкое снаряжение и 2 бонуса · 🥉 💎 120, 🎫 2, редкое снаряжение и бонус.</small></p>';
  return h}
 let q=0,bgA=0;setInterval(()=>{if(!PLAY)return;if(B&&B.run&&!B.end&&V=='bat'){acc+=.1*S.spd;let k=0;while(acc>=.5&&!B.end&&k++<20){acc-=.5;rnd()}if(B.end)render();else $('bf').innerHTML=bat()}
- if(S.bg&&!(B&&B.run&&!B.end)){bgA+=.1*S.spd;if(bgA>=2){bgA=0;bg();if(V=='home')render()}}wbTick();if(V=='wb'&&q%10==0)render();upd();if(++q%50==0)save()},100);
+ if((S.bg||S.bgi)&&!(B&&B.run&&!B.end)){bgA+=.1*S.spd;if(bgA>=2){bgA=0;if(S.bg)bg();const bi=V!='bat'&&bgInf();if(V=='home'||(V=='inf'&&bi))render()}}wbTick();if(V=='wb'&&q%10==0)render();upd();if(++q%50==0)save()},100);
 Auth.init();
 </script></body></html>
