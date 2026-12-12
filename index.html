@@ -231,7 +231,7 @@ const SUPABASE_URL='https://icreauoptaorikkerpob.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_eaJRwnb_6mQRLr3OVg5hXQ_pAB8ciQP';
 
 /* ——— ниже ничего менять не нужно ——— */
-const VERSION='1.1.3.5';   // версия игры: при выпуске обновления увеличивайте номер, у игроков появится кнопка «Обновить»
+const VERSION='1.1.3.6';   // версия игры: при выпуске обновления увеличивайте номер, у игроков появится кнопка «Обновить»
 try{document.getElementById('au-ver').textContent=VERSION}catch(e){}
 const CFG_OK=/^https?:\/\/\S+$/.test(SUPABASE_URL)&&SUPABASE_ANON_KEY.length>20&&!/ВАШ/.test(SUPABASE_URL+SUPABASE_ANON_KEY);
 const keyRole=k=>{try{return JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role}catch(e){return''}};
@@ -938,6 +938,8 @@ function norm(x){
  /* 1.1.3.1: новая шкала уровней. Старый 500-й уровень теперь около 125-го, мощь героя при этом не падает; дальше прокачка идёт до 500.
     Все герои и резонанс игрока переводятся один раз; метка lvv=2 говорит, что перевод уже сделан. */
  if(x.lvv!==2){lvConvert(o);o.lvv=2}
+ /* 1.1.3.6: чиним зависшие Хроники — позиция чтения не может выходить за пределы глав */
+ chFixSave(o);
  o.imul=1;o.spd=1;o.ssr=d.ssr;o.sr=d.sr;o.ur=d.ur;o.vip=d.vip;
  return o}
 /* Сохранение: локальный кэш аккаунта + отправка в облако (Supabase) с задержкой */
@@ -1027,11 +1029,56 @@ function lvConvert(o){
 function lvup(i,n){for(let k=0;k<n;k++){const c=lc(i);if(S.cash<c||S.hs[i].lv>=LV_MAX)break;S.cash-=c;S.hs[i].lv++;tq('l',1)}save();render()}
 function mu(a,d){if(a<2&&d<2&&a!=d)return 1.5;if(a<2||d<2)return 1;const c=[5,4,3,2],x=c.indexOf(a),y=c.indexOf(d);if((x+1)%4==y)return 1.5;if((y+1)%4==x)return .75;return 1}
 function ir(){const k=Math.pow(1.02,N())*S.imul*(1+.03*AL(2));return[2*k,.5*k]}
-function claim(){const s=Math.min((Date.now()-S.it)/1000,28800),r=ir();S.cash+=s*r[0];S.gold+=s*r[1];S.it=Date.now();gx(20);S.sx.cl++;tq('c',1);msg='Доход получен: +'+fm(s*r[0])+' 💵 +'+fm(s*r[1])+' <i class="cn"></i>';save();render()}
+/* ═══════════════════════════════════════════════════════════════════════════
+   1.1.3.6 · Автодоход копится до 7 суток (раньше предел был 8 часов)
+   ═══════════════════════════════════════════════════════════════════════════ */
+const IDLE_CAP_SEC=7*24*60*60;           /* 604800 секунд = 7 суток */
+
+/* Сколько секунд дохода накоплено сейчас: не меньше 0 и не больше предела */
+function idleSec(){
+ const sec=(Date.now()-S.it)/1000;
+ if(!isFinite(sec)||sec<0)return 0;      /* часы переведены назад или в сохранении мусор */
+ return Math.min(sec,IDLE_CAP_SEC);
+}
+
+/* Таймер на кнопке «Доход»: «ЧЧ:ММ:СС», а если накопилось больше суток — «Nд ЧЧ:ММ:СС» */
+function idleClock(sec){
+ const total=Math.floor(sec);
+ const days=Math.floor(total/86400);
+ const hh=String(Math.floor(total%86400/3600)).padStart(2,'0');
+ const mm=String(Math.floor(total%3600/60)).padStart(2,'0');
+ const ss=String(total%60).padStart(2,'0');
+ return(days>0?days+'д ':'')+hh+':'+mm+':'+ss;
+}
+
+/* Время словами для сообщений: «2 д 5 ч 13 мин», «45 мин» */
+function idleWords(sec){
+ const total=Math.floor(sec/60);          /* всего минут */
+ const days=Math.floor(total/1440);
+ const hours=Math.floor(total%1440/60);
+ const mins=total%60;
+ const parts=[];
+ if(days>0)parts.push(days+' д');
+ if(hours>0)parts.push(hours+' ч');
+ if(mins>0||!parts.length)parts.push(mins+' мин');
+ return parts.join(' ');
+}
+
+function claim(){const s=idleSec(),r=ir();S.cash+=s*r[0];S.gold+=s*r[1];S.it=Date.now();gx(20);S.sx.cl++;tq('c',1);msg='Доход получен: +'+fm(s*r[0])+' 💵 +'+fm(s*r[1])+' <i class="cn"></i>';save();render()}
 function foes(n,boss){const k=Math.pow(1.02,n);return[0,1,2,3,4].map(j=>{const b=boss&&j==4,q=!b&&(boss||n%5<1)&&j==2,m=b?3:q?2:1;return{nm:b?'БОСС':q?'Элита':'Проклятие',em:b?'👹':q?'👿':'👺',e:Math.random()*6|0,hp:250*k*m*(FM||1),mx:250*k*m*(FM||1),a:25*k*(b?1.6:q?1.3:1)}})}
-function start(mode,n0,bs0){mode=mode||'camp';if(mode=='aby'){abyStart();return}FM=mode=='dem'?3:mode=='ev'?.6:mode=='ev2'?.8:1;if((mode=='ev'||mode=='ev2')&&evN(mode).length>=10){msg=('Лимит событий: 10 боёв в час. Следующий бой через '+Math.ceil((evN(mode)[0]+36e5-Date.now())/6e4)+' мин.');render();return}if((mode=='ev'&&!evOn())||(mode=='ev2'&&!evOn(1))){msg='Событие сейчас не идёт (Пт–Вс, события чередуются по неделям).';render();return}if(mode=='story'&&n0===undefined&&B){n0=B.n;bs0=B.bs}const t=S.team.filter(i=>S.hs[i]);if(!t.length){msg='Соберите отряд';V='her';return render()}
+function start(mode,n0,bs0){mode=mode||'camp';if(mode=='aby'){abyStart();return}FM=mode=='dem'?3:mode=='ev'?.6:mode=='ev2'?.8:1;if((mode=='ev'||mode=='ev2')&&evN(mode).length>=10){msg=('Лимит событий: 10 боёв в час. Следующий бой через '+Math.ceil((evN(mode)[0]+36e5-Date.now())/6e4)+' мин.');render();return}if((mode=='ev'&&!evOn())||(mode=='ev2'&&!evOn(1))){msg='Событие сейчас не идёт (Пт–Вс, события чередуются по неделям).';render();return}
+ /* бой сюжета: запоминаем, на какой строке какой главы он идёт; при повторе («Ещё раз») берём это из прошлого боя */
+ let stCh,stLine;
+ if(mode=='story'){
+  if(n0===undefined&&B){
+   n0=B.n;bs0=B.bs;stCh=B.sch;stLine=B.sln;
+  }else if(R){
+   stCh=R.c;stLine=R.i;
+  }
+ }
+ const t=S.team.filter(i=>S.hs[i]);if(!t.length){msg='Соберите отряд';V='her';return render()}
  const n=mode=='story'?n0:mode=='dem'?80+8*(S.dm+1):mode=='inf'?20+3*(S.tr+1):mode=='ev'?70:mode=='ev2'?100:mode=='arena'?N()*(.8+Math.random()*.5):N();
- B={mode,n,bs:bs0,run:false,end:0,r:0,auto:mode!='story'&&B?B.auto:false,a:mkA(),b:evMin(mode,foes(n,mode=='story'?bs0:mode=='ev2'||mode=='inf'&&(S.tr+1)%5==0||mode=='dem'&&(S.dm+1)%5==0||mode=='camp'&&S.st%10==0))};V='bat';render()}
+ B={mode,n,bs:bs0,sch:stCh,sln:stLine,run:false,end:0,r:0,auto:mode!='story'&&B?B.auto:false,a:mkA(),b:evMin(mode,foes(n,mode=='story'?bs0:mode=='ev2'||mode=='inf'&&(S.tr+1)%5==0||mode=='dem'&&(S.dm+1)%5==0||mode=='camp'&&S.st%10==0))};V='bat';render()}
 const EVMIN=5e6;
 function evMin(mode,f){if(mode!='ev'&&mode!='ev2')return f;const p=f.reduce((s,u)=>s+u.a*3+u.mx/3,0);if(p<EVMIN){const k=EVMIN*1.000001/p;f.forEach(u=>{u.a*=k;u.hp*=k;u.mx*=k})}return f}
 /* Командный бой (B.pr): весь расчёт раунда идёт на общем зерне случайных чисел, поэтому у всех участников он одинаков;
@@ -1050,7 +1097,7 @@ function rnd0(){const A=B.a,C=B.b;[[A,C],[C,A]].forEach(p=>{const sb=1+CL_BUFF*M
  if(B.mode=='aby')abyTick();   /* Бездна волн: дары-ауры и особенности волны */
  if(B.pr)Math.random=B.rr;const wa=A.some(u=>u.hp>0),wb=C.some(u=>u.hp>0);
  if(!wb){B.end=1;evUse(B.mode);const k=Math.pow(1.02,N())*(1+.03*AL(2)),bs=B.mode=='camp'&&S.st%10==0?5:1;
-  if(B.mode=='camp'){S.cash+=30*k*bs;S.gold+=8*k*bs;S.gems+=bs>1?20:2;if(bs>1)S.tk++;S.st++;if(S.st>30){S.st=1;S.ch++}}else if(B.mode=='ev2'){S.ed=(S.ed||0)+10;S.gems+=5}else if(B.mode=='dp'){Party.won()}else if(B.mode=='inf'){infw()}else if(B.mode=='ev'){S.ec=(S.ec||0)+25;S.gems+=5}else if(B.mode=='story'){S.cash+=60*Math.pow(1.02,B.n);S.gems+=10;S.si++}else if(B.mode=='aby'){abyWon()}else{S.ar++;S.gems+=15;S.cash+=60*k}
+  if(B.mode=='camp'){S.cash+=30*k*bs;S.gold+=8*k*bs;S.gems+=bs>1?20:2;if(bs>1)S.tk++;S.st++;if(S.st>30){S.st=1;S.ch++}}else if(B.mode=='ev2'){S.ed=(S.ed||0)+10;S.gems+=5}else if(B.mode=='dp'){Party.won()}else if(B.mode=='inf'){infw()}else if(B.mode=='ev'){S.ec=(S.ec||0)+25;S.gems+=5}else if(B.mode=='story'){S.cash+=60*Math.pow(1.02,B.n);S.gems+=10;storyWon()}else if(B.mode=='aby'){abyWon()}else{S.ar++;S.gems+=15;S.cash+=60*k}
   gx(B.mode=='aby'?abyXp():12+N()*.5);S.sx.w++;tq('w',1);B.drop=Math.random()<.6?drop():null;save();if(B.auto)setTimeout(()=>{if(V=='bat'&&B&&B.auto)start(B.mode)},1200)}
  else if(!wa||B.r>80){B.end=-1;B.auto=false;S.sx.l++;evUse(B.mode);if(B.mode=='dp')Party.lost();if(B.mode=='aby')abyLost()}}
 function pull(n){const res=[];for(let k=0;k<n;k++){if(S.tk>=1)S.tk--;else if(S.gems>=150)S.gems-=150;else break;
@@ -1063,13 +1110,106 @@ function card(i,x){const o=S.hs[i];if(!o)return'<div class="c x"><div class="e">
  return'<div class="c s'+rr(i)+'" style="border-bottom-width:5px"><div class="e" style="display:block">'+(o.aw?'🌟':'')+HE[i]+'</div><b>'+HN[i]+(o.aw?' 🔆'+o.aw:'')+'</b> '+EL[el(i)][1]+CLS[HC[i]][1]+'<br><small>'+RN[rr(i)]+' · '+rkS(o)+' · ур. '+o.lv+(S.res?'+'+S.res:'')+'<br>⚔ '+fm(a)+' ❤ '+fm(h)+'<br>Сила '+fm(pw(i))+' · копии '+(o.f||0)+cpn(i)+'</small>'+(x?'<div>'+x+'</div>':'')+'</div>'}
 function go(v){V=v;pick=false;render()}
 let R=null;
-function gs(){go('story')}
-function bt(n,b){start('story',n,b)}
-function gr(){R.i=S.si;go('read')}
-function rd(k){R={c:k,i:k==S.sc?S.si:0,rp:k<S.sc};go('read')}
-function nx(){const c=ST[R.c];R.i++;if(R.rp)while(R.i<c[1].length&&typeof c[1][R.i][0]=='number')R.i++;
- if(R.i>=c[1].length){R.end=1;if(!R.rp){const w=c[2];S.gems+=w.g;drop();const i=-1;if(i>=0){if(S.hs[i]){if(S.hs[i].s<5)S.hs[i].s++}else S.hs[i]={lv:1,s:1}}S.sc++;S.si=0}}
- else if(!R.rp)S.si=R.i;save();render()}
+/* ═══════════════════════════════════════════════════════════════════════════
+   Хроники Печати: чтение глав и бои сюжета (исправлено в 1.1.3.6)
+   ───────────────────────────────────────────────────────────────────────────
+   S.sc — номер текущей главы, S.si — номер строки в ней, до которой дошёл игрок.
+   Строка главы — это либо реплика, либо бой вида [сила врагов, босс].
+
+   Что было не так:
+   1) каждая победа в бою сюжета делала S.si++, в том числе повторные («Ещё раз»,
+      «Повтор»). Позиция уходила за последнюю строку главы, экран чтения падал
+      с ошибкой, и главу нельзя было ни открыть, ни закончить (глава 8);
+   2) если бой — последняя строка главы (с главы 37 таких много), то после победы
+      позиция сразу равнялась длине главы, и экран чтения падал точно так же.
+
+   Как сделано теперь:
+   • победа двигает сюжет только в том бою, на котором игрок стоит (storyWon);
+   • позиция «за концом главы» считается завершением главы (chCheckEnd);
+   • сохранения, в которых глава уже зависла, чинятся при загрузке (chFixSave).
+   ═══════════════════════════════════════════════════════════════════════════ */
+function gs(){
+ go('story');
+}
+
+function bt(n,b){
+ start('story',n,b);
+}
+
+/* Глава дочитана: награда выдаётся один раз, затем открывается следующая глава */
+function chFinish(){
+ if(!R||R.end)return;                    /* уже завершена: второй раз ничего не выдаём */
+ R.end=1;
+ if(R.rp||R.c!==S.sc)return;             /* перечитывание старой главы награды не даёт */
+ const reward=ST[R.c][2];
+ S.gems+=reward.g;
+ drop();
+ S.sc++;
+ S.si=0;
+ save();
+}
+
+/* Если позиция чтения ушла за последнюю строку главы, считаем главу дочитанной */
+function chCheckEnd(){
+ if(!R||R.end)return;
+ if(R.i>=ST[R.c][1].length)chFinish();
+}
+
+/* Победа в бою сюжета. Сюжет сдвигается, только если это тот самый бой, на котором игрок стоит сейчас.
+   Повторные победы («Ещё раз», «Повтор») позицию больше не трогают. */
+function storyWon(){
+ if(B.sch===S.sc&&B.sln===S.si)S.si++;
+}
+
+/* Кнопка «Продолжить сюжет ▶» после боя */
+function gr(){
+ R.i=S.si;
+ chCheckEnd();
+ save();
+ go('read');
+}
+
+/* Открыть главу k из списка глав */
+function rd(k){
+ R={c:k,i:(k==S.sc?S.si:0),rp:(k<S.sc)};
+ chCheckEnd();
+ go('read');
+}
+
+/* Кнопка «Дальше ▶» */
+function nx(){
+ if(!R||R.end)return;
+ const lines=ST[R.c][1];
+ R.i++;
+ if(R.rp){
+  /* при перечитывании главы бои пропускаются */
+  while(R.i<lines.length&&typeof lines[R.i][0]=='number')R.i++;
+ }
+ if(R.i>=lines.length){
+  chFinish();
+ }else if(!R.rp){
+  S.si=R.i;
+ }
+ save();
+ render();
+}
+
+/* Приводит позицию в Хрониках к допустимой. Так оживают сохранения, в которых глава уже «зависла»
+   (позиция ушла за её конец): такая глава при следующем открытии будет засчитана как пройденная. */
+function chFixSave(o){
+ let sc=Math.floor(Number(o.sc));
+ let si=Math.floor(Number(o.si));
+ if(!isFinite(sc)||sc<0)sc=0;
+ if(!isFinite(si)||si<0)si=0;
+ if(sc>=ST.length){
+  sc=ST.length;                          /* все главы пройдены */
+  si=0;
+ }else if(si>ST[sc][1].length){
+  si=ST[sc][1].length;
+ }
+ o.sc=sc;
+ o.si=si;
+}
 const ST=[
 ['Пролог: Трещина в Печати',[['','📜','Ночь над Академией Шести Стихий. Над главными воротами гаснет сияние Печати.'],['Айрис','👼','Просыпайся, новичок. Печать треснула, а Проклятия уже у ворот.'],['Вы','🎓','Печать? Я думал, это легенда для первокурсников.'],['Айрис','👼','Легенды не бьют по стенам так, что дрожит пол. Держись рядом и не геройствуй.'],[2,0],['Айрис','👼','Неплохо для первого боя. Но это были лишь разведчики.'],['Айрис','👼','Печать держали шесть Хранителей. Пятеро на местах, а шестой исчез три года назад.'],['Вы','🎓','Кто он?'],['Айрис','👼','Некрос. Запомни это имя, оно ещё прозвучит.']],{g:100,h:'Айрис'}],
 ['Тень в Библиотеке',[['','📜','Следы Проклятий ведут в запретную часть Библиотеки.'],['Морвен','😈','Ещё один первокурсник с мечтой о подвигах. Прочь с дороги.'],['Вы','🎓','На этих книгах следы Бездны. Их трогали не вы.'],['Морвен','😈','Умно. Я иду по тому же следу. Хочешь мне помешать, будем драться.'],[8,0],['Морвен','😈','Сильный удар. Ладно, идём вместе, но не думай, что ты мне нравишься.'],['','📜','В тайном дневнике нашлась запись: «Печать не стена, а замок. Ключ у того, кто её создал».'],['Айрис','👼','Значит, Некрос знал, как её открыть. Нужно найти остальных Хранителей.']],{g:150,h:'Морвен'}],
@@ -1181,7 +1321,7 @@ function render(){
   +HN.map((x,i)=>i).filter(i=>S.hs[i]&&(F<0||el(i)==F)&&(CF<0||HC[i]==CF)).sort(hso).map(i=>card(i,'<button class="'+(S.team.includes(i)?'p':'')+'" onclick="tg('+i+')">'+(S.team.includes(i)?'✔ В бою':'Выбрать')+'</button>')).join('')+'</div><button class="p" onclick="start(B?B.mode:\'camp\')">Подтвердить</button>'}
  else if(V=='bat'&&B.mode=='dp'){h+=PBAT()}
  else if(V=='bat'&&B.mode=='aby'){h+='<div id="bf">'+bat()+'</div>'+ABY_BAT()}
- else if(V=='bat'){h+='<div id="bf">'+bat()+'</div>'+(B.mode=='story'&&B.end==1?'<button class="p" style="width:100%" onclick="gr()">Продолжить сюжет ▶</button>':'')+'<div class="row"><button class="p" onclick="B.run=true;render()"'+(B.run&&!B.end?' disabled':'')+'>'+(B.end?'—':'Начать')+'</button><button onclick="start(B.mode)">'+(B.end?'Ещё раз':'Сбросить')+'</button><button class="'+(B.auto?'on':'')+'" onclick="B.auto=!B.auto;if(B.auto)B.run=true;render()">Повтор: '+(B.auto?'вкл':'выкл')+'</button><button onclick="go(\'team\')">Настроить состав</button></div>'}
+ else if(V=='bat'){h+='<div id="bf">'+bat()+'</div>'+(B.mode=='story'&&B.end==1?'<button class="p" style="width:100%" onclick="gr()">Продолжить сюжет ▶</button>':'')+'<div class="row"><button class="p" onclick="B.run=true;render()"'+(B.run&&!B.end?' disabled':'')+'>'+(B.end?'—':'Начать')+'</button><button onclick="start(B.mode)">'+(B.end?'Ещё раз':'Сбросить')+'</button>'+(B.mode=='story'?'':'<button class="'+(B.auto?'on':'')+'" onclick="B.auto=!B.auto;if(B.auto)B.run=true;render()">Повтор: '+(B.auto?'вкл':'выкл')+'</button>')+'<button onclick="go(\'team\')">Настроить состав</button></div>'}
  else if(V=='sum'){h+='<p>Призыв: 🎫 1 или 💎 150. UR гарантирован каждые 200 попыток (сейчас '+S.pity+'/200). Шанс UR: '+S.ur+'%, SSR: '+S.ssr+'%, SR: '+S.sr+'%. Копии героев повышают звёзды, а у SSR, UR и UR+ дальше — луны и солнца.</p><div class="row"><button class="p" onclick="pull(1)">Призвать ×1</button><button class="p" onclick="pull(10)">Призвать ×10</button></div><div class="g">'+last.map(i=>card(i)).join('')+'</div>'}
  else if(V=='hd')h+=HD();
  else if(V=='camp')h+=CAMP();
@@ -1202,14 +1342,14 @@ function render(){
  else if(V=='chat')h+=CHAT();
  else if(V=='top')h+=TOP();
  else if(V=='story'){h+='<p><b>📖 Хроники Печати</b><br><small>Глава '+Math.min(S.sc+1,ST.length)+' из '+ST.length+'</small></p>'+ST.map((c,k)=>k<=S.sc?'<button style="width:100%;margin:4px 0;text-align:left" class="'+(k==S.sc?'p':'')+'" onclick="rd('+k+')">'+(k<S.sc?'✔ ':'▶ ')+c[0]+'</button>':'<button style="width:100%;margin:4px 0;text-align:left" disabled>🔒 Глава '+(k+1)+'</button>').join('')+(S.sc>=ST.length?'<div class="n">Первая книга пройдена. Новые главы появятся позже.</div>':'')}
- else if(V=='read'){const c=ST[R.c],l=c[1][R.i];h+='<small>'+c[0]+'</small>';
+ else if(V=='read'){chCheckEnd();const c=ST[R.c],l=c[1][R.i];h+='<small>'+c[0]+'</small>';
  if(R.end)h+='<div class="n"><b>Глава завершена!</b><br>'+(R.rp?'Вы перечитали главу.':'Награда: 💎 '+c[2].g+' и снаряжение')+'</div><button class="p" onclick="gs()">К главам</button>';
  else if(typeof l[0]=='number')h+='<div class="n" style="text-align:center"><div style="font-size:48px">⚔️</div><b>Путь преграждают Проклятия</b><br><small>Соберите сильный отряд</small></div><button class="p" style="width:100%" onclick="bt('+l[0]+','+l[1]+')">В бой</button>';
  else h+='<div class="n" style="min-height:140px"><div style="font-size:48px">'+l[1]+'</div><b>'+l[0]+'</b><p style="font-size:17px">'+l[2]+'</p></div><button class="p" style="width:100%" onclick="nx()">Дальше ▶</button><small>Шаг '+(R.i+1)+' из '+c[1].length+'</small>'}
  else if(V=='shop'){const r=ir();h+='<div class="row"><button onclick="if(S.gems>=50){S.gems-=50;S.gold+='+r[1]*1200+';save();render()}">💎 50 → <i class="cn"></i> '+fm(r[1]*1200)+'</button><button onclick="if(S.gold>=200){S.gold-=200;S.cash+='+r[0]*600+';save();render()}"><i class="cn"></i> 200 → 💵 '+fm(r[0]*600)+'</button><button onclick="if(S.gems>=150){S.gems-=150;S.tk++;save();render()}">💎 150 → 🎫 1</button><button onclick="buy(0)"><i class="cn"></i> 800 → снаряжение</button><button onclick="buy(1)">💎 300 → снаряжение (от редкого)</button></div><p><b>Осколки SSR</b> <small>60 шт. = 1 копия героя. 💎 25 за осколок.</small></p>'+SSR.map(i=>'<div class="u">'+HE[i]+' '+HN[i]+' · '+(S.sh[i]||0)+'/60 <button onclick="bs('+i+',1)">+1</button> <button onclick="bs('+i+',10)">+10</button></div>').join('')}
  $('main').innerHTML=h;$('gw').classList.toggle('home',V=='home');Social_after();upd()}
 function upd(){$('r1').textContent=fm(S.cash);$('r2').textContent=fm(S.gold);$('r3').textContent=fm(S.gems);$('r4').textContent=fm(S.tk);
- if($('idl')){const s=Math.min((Date.now()-S.it)/1000,28800);$('idl').textContent=new Date(s*1000).toISOString().substr(11,8)}
+ if($('idl')){const s=idleSec();$('idl').textContent=idleClock(s)}
  Cloud.paint()}
 /* ═══════════ ОНЛАЙН-СЛОЙ: окна, облачные сохранения, аккаунт ═══════════ */
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1421,9 +1561,9 @@ const Auth={mode:'in',busy:0,leaving:0,
 /* Запуск игры после входа и загрузки сохранения */
 function startGame(){
  $('auth').hidden=true;$('gw').hidden=false;PLAY=true;
- const off=Math.min((Date.now()-S.it)/1000,28800),o2=(Date.now()-(S.ls||Date.now()))/1000;
+ const off=idleSec(),o2=(Date.now()-(S.ls||Date.now()))/1000;
  if(S.bg&&o2>10){let g=Math.min(500,o2/2|0);while(g--)bg();msg='Авто-кампания прошла, пока вас не было. '}
- if(off>600)msg=(msg||'')+'Накопился доход ('+Math.floor(off/60)+' мин), заберите его на главной.';
+ if(off>600)msg=(msg||'')+'Накопился доход ('+idleWords(off)+'), заберите его на главной.';
  render();netStart()}
 /* Дослать несохранённое при сворачивании, закрытии окна и возвращении сети */
 addEventListener('online',()=>{if(PLAY)Cloud.push()});
@@ -2983,7 +3123,7 @@ const ABY_X = 34, ABY_Y = 48;   // узел режима «Бездна волн
 
 /* Главное меню: карта с круглыми кнопками, как на макете. x и y — положение в процентах */
 function HOME(){
- const s=Math.min((Date.now()-S.it)/1000,28800),ev=evOn(),ev2=evOn(1),wb=wbSlot(),dt=dtOn(),
+ const s=idleSec(),ev=evOn(),ev2=evOn(1),wb=wbSlot(),dt=dtOn(),
  N=[
   [82,18,'start()','⚔️','Кампания'],
   [67,18,'ge()','🎪','Событие',ev?'идёт!':'Пт–Вс',ev],
@@ -3507,7 +3647,7 @@ function WB(){
  h+=me?'<p>Ваш урон: <b>'+fm(me.damage)+'</b> · место <b>'+(me.rank|0)+'</b> из '+(r.participants|0)+'</p>':'<p><small>Вы ещё не били этого босса.</small></p>';
  if(live){
   const D=wbD(),w=wbWait();
-  h+='<p><small>Сила удара: ~'+fm(D)+' (сервер не засчитывает больше 1,5% здоровья босса за удар). Авто-удар работает, пока игра открыта.</small></p><button class="p" style="width:100%"'+(w>0||WBS.hit||D<=0?' disabled':'')+' onclick="wbh()">'+(WBS.hit?'Бьём…':w>0?'Следующий удар через '+w+' с':'⚔ Ударить')+'</button><button style="width:100%;margin-top:6px" class="'+(S.wa?'on':'')+'" onclick="wba()">Авто-удар: '+(S.wa?'вкл':'выкл')+'</button>'}
+  h+='<p><small>Сила удара: ~'+fm(D)+'. Авто-удар работает, пока игра открыта.</small></p><button class="p" style="width:100%"'+(w>0||WBS.hit||D<=0?' disabled':'')+' onclick="wbh()">'+(WBS.hit?'Бьём…':w>0?'Следующий удар через '+w+' с':'⚔ Ударить')+'</button><button style="width:100%;margin-top:6px" class="'+(S.wa?'on':'')+'" onclick="wba()">Авто-удар: '+(S.wa?'вкл':'выкл')+'</button>'}
  else{
   h+='<p><small>Следующий босс через '+wbLeft(wbNext()-n)+'.</small></p>';
   if(me)h+=S.wbd===b.id?'<div class="n">🎁 Награда за это сражение получена.</div>':'<button class="p" style="width:100%" onclick="wbc()">🎁 Забрать награду</button>'}
