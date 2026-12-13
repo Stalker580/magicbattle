@@ -231,7 +231,7 @@ const SUPABASE_URL='https://icreauoptaorikkerpob.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_eaJRwnb_6mQRLr3OVg5hXQ_pAB8ciQP';
 
 /* ——— ниже ничего менять не нужно ——— */
-const VERSION='1.1.3.6';   // версия игры: при выпуске обновления увеличивайте номер, у игроков появится кнопка «Обновить»
+const VERSION='1.1.3.7';   // версия игры: при выпуске обновления увеличивайте номер, у игроков появится кнопка «Обновить»
 try{document.getElementById('au-ver').textContent=VERSION}catch(e){}
 const CFG_OK=/^https?:\/\/\S+$/.test(SUPABASE_URL)&&SUPABASE_ANON_KEY.length>20&&!/ВАШ/.test(SUPABASE_URL+SUPABASE_ANON_KEY);
 const keyRole=k=>{try{return JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role}catch(e){return''}};
@@ -297,7 +297,12 @@ function RKH(i){const o=S.hs[i],a=adv(i),up=HQ[i]>=2,m=mnv(o),n=snv(o);
  else{const sp=ssrPick(i,a.ssr);h+='<br><small>'+(a.k=='m'?'🌙 Луна '+(m+1):'☀️ Солнце '+(n+1))+': копии героя '+(o.f||0)+'/'+a.own+' + копии других SSR-героев '+ssrHave(i)+'/'+a.ssr+(sp.length?'<br>Будут потрачены: '+sp.map(j=>HE[j]+' '+HN[j]).join(', '):'')+'</small>'}
  return h+'</div>'}
 /* Опыт профиля. Бонус ускорения ×1,5 теперь даёт только режим «Бездна волн» (см. ABY_XP), а не кнопка. */
-const gx=v=>{S.px+=v*(1+.03*AL(3));while(S.px>=30+6*S.pl){S.px-=30+6*S.pl;S.pl++}};
+/* Опыт до следующего уровня профиля (1.1.3.7).
+   До 500 уровня всё как раньше: 30 + 6 за каждый уровень.
+   С 500 уровня: 10 000 за уровень на уровнях 500–599, 15 000 на 600–699, 20 000 на 700–799
+   и так далее: каждая следующая сотня уровней дороже предыдущей на 5 000. */
+const xpNeed=pl=>pl<500?30+6*pl:10000+5000*Math.floor((pl-500)/100);
+const gx=v=>{S.px+=v*(1+.03*AL(3));while(S.px>=xpNeed(S.pl)){S.px-=xpNeed(S.pl);S.pl++}};
 const rc=r=>Math.floor(2e5*Math.pow(1+r,1.7)),rok=()=>S.pl>=500&&Object.values(S.hs).filter(o=>o.lv>=LV_MAX).length>=5;
 const ref=x=>{let c=0;for(let l=0;l<x.l;l++)c+=Math.floor(100*Math.pow(1.3,l)*(1+x.t));return c},sv=x=>Math.floor(40*Math.pow(2,x.t)*Math.pow(1.02,N()))+ref(x);
 function hr(i){const o=S.hs[i];if(!ask('h'+i,'Сброс героя вернёт затраты на уровень, способности и звёзды. Луны и солнца сохранятся.'))return;let c=0,g=0,f=0;c=lvSpent(o);(o.ab||[1,0]).forEach((v,j)=>{for(let l=j?0:1;l<v;l++)g+=ac(l)});for(let s=1;s<o.s;s++)f+=s;S.cash+=c;S.gold+=g;o.lv=1;o.lo=1;o.rf=0;o.ab=[1,0];o.s=1;o.f=(o.f||0)+f;save();render()}
@@ -307,7 +312,7 @@ function gp(){go('pf')}
 function grz(){go('rs')}
 function ru(n){if(!(S.ru||rok()))return;for(let k=0;k<n;k++){if((S.res||0)>=resCap())break;const c=rcNew(S.res||0);if(S.cash<c)break;S.cash-=c;S.res=(S.res||0)+1}save();render()}
 function PF(){const x=S.sx,n=Object.keys(S.hs).length,m=Object.values(S.hs).filter(o=>o.lv>=LV_MAX).length;
- return'<p><b>👤 Профиль</b></p>'+ACC()+'<div class="n">Уровень профиля: <b>'+S.pl+'</b><div class="bar"><i style="width:'+Math.min(100,S.px/(30+6*S.pl)*100)+'%"></i></div><small>Опыт '+fm(S.px)+' / '+fm(30+6*S.pl)+' · за бои и получение дохода</small></div><div class="u">VIP: '+S.vip+'<br>Сила отряда: '+fm(tp())+'<br>Героев: '+n+' / '+HN.length+' ('+LV_MAX+' ур.: '+m+')<br>Резонанс: ур. '+(S.res||0)+'<br>Кампания: глава '+S.ch+' — '+S.st+'<br>Хроники: глава '+Math.min(S.sc+1,ST.length)+' из '+ST.length+'<br>Бездна волн: рекорд — волна '+abyS().best+'<br>Победы: '+x.w+' · поражения: '+x.l+'<br>Получено доходов: '+x.cl+'<br>Побед на арене: '+S.ar+'<br>Снаряжения: '+S.inv.length+'<br>💠 Эхо: '+(S.ec||0)+'</div>'+BAK()}
+ return'<p><b>👤 Профиль</b></p>'+ACC()+'<div class="n">Уровень профиля: <b>'+S.pl+'</b><div class="bar"><i style="width:'+Math.min(100,S.px/(xpNeed(S.pl))*100)+'%"></i></div><small>Опыт '+fm(S.px)+' / '+fm(xpNeed(S.pl))+' · за бои и получение дохода</small></div><div class="u">VIP: '+S.vip+'<br>Сила отряда: '+fm(tp())+'<br>Героев: '+n+' / '+HN.length+' ('+LV_MAX+' ур.: '+m+')<br>Резонанс: ур. '+(S.res||0)+'<br>Кампания: глава '+S.ch+' — '+S.st+'<br>Хроники: глава '+Math.min(S.sc+1,ST.length)+' из '+ST.length+'<br>Бездна волн: рекорд — волна '+abyS().best+'<br>Победы: '+x.w+' · поражения: '+x.l+'<br>Получено доходов: '+x.cl+'<br>Побед на арене: '+S.ar+'<br>Снаряжения: '+S.inv.length+'<br>💠 Эхо: '+(S.ec||0)+'</div>'+BAK()}
 function RS(){
   const m=Object.values(S.hs).filter(o=>o.lv>=LV_MAX).length,ok=S.ru||rok();
   if(ok)S.ru=1;
@@ -862,7 +867,25 @@ const nd=x=>(x.sr||0)>=4?'макс':(x.sr?1:2)+'× '+TN[x.sr?x.t:Math.max(0,x.t-
 function fuse(x){if((x.sr||0)>=4)return 0;const n=x.sr?1:2,t=x.sr?x.t:Math.max(0,x.t-1),f=S.inv.filter(y=>y!==x&&y.t==t&&!y.sr).sort((a,b)=>a.l-b.l).slice(0,n);if(f.length<n)return 0;f.forEach(y=>{S.cash+=ref(y);S.inv.splice(S.inv.indexOf(y),1)});x.sr=(x.sr||0)+1;return 1}
 function mg(k){const x=S.inv[k];if(x&&fuse(x)){save();render()}}
 function mge(s){const x=S.hs[S.sel].eq[s];if(x&&fuse(x)){save();render()}}
-function cf(t){const f=S.inv.filter(x=>x.t==t&&!x.sr).sort((a,b)=>a.l-b.l).slice(0,4);if(f.length<4)return;f.forEach(y=>{S.cash+=ref(y);S.inv.splice(S.inv.indexOf(y),1)});const it={s:f[0].s,t:t+1,l:0};S.inv.push(it);msg='Выковано: '+inm(it);save();render()}
+/* Ковка в инвентаре: 4 предмета одного уровня без звёзд → 1 предмет следующего.
+   n — сколько ковок подряд (1.1.3.7: кнопка «Ковать ×10»). Каждый раз тратятся самые слабые предметы
+   (с меньшим уровнем усиления), вложенное в них возвращается монетами, как и при одиночной ковке. */
+function cf(t,n){
+ n=n||1;
+ const have=S.inv.filter(x=>x.t==t&&!x.sr).length;
+ const times=Math.min(n,Math.floor(have/4));
+ if(times<1)return;
+ let last=null;
+ for(let k=0;k<times;k++){
+  const f=S.inv.filter(x=>x.t==t&&!x.sr).sort((a,b)=>a.l-b.l).slice(0,4);
+  f.forEach(y=>{S.cash+=ref(y);S.inv.splice(S.inv.indexOf(y),1)});
+  last={s:f[0].s,t:t+1,l:0};
+  S.inv.push(last);
+ }
+ msg=times==1?'Выковано: '+inm(last):'Выковано ×'+times+' (потрачено '+(times*4)+'). Последний: '+inm(last);
+ save();
+ render();
+}
 const ART=[['Печать Хранителей','🔱','урон отряда',2],['Сердце Бездны','💗','HP отряда',2],['Часы Эха','⏳','доход и награды 💵<i class="cn"></i>',3],['Кубок Рассвета','🏆','опыт профиля',3],['Клык Левиафана','🦷','урон по мировому боссу',3]];
 const AL=i=>S.af?S.af[i]||0:0,ac2=l=>5+3*l;
 function au2(i){S.af=S.af||[0,0,0,0,0];const l=S.af[i],c=ac2(l);if(l<20&&(S.as||0)>=c){S.as-=c;S.af[i]=l+1;save();render()}}
@@ -916,13 +939,66 @@ function tb(){S.bg=S.bg?0:1;save();render()}
 function gi(){go('inv')}
 function ge(){go('ev')}
 function ev1(){start('ev')}
-function buy(t){const c=t?300:800;if(t?S.gems>=c:S.gold>=c){if(t)S.gems-=c;else S.gold-=c;msg='Куплено: '+inm(drop(t?2:0));save();render()}}
+/* Покупка снаряжения в торговом районе (1.1.3.7) */
+const SHOP_EQ_GOLD=100000;   /* цена одного снаряжения за монеты (раньше было 800) */
+const SHOP_EQ_GEMS=300;      /* цена одного снаряжения за кристаллы (выпадает от редкого) */
+const INV_MAX=500;           /* вместимость инвентаря снаряжения */
+
+/* t: 0 — за монеты, 1 — за кристаллы (от редкого); n — сколько штук за раз: 1, 10 или 50.
+   Пачкой покупается столько, сколько помещается в инвентарь, и оплачивается только это количество:
+   так купленное снаряжение не вытесняет то, что уже лежит в инвентаре. */
+function buy(t,n){
+ n=n||1;
+ const price=t?SHOP_EQ_GEMS:SHOP_EQ_GOLD;
+ let count=n;
+ if(n>1){
+  count=Math.min(n,Math.max(0,INV_MAX-S.inv.length));
+  if(count<1){
+   msg='Инвентарь полон ('+S.inv.length+'/'+INV_MAX+'). Продайте или скуйте снаряжение.';
+   render();
+   return;
+  }
+ }
+ const cost=price*count;
+ if(t?S.gems<cost:S.gold<cost)return;      /* не хватает денег: ничего не происходит */
+ if(t)S.gems-=cost;else S.gold-=cost;
+ let best=null;                            /* самое редкое из купленного */
+ for(let i=0;i<count;i++){
+  const it=drop(t?2:0);
+  if(!best||it.t>best.t)best=it;
+ }
+ if(count==1){
+  msg='Куплено: '+inm(best);
+ }else{
+  msg='Куплено ×'+count+(count<n?' из '+n+' (инвентарь заполнен)':'')+'. Лучшее: '+inm(best);
+ }
+ save();
+ render();
+}
+
+/* Кнопки покупки снаряжения: по 1, 10 и 50 штук, отдельно за монеты и за кристаллы.
+   Три кнопки в ряд: сверху сколько штук, под числом цена. */
+function shopEq(){
+ const rowStyle='style="grid-template-columns:repeat(3,1fr)"';
+ let h='<p><b>Снаряжение за монеты</b> <small>В инвентаре '+S.inv.length+'/'+INV_MAX+'. Пачкой покупается столько, сколько помещается.</small></p>';
+ h+='<div class="row" '+rowStyle+'>';
+ [1,10,50].forEach(n=>{
+  const cost=SHOP_EQ_GOLD*n;
+  h+='<button '+(S.gold>=cost?'':'disabled ')+'onclick="buy(0,'+n+')">×'+n+'<br><small><i class="cn"></i> '+fm(cost)+'</small></button>';
+ });
+ h+='</div><p><b>Снаряжение за кристаллы</b> <small>выпадает от редкого</small></p><div class="row" '+rowStyle+'>';
+ [1,10,50].forEach(n=>{
+  const cost=SHOP_EQ_GEMS*n;
+  h+='<button '+(S.gems>=cost?'':'disabled ')+'onclick="buy(1,'+n+')">×'+n+'<br><small>💎 '+fm(cost)+'</small></button>';
+ });
+ return h+'</div>';
+}
 function bs(i,n){const c=25*n;if(S.gems>=c){S.gems-=c;S.sh[i]=(S.sh[i]||0)+n;save();render()}}
 function cr(i){if((S.sh[i]||0)>=60){S.sh[i]-=60;if(S.hs[i])S.hs[i].f=(S.hs[i].f||0)+1;else S.hs[i]={lv:1,s:1,f:0};save();render()}}
 function sl(k){const x=S.inv.splice(k,1)[0];S.cash+=sv(x);save();render()}
 function bu(i){const c=3000;if(evOn()&&S.ec>=c){S.ec-=c;if(S.hs[i])S.hs[i].f=(S.hs[i].f||0)+1;else S.hs[i]={lv:1,s:1,f:0};save();render()}}
 function IV(){const L=SSR.filter(i=>S.sh[i]).map(i=>'<div class="u">'+HE[i]+' '+HN[i]+' · '+S.sh[i]+'/60 <button '+(S.sh[i]>=60?'class="p" ':'disabled ')+'onclick="cr('+i+')">Собрать копию</button></div>').join('');
- return'<p><b>🎒 Инвентарь</b> · 💠 Эхо: '+(S.ec||0)+'</p><b>Осколки SSR</b>'+(L||'<br><small>Пусто. Осколки продаются в магазине.</small>')+'<br><br><b>Осколки UR на выбор</b> ('+(S.us||0)+') <small>80 шт. = 1 копия любого UR</small>'+URG.map(i=>'<div class="u">'+HE[i]+' '+HN[i]+' <button '+((S.us||0)>=80?'':'disabled ')+'onclick="cu('+i+')">Копия (80)</button></div>').join('')+'<br><br><b>Ковка</b> <small>4 предмета одного уровня → 1 предмет следующего (без звёзд)</small>'+[0,1,2,3,4,5].map(t=>{const c=S.inv.filter(x=>x.t==t&&!x.sr).length;return'<div class="u">'+c+'× '+TN[t]+' → 1× '+TN[t+1]+' <button '+(c>=4?'class="p" ':'disabled ')+'onclick="cf('+t+')">Ковать</button></div>'}).join('')+'<br><br><b>Снаряжение ('+S.inv.length+'/500)</b><div class="row"><button onclick="qs(0)">Продать обычное</button><button onclick="qs(1)">Продать необычное</button><button onclick="qs(2)">Продать редкое</button></div><button style="width:100%" onclick="so()">Сортировать по редкости</button>'+S.inv.map((x,k)=>'<div class="u">'+SL[x.s]+' · '+inm(x)+' <button onclick="mg('+k+')">★ ('+nd(x)+')</button> <button onclick="sl('+k+')">Продать '+fm(sv(x))+'</button></div>').join('')}
+ return'<p><b>🎒 Инвентарь</b> · 💠 Эхо: '+(S.ec||0)+'</p><b>Осколки SSR</b>'+(L||'<br><small>Пусто. Осколки продаются в магазине.</small>')+'<br><br><b>Осколки UR на выбор</b> ('+(S.us||0)+') <small>80 шт. = 1 копия любого UR</small>'+URG.map(i=>'<div class="u">'+HE[i]+' '+HN[i]+' <button '+((S.us||0)>=80?'':'disabled ')+'onclick="cu('+i+')">Копия (80)</button></div>').join('')+'<br><br><b>Ковка</b> <small>4 предмета одного уровня → 1 предмет следующего (без звёзд)</small>'+[0,1,2,3,4,5].map(t=>{const c=S.inv.filter(x=>x.t==t&&!x.sr).length;return'<div class="u">'+c+'× '+TN[t]+' → 1× '+TN[t+1]+' <button '+(c>=4?'class="p" ':'disabled ')+'onclick="cf('+t+')">Ковать</button> <button '+(c>=8?'':'disabled ')+'onclick="cf('+t+',10)">Ковать ×'+(c>=8?Math.min(10,c>>2):10)+'</button></div>'}).join('')+'<br><br><b>Снаряжение ('+S.inv.length+'/500)</b><div class="row"><button onclick="qs(0)">Продать обычное</button><button onclick="qs(1)">Продать необычное</button><button onclick="qs(2)">Продать редкое</button></div><button style="width:100%" onclick="so()">Сортировать по редкости</button>'+S.inv.map((x,k)=>'<div class="u">'+SL[x.s]+' · '+inm(x)+' <button onclick="mg('+k+')">★ ('+nd(x)+')</button> <button onclick="sl('+k+')">Продать '+fm(sv(x))+'</button></div>').join('')}
 function EV(){const on=evOn();let h='<p><b>🎪 Испытание Эха</b><br><small>'+(on?'Событие идёт!':'Идёт Пт–Вс через неделю (чередуется с «Лабиринтом Рассвета»).')+' Мощь врагов — от 5M.</small><br>💠 Эхо: '+(S.ec||0)+'</p><button class="p" style="width:100%" '+(on?'':'disabled ')+'onclick="ev1()">В бой (+25 💠) · '+(10-evN('ev').length)+'/10 в час</button><p><small>Магазин UR: герой и копия — по 3000 💠.</small></p><div class="g">';
  URN.forEach((u,k)=>{const i=60+k,o=S.hs[i],c=3000,b='<button '+(on&&S.ec>=c?'':'disabled ')+'onclick="bu('+i+')">'+(o?'Копия':'Герой')+' '+c+' 💠</button>';
   h+=o?card(i,b):'<div class="c s4"><div class="e">'+HE[i]+'</div><b>'+u[0]+'</b> '+EL[u[2]][1]+'<br><small>UR · '+URD[u[3]]+'</small><div>'+b+'</div></div>'});
@@ -1346,7 +1422,7 @@ function render(){
  if(R.end)h+='<div class="n"><b>Глава завершена!</b><br>'+(R.rp?'Вы перечитали главу.':'Награда: 💎 '+c[2].g+' и снаряжение')+'</div><button class="p" onclick="gs()">К главам</button>';
  else if(typeof l[0]=='number')h+='<div class="n" style="text-align:center"><div style="font-size:48px">⚔️</div><b>Путь преграждают Проклятия</b><br><small>Соберите сильный отряд</small></div><button class="p" style="width:100%" onclick="bt('+l[0]+','+l[1]+')">В бой</button>';
  else h+='<div class="n" style="min-height:140px"><div style="font-size:48px">'+l[1]+'</div><b>'+l[0]+'</b><p style="font-size:17px">'+l[2]+'</p></div><button class="p" style="width:100%" onclick="nx()">Дальше ▶</button><small>Шаг '+(R.i+1)+' из '+c[1].length+'</small>'}
- else if(V=='shop'){const r=ir();h+='<div class="row"><button onclick="if(S.gems>=50){S.gems-=50;S.gold+='+r[1]*1200+';save();render()}">💎 50 → <i class="cn"></i> '+fm(r[1]*1200)+'</button><button onclick="if(S.gold>=200){S.gold-=200;S.cash+='+r[0]*600+';save();render()}"><i class="cn"></i> 200 → 💵 '+fm(r[0]*600)+'</button><button onclick="if(S.gems>=150){S.gems-=150;S.tk++;save();render()}">💎 150 → 🎫 1</button><button onclick="buy(0)"><i class="cn"></i> 800 → снаряжение</button><button onclick="buy(1)">💎 300 → снаряжение (от редкого)</button></div><p><b>Осколки SSR</b> <small>60 шт. = 1 копия героя. 💎 25 за осколок.</small></p>'+SSR.map(i=>'<div class="u">'+HE[i]+' '+HN[i]+' · '+(S.sh[i]||0)+'/60 <button onclick="bs('+i+',1)">+1</button> <button onclick="bs('+i+',10)">+10</button></div>').join('')}
+ else if(V=='shop'){const r=ir();h+='<div class="row"><button onclick="if(S.gems>=50){S.gems-=50;S.gold+='+r[1]*1200+';save();render()}">💎 50 → <i class="cn"></i> '+fm(r[1]*1200)+'</button><button onclick="if(S.gold>=200){S.gold-=200;S.cash+='+r[0]*600+';save();render()}"><i class="cn"></i> 200 → 💵 '+fm(r[0]*600)+'</button><button onclick="if(S.gems>=150){S.gems-=150;S.tk++;save();render()}">💎 150 → 🎫 1</button></div>'+shopEq()+'<p><b>Осколки SSR</b> <small>60 шт. = 1 копия героя. 💎 25 за осколок.</small></p>'+SSR.map(i=>'<div class="u">'+HE[i]+' '+HN[i]+' · '+(S.sh[i]||0)+'/60 <button onclick="bs('+i+',1)">+1</button> <button onclick="bs('+i+',10)">+10</button></div>').join('')}
  $('main').innerHTML=h;$('gw').classList.toggle('home',V=='home');Social_after();upd()}
 function upd(){$('r1').textContent=fm(S.cash);$('r2').textContent=fm(S.gold);$('r3').textContent=fm(S.gems);$('r4').textContent=fm(S.tk);
  if($('idl')){const s=idleSec();$('idl').textContent=idleClock(s)}
@@ -1462,8 +1538,8 @@ const Auth={mode:'in',busy:0,leaving:0,
   $('gw').hidden=true;$('auth').hidden=false},
  msgOf(e){
   const c=String((e&&(e.code||e.error_code))||''),m=String((e&&e.message)||e||''),a=c+' '+m;
-  if(c==='PGRST205'||c==='42P01'||(/saves/i.test(m)&&/schema cache|does not exist/i.test(m)))return'таблица public.saves не найдена — выполните файл supabase-setup.sql в SQL Editor проекта Supabase.';
-  if(c==='42501'||/row-level security|permission denied/i.test(m))return'нет доступа к таблице saves — выполните supabase-setup.sql целиком (политики и GRANT).';
+  if(c==='PGRST205'||c==='42P01'||(/saves/i.test(m)&&/schema cache|does not exist/i.test(m)))return'таблица public.saves не найдена — выполните файл supabase-all-in-one-1.1.3.7.sql в SQL Editor проекта Supabase.';
+  if(c==='42501'||/row-level security|permission denied/i.test(m))return'нет доступа к таблице saves — выполните supabase-all-in-one-1.1.3.7.sql целиком (политики и GRANT).';
   if(c==='invalid_credentials'||/invalid login credentials/i.test(m))return'Неверный email или пароль.';
   if(c==='email_not_confirmed'||/email not confirmed/i.test(m))return'Email не подтверждён. Откройте письмо от Supabase, перейдите по ссылке и затем войдите.';
   if(c==='user_already_exists'||/already registered|already been registered/i.test(m))return'Этот email уже зарегистрирован. Перейдите на вкладку «Вход».';
@@ -1639,7 +1715,7 @@ try{document.documentElement.style.setProperty('--scene','url("data:image/svg+xm
 
 /* Шапка: игрок слева, ресурсы справа (id r1..r4, cs, idl обновляет upd()) */
 function HUD(){
- const need=30+6*S.pl;
+ const need=xpNeed(S.pl);
  return'<div class="pb" onclick="gp()" title="Профиль"><div class="av">'+avOf()+'<b>'+S.pl+'</b></div><div class="pn"><div>'+esc(Cloud.nick())+' · ур. '+S.pl+' · <span class="vp">VIP '+S.vip+'</span></div><div class="xp"><s style="width:'+Math.min(100,S.px/need*100)+'%"></s></div></div></div>'
  +'<div class="hud"><span title="Сила отряда">⚔ '+fm(tp())+'</span><span title="Деньги">💵 <i id="r1"></i></span><span title="Монеты"><i class="cn"></i> <i id="r2"></i></span><span title="Кристаллы">💎 <i id="r3"></i></span><span title="Билеты призыва">🎫 <i id="r4"></i></span><span id="cs" style="font-size:13px"></span><button onclick="Auth.logout()" title="Выйти из аккаунта">🚪</button></div>'}
 
@@ -3224,9 +3300,9 @@ const Social={ok:0,err:'',sig:'',at:0,busy:0,
  sigOf(r){return JSON.stringify([r.nick,r.avatar,r.level,Math.round(r.power),Math.round(r.wb_dmg),r.vip,r.chapter,r.stage])},
  msgOf(e){
   const c=String((e&&e.code)||''),m=String((e&&e.message)||e||'');
-  if(c==='PGRST202'||c==='42883'||/could not find the function/i.test(m))return'Команды и мировой босс ещё не подключены: выполните файл supabase-update-1.1.0.sql в SQL Editor проекта Supabase (один раз).';
-  if(c==='PGRST205'||c==='42P01'||/schema cache|does not exist/i.test(m))return'Чат и топ ещё не подключены: выполните файл supabase-update-1.1.0.sql в SQL Editor проекта Supabase (один раз).';
-  if(c==='42501'||/row-level security|permission denied/i.test(m))return'Нет доступа к таблицам чата и топа: выполните supabase-update-1.1.0.sql целиком (политики и GRANT).';
+  if(c==='PGRST202'||c==='42883'||/could not find the function/i.test(m))return'Команды и мировой босс ещё не подключены: выполните файл supabase-all-in-one-1.1.3.7.sql в SQL Editor проекта Supabase (один раз).';
+  if(c==='PGRST205'||c==='42P01'||/schema cache|does not exist/i.test(m))return'Чат и топ ещё не подключены: выполните файл supabase-all-in-one-1.1.3.7.sql в SQL Editor проекта Supabase (один раз).';
+  if(c==='42501'||/row-level security|permission denied/i.test(m))return'Нет доступа к таблицам чата и топа: выполните supabase-all-in-one-1.1.3.7.sql целиком (политики и GRANT).';
   if(/rate_limited/.test(m))return'Не так быстро: одно сообщение раз в пару секунд.';
   if(/failed to fetch|networkerror|network request failed|load failed/i.test(m))return'Нет связи с сервером. Повторим автоматически.';
   return m||'Неизвестная ошибка.'},
@@ -3365,7 +3441,7 @@ function netStart(){
  setInterval(()=>Upd.check(),600000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&PLAY){Chat.at=0;Upd.check()}})}
 /* ═══════════ ДЕМОНИЧЕСКАЯ СХВАТКА: КОМАНДЫ ИГРОКОВ ═══════════
-   Правила держит сервер (функции party_* в supabase-update-1.1.0.sql): до 5 игроков, от игрока 1–2 бойца,
+   Правила держит сервер (функции party_* в supabase-all-in-one-1.1.3.7.sql): до 5 игроков, от игрока 1–2 бойца,
    на всю команду 5 мест для героев, ярус = ярус самого слабого участника + 1.
    Бой считают сами клиенты по одинаковым данным (бойцы всех участников + общее зерно случайных чисел),
    поэтому у всех он идёт одинаково. Итог фиксирует сервер (первый ответ), награду каждый получает один раз. */
@@ -3373,11 +3449,11 @@ const mb32=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.
 const pTxt=(s,n)=>[...String(s==null?'':s).replace(/[<>&"'\u0000-\u001f]/g,'')].slice(0,n).join('');
 const PEACH=2,PMAX=5;
 
-const Party={my:null,list:null,ld:0,err:'',busy:0,pb:0,at:0,gen:0,sim:0,rep:null,sb:0,sat:0,hh:'',title:'',
+const Party={my:null,list:null,ld:0,err:'',busy:0,pb:0,at:0,gen:0,sim:0,rep:null,sb:0,sat:0,hh:'',title:'',unready:0,usig:'',autoAt:0,
  async rpc(n,a){const r=await Cloud.sb.rpc(n,a||{});if(r.error)throw r.error;return r.data},
  msgOf(e){
   const m=String((e&&e.message)||e||''),c=String((e&&e.code)||'');
-  if(c==='PGRST202'||c==='42883'||/could not find the function/i.test(m))return'Команды и мировой босс ещё не подключены: выполните файл supabase-update-1.1.0.sql в SQL Editor проекта Supabase (один раз).';
+  if(c==='PGRST202'||c==='42883'||/could not find the function/i.test(m))return'Команды и мировой босс ещё не подключены: выполните файл supabase-all-in-one-1.1.3.7.sql в SQL Editor проекта Supabase (один раз).';
   const T={bad_heroes:'Выберите одного или двух бойцов.',already_in_party:'Вы уже состоите в команде.',not_open:'Бой уже идёт, вступить нельзя. Попробуйте после боя.',party_full:'В команде уже 5 игроков.',no_slots:'В команде не хватает мест для ваших бойцов (всего 5 мест).',not_ready:'Не все участники нажали «Я готов».',not_leader:'Это может сделать только лидер команды.',not_in_party:'Вы не в команде.',fighting:'Идёт бой — подождите его конца.',no_player:'Профиль игрока ещё создаётся. Повторите через минуту.',no_party:'Эта команда уже распалась.',bad_run:'Бой уже закончился.',bad_target:'Так нельзя.'};
   for(const k in T)if(m.indexOf(k)>=0)return T[k];
   return Social.msgOf(e)},
@@ -3387,6 +3463,34 @@ const Party={my:null,list:null,ld:0,err:'',busy:0,pb:0,at:0,gen:0,sim:0,rep:null
   if(!a.length)a=S.team.filter(i=>S.hs[i]).slice(0,PEACH);
   return a},
  snap(){return JSON.parse(JSON.stringify(mkU(this.sel()))).map(u=>{u.hp=u.mx;return u})},
+
+ /* ——— автоготовность (1.1.3.7) ———
+    Игрок считается готовым сразу при входе в команду и остаётся готовым после боёв: подтверждать каждый раз не нужно.
+    Кнопка «Готов» осталась как запасной выход: ею можно снять готовность (this.unready), и тогда она не вернётся сама.
+    Раньше готовность заодно обновляла бойцов на сервере, поэтому теперь это делается само:
+    usig — отпечаток бойцов и яруса, которые сервер видел в последний раз; если он изменился (герой усилен, пройден
+    ярус), бойцы тихо отправляются заново. Если сервер (старая версия SQL) всё же сбросил готовность, а игрок её не снимал,
+    она ставится снова. */
+ sig(){return JSON.stringify([this.snap(),S.dm|0])},
+ syncNeeded(){
+  const p=this.my;
+  if(!p||p.status=='fighting'||this.busy||this.sb)return false;
+  if(Date.now()-this.autoAt<15000)return false;                 /* после попытки — не чаще раза в 15 секунд */
+  const me=p.members.find(m=>m.user_id==Cloud.user.id);
+  if(!me)return false;
+  if(this.usig!==this.sig())return true;                        /* бойцы или ярус изменились */
+  return p.leader!=Cloud.user.id&&!me.ready&&!this.unready;     /* готовность сбросил не игрок */
+ },
+ autoSync(){
+  this.autoAt=Date.now();
+  return this.act(async()=>{
+   if(this.usig!==this.sig())await this.upd();
+   const me=this.my&&this.my.members.find(m=>m.user_id==Cloud.user.id);
+   if(me&&this.my.leader!=Cloud.user.id&&!me.ready&&!this.unready&&this.my.status!='fighting'){
+    this.my=await this.rpc('party_ready',{p_ready:true});
+   }
+  });
+ },
  /* боец другого игрока: берём только числа и короткий безопасный текст */
  clean(h){
   if(!h||typeof h!='object')return null;
@@ -3402,13 +3506,32 @@ const Party={my:null,list:null,ld:0,err:'',busy:0,pb:0,at:0,gen:0,sim:0,rep:null
   if(this.busy)return;this.busy=1;this.gen++;this.err='';this.paint();let ok=1;
   try{await f();this.ld=1;this.settle();this.maybeBegin()}catch(e){ok=0;this.err=this.msgOf(e)}
   this.busy=0;this.at=ok?Date.now():0;this.paint()},
- create(){return this.act(async()=>{this.my=await this.rpc('party_create',{p_title:this.title,p_heroes:this.snap(),p_dm:S.dm|0});this.title=''})},
- join(k){const q=this.list&&this.list[k];if(!q)return;return this.act(async()=>{this.my=await this.rpc('party_join',{p_party:q.id,p_heroes:this.snap(),p_dm:S.dm|0})})},
- leave(){return this.act(async()=>{await this.rpc('party_leave');this.my=null;this.list=await this.rpc('party_list')})},
+ create(){return this.act(async()=>{
+  const sg=this.sig();
+  this.my=await this.rpc('party_create',{p_title:this.title,p_heroes:this.snap(),p_dm:S.dm|0});
+  this.usig=sg;this.unready=0;this.title='';
+ })},
+ join(k){
+  const q=this.list&&this.list[k];if(!q)return;
+  return this.act(async()=>{
+   const sg=this.sig();
+   this.my=await this.rpc('party_join',{p_party:q.id,p_heroes:this.snap(),p_dm:S.dm|0});
+   this.usig=sg;this.unready=0;     /* при входе игрок сразу готов: сервер ставит отметку сам */
+  });
+ },
+ leave(){return this.act(async()=>{await this.rpc('party_leave');this.my=null;this.usig='';this.unready=0;this.list=await this.rpc('party_list')})},
  kick(k){const m=this.my&&this.my.members[k];if(!m)return;return this.act(async()=>{this.my=await this.rpc('party_kick',{p_user:m.user_id})})},
- /* обновить моих бойцов на сервере (их силу и текущий ярус); готовность при этом сбрасывается */
- async upd(){this.my=await this.rpc('party_set_heroes',{p_heroes:this.snap(),p_dm:S.dm|0})},
- ready(v){return this.act(async()=>{if(v)await this.upd();this.my=await this.rpc('party_ready',{p_ready:!!v})})},
+ /* обновить моих бойцов на сервере (их силу и текущий ярус); готовность при этом не сбрасывается */
+ async upd(){
+  const sg=this.sig();
+  this.my=await this.rpc('party_set_heroes',{p_heroes:this.snap(),p_dm:S.dm|0});
+  this.usig=sg;
+ },
+ ready(v){return this.act(async()=>{
+  if(v)await this.upd();
+  this.my=await this.rpc('party_ready',{p_ready:!!v});
+  this.unready=v?0:1;              /* игрок сам снял готовность: автоматически она не вернётся */
+ })},
  start(){return this.act(async()=>{await this.upd();this.my=await this.rpc('party_start')})},
  refresh(){this.at=0;this.err='';return this.poll(1)},
  pick(i){
@@ -3436,7 +3559,8 @@ const Party={my:null,list:null,ld:0,err:'',busy:0,pb:0,at:0,gen:0,sim:0,rep:null
    this.my=my;this.list=ls;this.ld=1;this.err='';
    this.settle();this.maybeBegin();
   }catch(e){if(g===this.gen)this.err=this.msgOf(e)}
-  this.pb=0;this.paint()},
+  this.pb=0;this.paint();
+  if(this.syncNeeded())this.autoSync()},
  tick(){
   if(!PLAY||!Cloud.user||document.hidden)return;
   this.poll();
