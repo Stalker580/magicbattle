@@ -36,6 +36,7 @@ small,label{color:var(--mu);font-size:13px;display:block}
 .f{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
 .n{background:var(--card);border:1px dashed var(--ac);border-radius:8px;padding:8px;margin-bottom:8px}
 [hidden]{display:none!important}
+.tt{font-weight:700;white-space:nowrap}
 .ov{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(10,8,20,.75);overflow:auto}
 #auth{background:var(--bg)}
 .mb{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:12px;padding:16px;width:100%;max-width:440px;box-sizing:border-box;max-height:100%;overflow:auto}
@@ -231,7 +232,7 @@ const SUPABASE_URL='https://icreauoptaorikkerpob.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_eaJRwnb_6mQRLr3OVg5hXQ_pAB8ciQP';
 
 /* ——— ниже ничего менять не нужно ——— */
-const VERSION='1.1.3.7';   // версия игры: при выпуске обновления увеличивайте номер, у игроков появится кнопка «Обновить»
+const VERSION='1.1.4.0';   // версия игры: при выпуске обновления увеличивайте номер, у игроков появится кнопка «Обновить»
 try{document.getElementById('au-ver').textContent=VERSION}catch(e){}
 const CFG_OK=/^https?:\/\/\S+$/.test(SUPABASE_URL)&&SUPABASE_ANON_KEY.length>20&&!/ВАШ/.test(SUPABASE_URL+SUPABASE_ANON_KEY);
 const keyRole=k=>{try{return JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role}catch(e){return''}};
@@ -306,13 +307,45 @@ const gx=v=>{S.px+=v*(1+.03*AL(3));while(S.px>=xpNeed(S.pl)){S.px-=xpNeed(S.pl);
 const rc=r=>Math.floor(2e5*Math.pow(1+r,1.7)),rok=()=>S.pl>=500&&Object.values(S.hs).filter(o=>o.lv>=LV_MAX).length>=5;
 const ref=x=>{let c=0;for(let l=0;l<x.l;l++)c+=Math.floor(100*Math.pow(1.3,l)*(1+x.t));return c},sv=x=>Math.floor(40*Math.pow(2,x.t)*Math.pow(1.02,N()))+ref(x);
 function hr(i){const o=S.hs[i];if(!ask('h'+i,'Сброс героя вернёт затраты на уровень, способности и звёзды. Луны и солнца сохранятся.'))return;let c=0,g=0,f=0;c=lvSpent(o);(o.ab||[1,0]).forEach((v,j)=>{for(let l=j?0:1;l<v;l++)g+=ac(l)});for(let s=1;s<o.s;s++)f+=s;S.cash+=c;S.gold+=g;o.lv=1;o.lo=1;o.rf=0;o.ab=[1,0];o.s=1;o.f=(o.f||0)+f;save();render()}
-function er(s){const x=S.hs[S.sel].eq[s];if(x&&ask('e'+s,'Сброс предмета вернёт затраты на улучшение.')){S.cash+=ref(x);x.l=0;save();render()}}
+/* ═══════════ 1.1.4.0: ПЕРЕРАБОТКА СНАРЯЖЕНИЯ ═══════════
+   Предел уровня по редкости: обычное 20, необычное 30, редкое 40, сверхредкое 60, эпическое 80, легендарное 100, мифическое 120.
+   Звёзд у каждого предмета по-прежнему до 4. */
+const EQ_CAP=[20,30,40,60,80,100,120];
+const EQ_STARS=4;
+const eqCap=x=>EQ_CAP[x.t]||30;
+
+/* Какие предметы были потрачены на звёзды этого предмета (их возвращает сброс).
+   Первая звезда стоит 2 предмета редкостью ниже (у обычного — 2 обычных), каждая следующая — 1 предмет той же редкости.
+   Возвращаются предметы 0 уровня без звёзд, в том же слоте, что и сам предмет; вложенные в них монеты вернула ещё сама ковка звёзд. */
+function eqStarBack(x){
+ const n=Math.min(EQ_STARS,x.sr||0),L=[];
+ if(n<1)return L;
+ const low=Math.max(0,x.t-1);
+ for(let k=0;k<2;k++)L.push({s:x.s,t:low,l:0});
+ for(let k=1;k<n;k++)L.push({s:x.s,t:x.t,l:0});
+ return L}
+
+/* Сброс снаряжённого предмета: возвращает монеты за уровни, обнуляет уровень и звёзды,
+   а предметы, потраченные на звёзды, возвращает в инвентарь. Нужно свободное место в инвентаре. */
+function er(s){
+ const x=S.hs[S.sel].eq[s];
+ if(!x)return;
+ const back=eqStarBack(x);
+ if(S.inv.length+back.length>INV_MAX){msg='Сброс вернёт '+back.length+' предм. за звёзды, а в инвентаре нет места ('+S.inv.length+'/'+INV_MAX+'). Освободите место и повторите.';render();return}
+ const note='Сброс предмета вернёт затраты на улучшение'+(back.length?', обнулит звёзды и вернёт предметы, потраченные на них ('+back.length+' шт.)':'')+'.';
+ if(!ask('e'+s,note))return;
+ S.cash+=ref(x);
+ x.l=0;
+ x.sr=0;
+ back.forEach(it=>S.inv.push(it));
+ msg='Предмет сброшен: '+inm(x)+(back.length?'. Возвращено в инвентарь: '+back.map(inm).join(', '):'');
+ save();render()}
 function qs(t){let c=0;S.inv=S.inv.filter(x=>{if(x.t==t&&!x.sr){c+=sv(x);return false}return true});S.cash+=c;msg='Продано на '+fm(c)+' 💵';save();render()}
 function gp(){go('pf')}
 function grz(){go('rs')}
 function ru(n){if(!(S.ru||rok()))return;for(let k=0;k<n;k++){if((S.res||0)>=resCap())break;const c=rcNew(S.res||0);if(S.cash<c)break;S.cash-=c;S.res=(S.res||0)+1}save();render()}
-function PF(){const x=S.sx,n=Object.keys(S.hs).length,m=Object.values(S.hs).filter(o=>o.lv>=LV_MAX).length;
- return'<p><b>👤 Профиль</b></p>'+ACC()+'<div class="n">Уровень профиля: <b>'+S.pl+'</b><div class="bar"><i style="width:'+Math.min(100,S.px/(xpNeed(S.pl))*100)+'%"></i></div><small>Опыт '+fm(S.px)+' / '+fm(xpNeed(S.pl))+' · за бои и получение дохода</small></div><div class="u">VIP: '+S.vip+'<br>Сила отряда: '+fm(tp())+'<br>Героев: '+n+' / '+HN.length+' ('+LV_MAX+' ур.: '+m+')<br>Резонанс: ур. '+(S.res||0)+'<br>Кампания: глава '+S.ch+' — '+S.st+'<br>Хроники: глава '+Math.min(S.sc+1,ST.length)+' из '+ST.length+'<br>Бездна волн: рекорд — волна '+abyS().best+'<br>Победы: '+x.w+' · поражения: '+x.l+'<br>Получено доходов: '+x.cl+'<br>Побед на арене: '+S.ar+'<br>Снаряжения: '+S.inv.length+'<br>💠 Эхо: '+(S.ec||0)+'</div>'+BAK()}
+function PFmain(){const x=S.sx,n=Object.keys(S.hs).length,m=Object.values(S.hs).filter(o=>o.lv>=LV_MAX).length;
+ return'<p><b>👤 Профиль</b></p>'+PFtabs()+ACC()+'<div class="n">Уровень профиля: <b>'+S.pl+'</b><div class="bar"><i style="width:'+Math.min(100,S.px/(xpNeed(S.pl))*100)+'%"></i></div><small>Опыт '+fm(S.px)+' / '+fm(xpNeed(S.pl))+' · за бои и получение дохода</small></div><div class="u">VIP: '+S.vip+'<br>Сила отряда: '+fm(tp())+'<br>Героев: '+n+' / '+HN.length+' ('+LV_MAX+' ур.: '+m+')<br>Резонанс: ур. '+(S.res||0)+'<br>Кампания: глава '+S.ch+' — '+S.st+'<br>Хроники: глава '+Math.min(S.sc+1,ST.length)+' из '+ST.length+'<br>Бездна волн: рекорд — волна '+abyS().best+'<br>Победы: '+x.w+' · поражения: '+x.l+'<br>Получено доходов: '+x.cl+'<br>Побед на арене: '+S.ar+'<br>Снаряжения: '+S.inv.length+'<br>💠 Эхо: '+(S.ec||0)+'</div>'+BAK()}
 function RS(){
   const m=Object.values(S.hs).filter(o=>o.lv>=LV_MAX).length,ok=S.ru||rok();
   if(ok)S.ru=1;
@@ -587,7 +620,7 @@ function abyWon(){
 function abyLost(){
   if(!AR||AR.over)return;
   AR.over=1;
-  const ab=abyS();ab.runs++;ab.waves+=AR.cleared;
+  const ab=abyS();ab.runs++;ab.waves+=AR.cleared;ttAdd('runs',1);
   save();
 }
 
@@ -646,7 +679,7 @@ function abyAutoToggle(){
 function abyRetire(){
   if(AR&&!AR.over){
     AR.over=1;
-    const ab=abyS();ab.runs++;ab.waves+=AR.cleared;
+    const ab=abyS();ab.runs++;ab.waves+=AR.cleared;ttAdd('runs',1);
     save();
   }
   B=null;go('aby');
@@ -901,8 +934,10 @@ function SB(){return'<div class="f"><small>Сортировка:</small>'+[['i',
 function ask(k,t){if(CK&&CK.k==k&&Date.now()-CK.t<5000){CK=null;return true}CK={k,t:Date.now()};msg=t+' Нажмите кнопку ещё раз в течение 5 секунд.';render();return false}
 const rr=i=>HQ[i],el=i=>HL[i],SSR=HN.map((x,i)=>i).filter(i=>HQ[i]==2);
 const evW=()=>Math.floor(Date.now()/6048e5)%2,evOn=k=>[5,6,0].includes(new Date().getDay())&&evW()==(k||0);
-function mkA(){return mkU(S.team.filter(i=>S.hs[i]))}
+/* Отряд для боя: герои и бонус стихии от компаньона (1.1.4.0) */
+function mkA(){const A=mkU(S.team.filter(i=>S.hs[i]));cpClassBonus(A);return A}
 function mkU(L){
+  const tbn=ttBonus();   /* бонусы титулов: защита и шанс крита */
   const x=L.map(i=>{
     const[a,h]=stt(i);
     const ax=accSt(i);   /* снижение урона, крит, уклонение и регенерация от аксессуаров */
@@ -910,9 +945,9 @@ function mkU(L){
       nm:HN[i],em:HE[i],e:el(i),hp:h,mx:h,a,
       k:(S.hs[i].ab||[1])[0],
       tr:i>=60&&i<66?URN[i-60][3]:'',
-      dr:Math.min(.8,awb(S.hs[i])+(HC[i]==3?CL_DR:0)+ax.d),
+      dr:Math.min(.8,awb(S.hs[i])+(HC[i]==3?CL_DR:0)+ax.d+tbn.f),
       cl:HC[i],w3:aw3(i),w6:aw6(i),
-      xc:ax.xc,xm:ax.xm,xd:ax.xd,xh:ax.xh
+      xc:ax.xc+tbn.c,xm:ax.xm,xd:ax.xd,xh:ax.xh
     };
   });
   if(x.some(u=>u.tr=='w'))x.forEach(u=>u.dr=Math.min(.8,(u.dr||0)+.25));
@@ -998,7 +1033,7 @@ function cr(i){if((S.sh[i]||0)>=60){S.sh[i]-=60;if(S.hs[i])S.hs[i].f=(S.hs[i].f|
 function sl(k){const x=S.inv.splice(k,1)[0];S.cash+=sv(x);save();render()}
 function bu(i){const c=3000;if(evOn()&&S.ec>=c){S.ec-=c;if(S.hs[i])S.hs[i].f=(S.hs[i].f||0)+1;else S.hs[i]={lv:1,s:1,f:0};save();render()}}
 function IV(){const L=SSR.filter(i=>S.sh[i]).map(i=>'<div class="u">'+HE[i]+' '+HN[i]+' · '+S.sh[i]+'/60 <button '+(S.sh[i]>=60?'class="p" ':'disabled ')+'onclick="cr('+i+')">Собрать копию</button></div>').join('');
- return'<p><b>🎒 Инвентарь</b> · 💠 Эхо: '+(S.ec||0)+'</p><b>Осколки SSR</b>'+(L||'<br><small>Пусто. Осколки продаются в магазине.</small>')+'<br><br><b>Осколки UR на выбор</b> ('+(S.us||0)+') <small>80 шт. = 1 копия любого UR</small>'+URG.map(i=>'<div class="u">'+HE[i]+' '+HN[i]+' <button '+((S.us||0)>=80?'':'disabled ')+'onclick="cu('+i+')">Копия (80)</button></div>').join('')+'<br><br><b>Ковка</b> <small>4 предмета одного уровня → 1 предмет следующего (без звёзд)</small>'+[0,1,2,3,4,5].map(t=>{const c=S.inv.filter(x=>x.t==t&&!x.sr).length;return'<div class="u">'+c+'× '+TN[t]+' → 1× '+TN[t+1]+' <button '+(c>=4?'class="p" ':'disabled ')+'onclick="cf('+t+')">Ковать</button> <button '+(c>=8?'':'disabled ')+'onclick="cf('+t+',10)">Ковать ×'+(c>=8?Math.min(10,c>>2):10)+'</button></div>'}).join('')+'<br><br><b>Снаряжение ('+S.inv.length+'/500)</b><div class="row"><button onclick="qs(0)">Продать обычное</button><button onclick="qs(1)">Продать необычное</button><button onclick="qs(2)">Продать редкое</button></div><button style="width:100%" onclick="so()">Сортировать по редкости</button>'+S.inv.map((x,k)=>'<div class="u">'+SL[x.s]+' · '+inm(x)+' <button onclick="mg('+k+')">★ ('+nd(x)+')</button> <button onclick="sl('+k+')">Продать '+fm(sv(x))+'</button></div>').join('')}
+ return'<p><b>🎒 Инвентарь</b> · 💠 Эхо: '+(S.ec||0)+'</p>'+owBoxes()+'<b>Осколки SSR</b>'+(L||'<br><small>Пусто. Осколки продаются в магазине.</small>')+'<br><br><b>Осколки UR на выбор</b> ('+(S.us||0)+') <small>80 шт. = 1 копия любого UR</small>'+URG.map(i=>'<div class="u">'+HE[i]+' '+HN[i]+' <button '+((S.us||0)>=80?'':'disabled ')+'onclick="cu('+i+')">Копия (80)</button></div>').join('')+'<br><br><b>Ковка</b> <small>4 предмета одного уровня → 1 предмет следующего (без звёзд)</small>'+[0,1,2,3,4,5].map(t=>{const c=S.inv.filter(x=>x.t==t&&!x.sr).length;return'<div class="u">'+c+'× '+TN[t]+' → 1× '+TN[t+1]+' <button '+(c>=4?'class="p" ':'disabled ')+'onclick="cf('+t+')">Ковать</button> <button '+(c>=8?'':'disabled ')+'onclick="cf('+t+',10)">Ковать ×'+(c>=8?Math.min(10,c>>2):10)+'</button></div>'}).join('')+'<br><br><b>Снаряжение ('+S.inv.length+'/500)</b><div class="row"><button onclick="qs(0)">Продать обычное</button><button onclick="qs(1)">Продать необычное</button><button onclick="qs(2)">Продать редкое</button></div><button style="width:100%" onclick="so()">Сортировать по редкости</button>'+S.inv.map((x,k)=>'<div class="u">'+SL[x.s]+' · '+inm(x)+' <button onclick="mg('+k+')">★ ('+nd(x)+')</button> <button onclick="sl('+k+')">Продать '+fm(sv(x))+'</button></div>').join('')}
 function EV(){const on=evOn();let h='<p><b>🎪 Испытание Эха</b><br><small>'+(on?'Событие идёт!':'Идёт Пт–Вс через неделю (чередуется с «Лабиринтом Рассвета»).')+' Мощь врагов — от 5M.</small><br>💠 Эхо: '+(S.ec||0)+'</p><button class="p" style="width:100%" '+(on?'':'disabled ')+'onclick="ev1()">В бой (+25 💠) · '+(10-evN('ev').length)+'/10 в час</button><p><small>Магазин UR: герой и копия — по 3000 💠.</small></p><div class="g">';
  URN.forEach((u,k)=>{const i=60+k,o=S.hs[i],c=3000,b='<button '+(on&&S.ec>=c?'':'disabled ')+'onclick="bu('+i+')">'+(o?'Копия':'Герой')+' '+c+' 💠</button>';
   h+=o?card(i,b):'<div class="c s4"><div class="e">'+HE[i]+'</div><b>'+u[0]+'</b> '+EL[u[2]][1]+'<br><small>UR · '+URD[u[3]]+'</small><div>'+b+'</div></div>'});
@@ -1042,9 +1077,10 @@ function stt(i){
   am+=ax.a;
   hm+=ax.h;
   const eb=1+.025*(S.elv?S.elv[el(i)]:0);
+  const tb=ttBonus();   /* титулы: урон и здоровье */
   return[
-    b[0]*m*am*eb*(1+awb(o))*(1+.02*AL(0)),
-    b[1]*m*hm*eb*(1+.02*AL(1))*(HC[i]==3?1+CL_HP:1)
+    b[0]*m*am*eb*(1+awb(o))*(1+.02*AL(0))*(1+tb.d),
+    b[1]*m*hm*eb*(1+.02*AL(1))*(HC[i]==3?1+CL_HP:1)*(1+tb.h)
   ];
 }
 const pw=i=>{const[a,h]=stt(i);return a*3+h/3};
@@ -1142,7 +1178,7 @@ function idleWords(sec){
 
 function claim(){const s=idleSec(),r=ir();S.cash+=s*r[0];S.gold+=s*r[1];S.it=Date.now();gx(20);S.sx.cl++;tq('c',1);msg='Доход получен: +'+fm(s*r[0])+' 💵 +'+fm(s*r[1])+' <i class="cn"></i>';save();render()}
 function foes(n,boss){const k=Math.pow(1.02,n);return[0,1,2,3,4].map(j=>{const b=boss&&j==4,q=!b&&(boss||n%5<1)&&j==2,m=b?3:q?2:1;return{nm:b?'БОСС':q?'Элита':'Проклятие',em:b?'👹':q?'👿':'👺',e:Math.random()*6|0,hp:250*k*m*(FM||1),mx:250*k*m*(FM||1),a:25*k*(b?1.6:q?1.3:1)}})}
-function start(mode,n0,bs0){mode=mode||'camp';if(mode=='aby'){abyStart();return}FM=mode=='dem'?3:mode=='ev'?.6:mode=='ev2'?.8:1;if((mode=='ev'||mode=='ev2')&&evN(mode).length>=10){msg=('Лимит событий: 10 боёв в час. Следующий бой через '+Math.ceil((evN(mode)[0]+36e5-Date.now())/6e4)+' мин.');render();return}if((mode=='ev'&&!evOn())||(mode=='ev2'&&!evOn(1))){msg='Событие сейчас не идёт (Пт–Вс, события чередуются по неделям).';render();return}
+function start(mode,n0,bs0){mode=mode||'camp';if(mode=='aby'){abyStart();return}if(mode=='dng'){dngStart();return}FM=mode=='dem'?3:mode=='ev'?.6:mode=='ev2'?.8:1;if((mode=='ev'||mode=='ev2')&&evN(mode).length>=10){msg=('Лимит событий: 10 боёв в час. Следующий бой через '+Math.ceil((evN(mode)[0]+36e5-Date.now())/6e4)+' мин.');render();return}if((mode=='ev'&&!evOn())||(mode=='ev2'&&!evOn(1))){msg='Событие сейчас не идёт (Пт–Вс, события чередуются по неделям).';render();return}
  /* бой сюжета: запоминаем, на какой строке какой главы он идёт; при повторе («Ещё раз») берём это из прошлого боя */
  let stCh,stLine;
  if(mode=='story'){
@@ -1160,22 +1196,22 @@ function evMin(mode,f){if(mode!='ev'&&mode!='ev2')return f;const p=f.reduce((s,u
 /* Командный бой (B.pr): весь расчёт раунда идёт на общем зерне случайных чисел, поэтому у всех участников он одинаков;
    награды и добыча после расчёта берут обычный Math.random */
 function rnd(){if(!B||!B.pr)return rnd0();const o=Math.random;Math.random=B.pr;try{rnd0()}finally{Math.random=o}}
-function rnd0(){const A=B.a,C=B.b;[[A,C],[C,A]].forEach(p=>{const sb=1+CL_BUFF*Math.min(3,p[0].filter(v=>v.hp>0&&v.cl==0).length);p[0].forEach(u=>{if(u.hp<=0)return;let t=p[1].find(v=>v.hp>0),fr=0;
+function rnd0(){const A=B.a,C=B.b;if(B.cpi===undefined)cpBegin();if(B.cp)cpRoundStart();[[A,C],[C,A]].forEach((p,pass)=>{const sb=1+CL_BUFF*Math.min(3,p[0].filter(v=>v.hp>0&&v.cl==0).length);p[0].forEach(u=>{if(u.hp<=0)return;let t=p[1].find(v=>v.hp>0),fr=0;
   /* дезориентированный (💫) в свой ход бьёт случайного живого союзника, а если его нет, промахивается */
   if(u.dz){u.dz=0;fr=1;const al=p[0].filter(v=>v!=u&&v.hp>0);t=al.length?al[Math.random()*al.length|0]:null}
   if(t){if(fr)t.hp-=u.a*mu(u.e,t.e)*(.9+Math.random()*.2);
    else if(!dodges(t)){   /* Ассасин уклоняется: удар не наносит урона */
-    const d=u.a*(u.tr=='b'?Math.max(1,mu(u.e,t.e)):mu(u.e,t.e))*(.9+Math.random()*.2)*(1-(t.dr||0))*wf(u,t)*critMul(u)*sb;t.hp-=d;wx(u,t,d,p);if(u.tr=='l')u.hp=Math.min(u.mx,u.hp+d*.25);if(u.tr=='c'){const t2=p[1].find(v=>v.hp>0&&v!=t);if(t2)t2.hp-=d*.6}
+    const d=u.a*(u.tr=='b'?Math.max(1,mu(u.e,t.e)):mu(u.e,t.e))*(.9+Math.random()*.2)*(1-(t.dr||0))*wf(u,t)*critMul(u)*sb;t.hp-=d;wx(u,t,d,p);if(u.vamp)u.hp=Math.min(u.mx,u.hp+d*u.vamp);if(u.tr=='l')u.hp=Math.min(u.mx,u.hp+d*.25);if(u.tr=='c'){const t2=p[1].find(v=>v.hp>0&&v!=t);if(t2)t2.hp-=d*.6}
     if(u.cl==4&&t.hp>0&&Math.random()<CL_DZC)t.dz=1}}
-  if(u.k&&B.r%3==2)p[1].forEach(v=>{if(v.hp>0)v.hp-=u.a*(.3+.05*u.k)*mu(u.e,v.e)*sb})})});
+  if(u.k&&B.r%3==2)p[1].forEach(v=>{if(v.hp>0)v.hp-=u.a*(.3+.05*u.k)*mu(u.e,v.e)*sb});if(B.cp)cpFix()});if(B.cp&&pass==0)cpAct()});
  B.r++;A.forEach(u=>{if(u.hp<=0)return;aw3f(u,A,C);if(u.xh)u.hp=Math.min(u.mx,u.hp+u.mx*u.xh);   /* регенерация от аксессуаров */if(u.tr=='h')A.forEach(v=>{if(v.hp>0)v.hp=Math.min(v.mx,v.hp+v.mx*.04)});if(u.tr=='b')C.forEach(v=>{if(v.hp>0)v.hp-=v.mx*.03});if(u.tr=='r'&&!B.rv){const d=A.find(v=>v.hp<=0);if(d){d.hp=d.mx*.5;B.rv=1}}});
  {const ns=Math.min(3,A.filter(v=>v.hp>0&&v.cl==0).length);if(ns)A.forEach(v=>{if(v.hp>0)v.hp=Math.min(v.mx,v.hp+v.mx*CL_HEAL*ns)})}
- if(B.mode=='aby')abyTick();   /* Бездна волн: дары-ауры и особенности волны */
+ if(B.cp){cpFix();cpRoundEnd()}if(B.mode=='aby')abyTick();if(B.cp)cpFix();   /* Бездна волн: дары-ауры и особенности волны */
  if(B.pr)Math.random=B.rr;const wa=A.some(u=>u.hp>0),wb=C.some(u=>u.hp>0);
- if(!wb){B.end=1;evUse(B.mode);const k=Math.pow(1.02,N())*(1+.03*AL(2)),bs=B.mode=='camp'&&S.st%10==0?5:1;
-  if(B.mode=='camp'){S.cash+=30*k*bs;S.gold+=8*k*bs;S.gems+=bs>1?20:2;if(bs>1)S.tk++;S.st++;if(S.st>30){S.st=1;S.ch++}}else if(B.mode=='ev2'){S.ed=(S.ed||0)+10;S.gems+=5}else if(B.mode=='dp'){Party.won()}else if(B.mode=='inf'){infw()}else if(B.mode=='ev'){S.ec=(S.ec||0)+25;S.gems+=5}else if(B.mode=='story'){S.cash+=60*Math.pow(1.02,B.n);S.gems+=10;storyWon()}else if(B.mode=='aby'){abyWon()}else{S.ar++;S.gems+=15;S.cash+=60*k}
+ if(!wb){B.end=1;ttAdd('kills',B.b.filter(v=>v.hp<=0).length);evUse(B.mode);const k=Math.pow(1.02,N())*(1+.03*AL(2)),bs=B.mode=='camp'&&S.st%10==0?5:1;
+  if(B.mode=='camp'){S.cash+=30*k*bs;S.gold+=8*k*bs;S.gems+=bs>1?20:2;if(bs>1)S.tk++;S.st++;if(S.st>30){S.st=1;S.ch++}}else if(B.mode=='ev2'){S.ed=(S.ed||0)+10;S.gems+=5}else if(B.mode=='dp'){Party.won()}else if(B.mode=='inf'){infw()}else if(B.mode=='ev'){S.ec=(S.ec||0)+25;S.gems+=5}else if(B.mode=='story'){S.cash+=60*Math.pow(1.02,B.n);S.gems+=10;storyWon()}else if(B.mode=='aby'){abyWon()}else if(B.mode=='dng'){dngWon()}else{S.ar++;if(B.mode=='arena')ttAdd('arena',1);S.gems+=15;S.cash+=60*k}
   gx(B.mode=='aby'?abyXp():12+N()*.5);S.sx.w++;tq('w',1);B.drop=Math.random()<.6?drop():null;save();if(B.auto)setTimeout(()=>{if(V=='bat'&&B&&B.auto)start(B.mode)},1200)}
- else if(!wa||B.r>80){B.end=-1;B.auto=false;S.sx.l++;evUse(B.mode);if(B.mode=='dp')Party.lost();if(B.mode=='aby')abyLost()}}
+ else if(!wa||B.r>80){B.end=-1;B.auto=false;S.sx.l++;ttAdd('kills',B.b.filter(v=>v.hp<=0).length);evUse(B.mode);if(B.mode=='dp')Party.lost();if(B.mode=='aby')abyLost()}}
 function pull(n){const res=[];for(let k=0;k<n;k++){if(S.tk>=1)S.tk--;else if(S.gems>=150)S.gems-=150;else break;
  S.pity++;const r=Math.random()*100;let q=r<S.ur?3:r<S.ur+S.ssr?2:r<S.ur+S.ssr+S.sr?1:0;if(S.pity>=200)q=3;if(q==3)S.pity=0;
  const pl=HN.map((x,i)=>i).filter(i=>rr(i)==q),i=pl[Math.random()*pl.length|0];
@@ -1353,17 +1389,19 @@ SP.o=['Аэон','🌌'];SP.i=['Ирма','🗡️'];
 ].forEach((c,k)=>ST.push([c[0],c[1].map(l=>typeof l=='string'?[SP[l[0]][0],SP[l[0]][1],l.slice(2)]:l),{g:900+k*25}]));
 const SL=['⚔️ Оружие','🛡️ Броня','💍 Амулет','⛑️ Шлем','🥾 Ботинки'],TN=['Обычное','Необычное','Редкое','Сверхредкое','Эпическое','Легендарное','Мифическое'],IN=[['Ржавый меч','Клинок стража','Меч Хранителя','Реликвия Печати'],['Роба ученика','Кираса стража','Мантия Хранителя','Доспех Печати'],['Талисман','Амулет стража','Печать Хранителя','Сердце Печати']],ABN=['Луч Печати','Тёмный разрыв','Цепная молния','Огненный шторм','Прилив','Шипы леса'];
 const ib=x=>.15*(1+x.t*.8)*(1+.1*x.l)*(1+.25*(x.sr||0)),ec=x=>Math.floor(100*Math.pow(1.3,x.l)*(1+x.t)),ac=l=>Math.floor(40*Math.pow(1.35,l));
-const inm=x=>TN[x.t]+' '+['меч','броня','амулет','шлем','ботинки'][x.s]+(x.sr?' '+'★'.repeat(x.sr):'')+' +'+x.l+' (+'+Math.round(ib(x)*100)+'%)';
+const inm=x=>TN[x.t]+' '+['меч','броня','амулет','шлем','ботинки'][x.s]+(x.sr?' '+'★'.repeat(x.sr):'')+' +'+x.l+(x.l>=eqCap(x)?' (макс)':'/'+eqCap(x))+' (+'+Math.round(ib(x)*100)+'%)';
 function drop(m){const r=Math.random(),it={s:Math.random()*5|0,t:Math.max(m||0,r<.002?6:r<.012?5:r<.05?4:r<.15?3:r<.35?2:r<.65?1:0),l:0};S.inv.push(it);if(S.inv.length>500){let m=0;const v=x=>x.t*10+(x.sr||0)*100+x.l/100;S.inv.forEach((x,k)=>{if(v(x)<v(S.inv[m]))m=k});S.inv.splice(m,1)};return it}
 function sel(i){S.sel=i;go('hd')}
 function gl(){go('her')}
 function su(i){const o=S.hs[i];if(o.s<10&&(o.f||0)>=o.s){o.f-=o.s;o.s++;save();render()}}
-function eu(s){const x=S.hs[S.sel].eq[s],c=ec(x);if(x.l<30&&S.cash>=c){S.cash-=c;x.l++;save();render()}}
+/* 1.1.4.0: предел уровня зависит от редкости (EQ_CAP). Предмет, чей уровень уже выше нового предела,
+   сохраняет уровень (его не урезают), но дальше качать его нельзя. */
+function eu(s){const x=S.hs[S.sel].eq[s],c=ec(x);if(x.l<eqCap(x)&&S.cash>=c){S.cash-=c;x.l++;save();render()}}
 function eq(s,k){const o=S.hs[S.sel],y=S.inv.splice(k,1)[0];if(o.eq[s])S.inv.push(o.eq[s]);o.eq[s]=y;save();render()}
 function au(j){const o=S.hs[S.sel],c=ac(o.ab[j]);if(o.ab[j]<50&&S.gold>=c){S.gold-=c;o.ab[j]++;save();render()}}
 function HD(){const i=S.sel,o=S.hs[i];if(!o)return'';o.eq=o.eq||[];while(o.eq.length<5)o.eq.push(null);o.ab=o.ab||[1,0];
  let h='<p><button onclick="gl()">← К героям</button></p><div class="g" style="grid-template-columns:1fr">'+card(i,'<button onclick="lvup('+i+',1)">Ур +1 · '+fm(lc(i))+'</button><button onclick="lvup('+i+',10)">+10</button>'+advBtn(i)+'<button onclick="hr('+i+')">Сброс</button>')+'</div>'+(i>=60&&i<66?'<div class="n">⭐ UR+: '+URD[URN[i-60][3]]+'</div>':'')+CLH(i)+RKH(i)+(HQ[i]>=3?AWH(i):'')+'<b>Снаряжение</b> <small>(падает после боёв)</small>';
- [0,1,2,3,4].forEach(s=>{const x=o.eq[s];h+='<div class="u">'+SL[s]+': '+(x?inm(x)+' <button onclick="eu('+s+')">Ур+ '+fm(ec(x))+'💵</button> <button onclick="mge('+s+')">★ ('+nd(x)+')</button> <button onclick="er('+s+')">Сброс</button>':'пусто')+'</div>';
+ [0,1,2,3,4].forEach(s=>{const x=o.eq[s];h+='<div class="u">'+SL[s]+': '+(x?inm(x)+(x.l<eqCap(x)?' <button onclick="eu('+s+')">Ур+ '+fm(ec(x))+'💵</button>':' <button disabled>Макс. уровень</button>')+' <button onclick="mge('+s+')">★ ('+nd(x)+')</button> <button onclick="er('+s+')">Сброс</button>':'пусто')+'</div>';
   S.inv.map((y,k)=>[y,k]).filter(p=>p[0].s==s).slice(-6).forEach(p=>h+='<button style="margin:2px" onclick="eq('+s+','+p[1]+')">'+inm(p[0])+'</button>')});
  h+=ACCH(i)+'<br><b>Способности</b>'+[0,1].map(j=>'<div class="u">'+(j?'Закалка духа (+6% к статам)':ABN[el(i)]+' (каждый 3-й раунд, урон по всем)')+' · ур. '+o.ab[j]+' <button onclick="au('+j+')">Ур+ '+fm(ac(o.ab[j]))+'<i class="cn"></i></button></div>').join('');
  return h}
@@ -1380,21 +1418,21 @@ async function impo(){
 async function rst(){
  if(!await Ui.ask('Сбросить прогресс?','<p>Весь прогресс аккаунта будет стёрт и заменён новой игрой. Отменить это нельзя: если нужна копия, сначала сделайте экспорт.</p>',[{t:'Отмена',v:0},{t:'Стереть всё',v:1,c:'p'}]))return;
  S=def();B=null;R=null;save();Cloud.push();msg='Прогресс сброшен.';go('home')}
-function ACC(){const u=Cloud.user;return'<div class="n">'+avOf()+' <b>'+esc(Cloud.nick())+'</b><br><small>'+esc(u?u.email:'')+'</small><br><small>☁️ <span id="cs2"></span></small><div class="row" style="margin:8px 0 0"><button class="p" onclick="Cloud.manual()">Сохранить сейчас</button><button onclick="Auth.logout()">Выйти из аккаунта</button></div><div class="row" style="margin:8px 0 0"><button onclick="Social.openTop()">🏆 Топ игроков</button><button onclick="go(\'chat\')">💬 Чат</button><button onclick="Social.rename()">✏️ Сменить имя</button><button onclick="Social.avatar()">'+avOf()+' Аватар</button></div><small>Версия игры: '+VERSION+'</small></div>'}
+function ACC(){const u=Cloud.user;return'<div class="n">'+avOf()+' <b>'+esc(Cloud.nick())+'</b>'+ttBadges()+'<br><small>'+esc(u?u.email:'')+'</small><br><small>☁️ <span id="cs2"></span></small><div class="row" style="margin:8px 0 0"><button class="p" onclick="Cloud.manual()">Сохранить сейчас</button><button onclick="Auth.logout()">Выйти из аккаунта</button></div><div class="row" style="margin:8px 0 0"><button onclick="Social.openTop()">🏆 Топ игроков</button><button onclick="go(\'chat\')">💬 Чат</button><button onclick="Social.rename()">✏️ Сменить имя</button><button onclick="Social.avatar()">'+avOf()+' Аватар</button></div><small>Версия игры: '+VERSION+'</small></div>'}
 function BAK(){return'<p><b>💾 Резервная копия</b><br><small>Прогресс сохраняется в облаке автоматически. Экспорт и импорт нужны для ручной копии: сохраните текст в файл или вставьте его обратно.</small></p><textarea id="io" rows="3" placeholder="Здесь появится текст сохранения. Для импорта вставьте его сюда."></textarea><div class="row"><button onclick="expo()">Экспорт</button><button onclick="impo()">Импорт</button></div><div class="row"><button onclick="expf()">Скачать файл</button><button onclick="$(\'iof\').click()">Открыть файл…</button></div><input type="file" id="iof" hidden accept=".json,.txt,application/json,text/plain" onchange="impf(this)"><p><button onclick="rst()">Сбросить прогресс</button></p>'}
-function ub(u){return'<div class="u'+(u.hp<=0?' d':'')+'">'+u.em+' '+u.nm+' '+EL[u.e][1]+(u.cl>=0&&CLS[u.cl]?CLS[u.cl][1]:'')+(u.dz?' 💫':'')+' <small style="display:inline">⚔'+fm(u.a)+'</small><div class="bar"><i class="'+(u.nm=='БОСС'||B.b.includes(u)?'r':'')+'" style="width:'+Math.max(0,u.hp/u.mx*100)+'%"></i></div></div>'}
+function ub(u){return'<div class="u'+(u.hp<=0?' d':'')+'">'+u.em+' '+u.nm+' '+EL[u.e][1]+(u.cl>=0&&CLS[u.cl]?CLS[u.cl][1]:'')+(u.dz?' 💫':'')+(u.inv?' 🛡️':'')+(u.shd>0?' 🔰':'')+(u.burn>0?' 🔥':'')+' <small style="display:inline">⚔'+fm(u.a)+'</small><div class="bar"><i class="'+(u.nm=='БОСС'||B.b.includes(u)?'r':'')+'" style="width:'+Math.max(0,u.hp/u.mx*100)+'%"></i></div></div>'}
 function bat(){const pa=B.a.reduce((s,u)=>s+u.a*3+u.mx/3,0),pb=B.b.reduce((s,u)=>s+u.a*3+u.mx/3,0);
- return'<div style="text-align:center"><b>'+(B.mode=='camp'?'Глава '+S.ch+' — '+S.st+(S.st%10==0?' · БОСС':''):B.mode=='dp'?'Демоническая схватка · команда · ярус '+B.tier:B.mode=='inf'?'Бесконечная битва · ярус '+(S.tr+(B.end==1?0:1)):B.mode=='aby'?abyHead():B.mode=='ev2'?'Лабиринт Рассвета':B.mode=='ev'?'Испытание Эха':B.mode=='story'?'Хроники · '+ST[R.c][0]:'Арена · победы: '+S.ar)+'</b><br><small>'+fm(pa)+' vs '+fm(pb)+(B.run&&!B.end?' · раунд '+B.r:'')+'</small></div>'+(B.mode=='aby'?abyInfo():'')+'<div class="bf"><div>'+B.a.map(ub).join('')+'</div><div>'+B.b.map(ub).join('')+'</div></div>'
- +(B.mode=='aby'?'':B.end==1?'<div class="n">🏆 Победа!'+(B.drop?' Добыча: '+inm(B.drop):'')+'</div>':B.end==-1?'<div class="n">💀 Поражение — усильте героев.</div>':'')}
+ return'<div style="text-align:center"><b>'+(B.mode=='camp'?'Глава '+S.ch+' — '+S.st+(S.st%10==0?' · БОСС':''):B.mode=='dp'?'Демоническая схватка · команда · ярус '+B.tier:B.mode=='inf'?'Бесконечная битва · ярус '+(S.tr+(B.end==1?0:1)):B.mode=='aby'?abyHead():B.mode=='dng'?dngHead():B.mode=='ev2'?'Лабиринт Рассвета':B.mode=='ev'?'Испытание Эха':B.mode=='story'?'Хроники · '+ST[R.c][0]:'Арена · победы: '+S.ar)+'</b><br><small>'+fm(pa)+' vs '+fm(pb)+(B.run&&!B.end?' · раунд '+B.r:'')+'</small></div>'+(B.mode=='aby'?abyInfo():'')+CPB()+'<div class="bf"><div>'+B.a.map(ub).join('')+'</div><div>'+B.b.map(ub).join('')+'</div></div>'
+ +(B.mode=='aby'?'':B.end==1?'<div class="n">🏆 Победа!'+(B.drop?' Добыча: '+inm(B.drop):'')+(B.dngMsg?'<br>'+B.dngMsg:'')+'</div>':B.end==-1?'<div class="n">💀 Поражение — усильте героев.</div>':'')}
 function render(){
  $('top').innerHTML=HUD();
- let h=V!='home'?'<p><button onclick="'+(V=='bat'&&B&&B.mode=='aby'?"if(!AR||AR.over||B.end==-1||ask('aby','Выйти из Бездны? Забег закончится, дары пропадут.'))abyRetire()":"B=null;go('"+(V=='forge'?'camp':'home')+"')")+'">← Назад</button></p>':'';
+ let h=V!='home'?'<p><button onclick="'+(V=='bat'&&B&&B.mode=='aby'?"if(!AR||AR.over||B.end==-1||ask('aby','Выйти из Бездны? Забег закончится, дары пропадут.'))abyRetire()":"B=null;go('"+(V=='forge'?'camp':V=='bat'&&B&&B.mode=='dng'?'ow':'home')+"')")+'">← Назад</button></p>':'';
  if(msg){h+='<div class="n">'+msg+'</div>';msg=''}
  if(V=='home'){h+=HOME()}
  else if(V=='her'){h+=SB()+CFB()+'<div class="f"><button class="'+(F<0?'on':'')+'" onclick="F=-1;render()">Все</button>'+EL.map((x,k)=>'<button class="'+(F==k?'on':'')+'" onclick="F='+k+';render()">'+x[1]+'</button>').join('')+'</div><div class="g">'
   +HN.map((x,i)=>i).filter(i=>(F<0||el(i)==F)&&(CF<0||HC[i]==CF)).sort(hso).map(i=>S.hs[i]?card(i,'<button onclick="lvup('+i+',1)">+1 · '+fm(lc(i))+'</button><button onclick="sel('+i+')">Подробнее</button>'):card(i)).join('')+'</div>'}
  else if(V=='team'){h+='<p><b>Состав: '+S.team.length+'/5</b> <small>(порядок = очередь целей)</small></p>'+SB()+CFB()+'<div class="f"><button class="'+(F<0?'on':'')+'" onclick="F=-1;render()">Все</button>'+EL.map((x,k)=>'<button class="'+(F==k?'on':'')+'" onclick="F='+k+';render()">'+x[1]+'</button>').join('')+'</div><div class="g">'
-  +HN.map((x,i)=>i).filter(i=>S.hs[i]&&(F<0||el(i)==F)&&(CF<0||HC[i]==CF)).sort(hso).map(i=>card(i,'<button class="'+(S.team.includes(i)?'p':'')+'" onclick="tg('+i+')">'+(S.team.includes(i)?'✔ В бою':'Выбрать')+'</button>')).join('')+'</div><button class="p" onclick="start(B?B.mode:\'camp\')">Подтвердить</button>'}
+  +HN.map((x,i)=>i).filter(i=>S.hs[i]&&(F<0||el(i)==F)&&(CF<0||HC[i]==CF)).sort(hso).map(i=>card(i,'<button class="'+(S.team.includes(i)?'p':'')+'" onclick="tg('+i+')">'+(S.team.includes(i)?'✔ В бою':'Выбрать')+'</button>')).join('')+'</div>'+CPS()+'<button class="p" onclick="start(B?B.mode:\'camp\')">Подтвердить</button>'}
  else if(V=='bat'&&B.mode=='dp'){h+=PBAT()}
  else if(V=='bat'&&B.mode=='aby'){h+='<div id="bf">'+bat()+'</div>'+ABY_BAT()}
  else if(V=='bat'){h+='<div id="bf">'+bat()+'</div>'+(B.mode=='story'&&B.end==1?'<button class="p" style="width:100%" onclick="gr()">Продолжить сюжет ▶</button>':'')+'<div class="row"><button class="p" onclick="B.run=true;render()"'+(B.run&&!B.end?' disabled':'')+'>'+(B.end?'—':'Начать')+'</button><button onclick="start(B.mode)">'+(B.end?'Ещё раз':'Сбросить')+'</button>'+(B.mode=='story'?'':'<button class="'+(B.auto?'on':'')+'" onclick="B.auto=!B.auto;if(B.auto)B.run=true;render()">Повтор: '+(B.auto?'вкл':'выкл')+'</button>')+'<button onclick="go(\'team\')">Настроить состав</button></div>'}
@@ -1413,6 +1451,7 @@ function render(){
  else if(V=='ps')h+=PS();
  else if(V=='ev2')h+=EV2();
  else if(V=='wb')h+=WB();
+ else if(V=='ow')h+=OWV();
  else if(V=='af')h+=AF();
  else if(V=='rs')h+=RS();
  else if(V=='chat')h+=CHAT();
@@ -1538,8 +1577,8 @@ const Auth={mode:'in',busy:0,leaving:0,
   $('gw').hidden=true;$('auth').hidden=false},
  msgOf(e){
   const c=String((e&&(e.code||e.error_code))||''),m=String((e&&e.message)||e||''),a=c+' '+m;
-  if(c==='PGRST205'||c==='42P01'||(/saves/i.test(m)&&/schema cache|does not exist/i.test(m)))return'таблица public.saves не найдена — выполните файл supabase-all-in-one-1.1.3.7.sql в SQL Editor проекта Supabase.';
-  if(c==='42501'||/row-level security|permission denied/i.test(m))return'нет доступа к таблице saves — выполните supabase-all-in-one-1.1.3.7.sql целиком (политики и GRANT).';
+  if(c==='PGRST205'||c==='42P01'||(/saves/i.test(m)&&/schema cache|does not exist/i.test(m)))return'таблица public.saves не найдена — выполните файл supabase-all-in-one-1.1.4.0.sql в SQL Editor проекта Supabase.';
+  if(c==='42501'||/row-level security|permission denied/i.test(m))return'нет доступа к таблице saves — выполните supabase-all-in-one-1.1.4.0.sql целиком (политики и GRANT).';
   if(c==='invalid_credentials'||/invalid login credentials/i.test(m))return'Неверный email или пароль.';
   if(c==='email_not_confirmed'||/email not confirmed/i.test(m))return'Email не подтверждён. Откройте письмо от Supabase, перейдите по ссылке и затем войдите.';
   if(c==='user_already_exists'||/already registered|already been registered/i.test(m))return'Этот email уже зарегистрирован. Перейдите на вкладку «Вход».';
@@ -2854,6 +2893,7 @@ const Dart = {
 
     r.dart--;
     r.ps++;
+    ttLudCheck();
 
     const roll = dtRoll(w, fam);
     const out = { w: w, idx: roll.idx, from: from, txt: '', round: 0 };
@@ -3202,6 +3242,7 @@ function HOME(){
  const s=idleSec(),ev=evOn(),ev2=evOn(1),wb=wbSlot(),dt=dtOn(),
  N=[
   [82,18,'start()','⚔️','Кампания'],
+  [62,53,'gow()','🗺️','Открытый мир'],
   [67,18,'ge()','🎪','Событие',ev?'идёт!':'Пт–Вс',ev],
   [75,18,'tb()','🤖','Авто: '+(S.bg?'вкл':'выкл'),'',S.bg],
   [89,18,'gs()','📖','Хроники'],
@@ -3260,7 +3301,7 @@ const Chat={msgs:[],last:0,at:0,busy:0,err:'',draft:'',seen:0,sending:0,sentAt:0
  barText(){const m=this.msgs[this.msgs.length-1];return m?m.nick+': '+m.body:'Чат игроков'},
  html(){
   if(!this.msgs.length)return'<small style="text-align:center;margin:30px 0">'+(this.err?'Не удалось загрузить сообщения.':this.at?'Пока тихо. Напишите первым!':'⏳ Загрузка…')+'</small>';
-  return this.msgs.map(m=>'<div class="cm'+(this.mine(m)?' me':'')+'"><b>'+esc(m.nick)+'</b><small>'+new Date(m.created_at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+'</small><div>'+esc(m.body)+'</div></div>').join('')},
+  return this.msgs.map(m=>'<div class="cm'+(this.mine(m)?' me':'')+'"><b'+(Titles.col(m.user_id)?' style="color:'+Titles.col(m.user_id)+'"':'')+'>'+Titles.tag(m.user_id)+esc(m.nick)+'</b><small>'+new Date(m.created_at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+'</small><div>'+esc(m.body)+'</div></div>').join('')},
  paint(){
   const t=$('cb-t'),n=$('cb-n');
   if(t)t.textContent=this.barText();
@@ -3300,9 +3341,9 @@ const Social={ok:0,err:'',sig:'',at:0,busy:0,
  sigOf(r){return JSON.stringify([r.nick,r.avatar,r.level,Math.round(r.power),Math.round(r.wb_dmg),r.vip,r.chapter,r.stage])},
  msgOf(e){
   const c=String((e&&e.code)||''),m=String((e&&e.message)||e||'');
-  if(c==='PGRST202'||c==='42883'||/could not find the function/i.test(m))return'Команды и мировой босс ещё не подключены: выполните файл supabase-all-in-one-1.1.3.7.sql в SQL Editor проекта Supabase (один раз).';
-  if(c==='PGRST205'||c==='42P01'||/schema cache|does not exist/i.test(m))return'Чат и топ ещё не подключены: выполните файл supabase-all-in-one-1.1.3.7.sql в SQL Editor проекта Supabase (один раз).';
-  if(c==='42501'||/row-level security|permission denied/i.test(m))return'Нет доступа к таблицам чата и топа: выполните supabase-all-in-one-1.1.3.7.sql целиком (политики и GRANT).';
+  if(c==='PGRST202'||c==='42883'||/could not find the function/i.test(m))return'Команды и мировой босс ещё не подключены: выполните файл supabase-all-in-one-1.1.4.0.sql в SQL Editor проекта Supabase (один раз).';
+  if(c==='PGRST205'||c==='42P01'||/schema cache|does not exist/i.test(m))return'Чат и топ ещё не подключены: выполните файл supabase-all-in-one-1.1.4.0.sql в SQL Editor проекта Supabase (один раз).';
+  if(c==='42501'||/row-level security|permission denied/i.test(m))return'Нет доступа к таблицам чата и топа: выполните supabase-all-in-one-1.1.4.0.sql целиком (политики и GRANT).';
   if(/rate_limited/.test(m))return'Не так быстро: одно сообщение раз в пару секунд.';
   if(/failed to fetch|networkerror|network request failed|load failed/i.test(m))return'Нет связи с сервером. Повторим автоматически.';
   return m||'Неизвестная ошибка.'},
@@ -3400,7 +3441,7 @@ const Top={mode:'power',c:{},busy:0,
   let h=c.err?'<div class="er">'+esc(c.err)+'</div>':'';
   if(!c.rows)return h||'<p style="text-align:center">⏳ Загрузка…</p>';
   const me=Cloud.user.id,medal=['🥇','🥈','🥉'];
-  h+=c.rows.map((p,i)=>'<div class="tr'+(p.user_id==me?' me':'')+'"><span class="rk">'+(medal[i]||i+1)+'</span><span class="ta">'+esc(AV.includes(p.avatar)?p.avatar:AV[0])+'</span><span class="nm">'+esc(p.nick)+'<small>ур. '+p.level+' · VIP '+p.vip+'</small></span><span class="vl">'+this.val(m,p)+'</span></div>').join('')||'<p style="text-align:center">Пока в рейтинге никого нет.</p>';
+  h+=c.rows.map((p,i)=>'<div class="tr'+(p.user_id==me?' me':'')+'"><span class="rk">'+(medal[i]||i+1)+'</span><span class="ta">'+esc(AV.includes(p.avatar)?p.avatar:AV[0])+'</span><span class="nm"'+(Titles.col(p.user_id)?' style="color:'+Titles.col(p.user_id)+'"':'')+'>'+Titles.tag(p.user_id)+esc(p.nick)+'<small>ур. '+p.level+' · VIP '+p.vip+'</small></span><span class="vl">'+this.val(m,p)+'</span></div>').join('')||'<p style="text-align:center">Пока в рейтинге никого нет.</p>';
   if(c.rank&&!c.rows.some(p=>p.user_id==me))h+='<p style="text-align:center">Ваше место: <b>'+c.rank+'</b></p>';
   else if(c.rank)h+='<p style="text-align:center"><small>Ваше место: '+c.rank+'</small></p>';
   return h},
@@ -3436,12 +3477,12 @@ let netOn=0;
 function netStart(){
  if(netOn)return;netOn=1;
  Social.boot();Chat.start();
- setInterval(()=>{Chat.tick();Social.tick();Party.tick()},1000);
+ setInterval(()=>{Chat.tick();Social.tick();Party.tick();Titles.tick()},1000);
  setTimeout(()=>Upd.check(),15000);
  setInterval(()=>Upd.check(),600000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&PLAY){Chat.at=0;Upd.check()}})}
 /* ═══════════ ДЕМОНИЧЕСКАЯ СХВАТКА: КОМАНДЫ ИГРОКОВ ═══════════
-   Правила держит сервер (функции party_* в supabase-all-in-one-1.1.3.7.sql): до 5 игроков, от игрока 1–2 бойца,
+   Правила держит сервер (функции party_* в supabase-all-in-one-1.1.4.0.sql): до 5 игроков, от игрока 1–2 бойца,
    на всю команду 5 мест для героев, ярус = ярус самого слабого участника + 1.
    Бой считают сами клиенты по одинаковым данным (бойцы всех участников + общее зерно случайных чисел),
    поэтому у всех он идёт одинаково. Итог фиксирует сервер (первый ответ), награду каждый получает один раз. */
@@ -3453,7 +3494,7 @@ const Party={my:null,list:null,ld:0,err:'',busy:0,pb:0,at:0,gen:0,sim:0,rep:null
  async rpc(n,a){const r=await Cloud.sb.rpc(n,a||{});if(r.error)throw r.error;return r.data},
  msgOf(e){
   const m=String((e&&e.message)||e||''),c=String((e&&e.code)||'');
-  if(c==='PGRST202'||c==='42883'||/could not find the function/i.test(m))return'Команды и мировой босс ещё не подключены: выполните файл supabase-all-in-one-1.1.3.7.sql в SQL Editor проекта Supabase (один раз).';
+  if(c==='PGRST202'||c==='42883'||/could not find the function/i.test(m))return'Команды и мировой босс ещё не подключены: выполните файл supabase-all-in-one-1.1.4.0.sql в SQL Editor проекта Supabase (один раз).';
   const T={bad_heroes:'Выберите одного или двух бойцов.',already_in_party:'Вы уже состоите в команде.',not_open:'Бой уже идёт, вступить нельзя. Попробуйте после боя.',party_full:'В команде уже 5 игроков.',no_slots:'В команде не хватает мест для ваших бойцов (всего 5 мест).',not_ready:'Не все участники нажали «Я готов».',not_leader:'Это может сделать только лидер команды.',not_in_party:'Вы не в команде.',fighting:'Идёт бой — подождите его конца.',no_player:'Профиль игрока ещё создаётся. Повторите через минуту.',no_party:'Эта команда уже распалась.',bad_run:'Бой уже закончился.',bad_target:'Так нельзя.'};
   for(const k in T)if(m.indexOf(k)>=0)return T[k];
   return Social.msgOf(e)},
@@ -3778,7 +3819,782 @@ function WB(){
  h+='<p><b>Лучшие по урону</b></p>'+((r.top||[]).map((t,i)=>'<div class="tr'+(t.mine?' me':'')+'"><span class="rk">'+(['🥇','🥈','🥉'][i]||i+1)+'</span><span class="nm">'+esc(t.nick)+'</span><span class="vl">'+fm(t.damage)+'</span></div>').join('')||'<p><small>Пока никто не бил босса.</small></p>');
  h+='<p><small>Призы: 🥇 💎 500, 🎫 10, эпическое снаряжение и ещё 3 бонуса · 🥈 💎 250, 🎫 5, сверхредкое снаряжение и 2 бонуса · 🥉 💎 120, 🎫 2, редкое снаряжение и бонус.</small></p>';
  return h}
+/* ═══════════════════════════════════════════════════════════════════════════
+   1.1.4.0 · ТИТУЛЫ
+   Шесть титулов с цветом и бонусом к боевым характеристикам.
+     Маг бездны, Король проклятий, Сильнейший, Бедствие, Король смертных — месячные:
+        сервер подводит итоги прошлого месяца (по UTC), победители носят титул весь следующий месяц.
+     Лудоман — вечный: 500 бросков дротиков за одно событие.
+   Свои цифры месяца игра сама отправляет на сервер (title_report); итоги приходят из title_holders.
+   Все числа бонусов собраны в таблице TITLES, их можно менять здесь.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* b — бонусы: d — урон, h — здоровье, f — защита (снижение получаемого урона), c — шанс критического удара */
+const TITLES=[
+ {id:'aby',nm:'Маг бездны',      em:'🌀',col:'#a45cff',per:'на месяц',
+  how:'больше всех завершённых забегов «Бездны волн» за месяц',
+  b:{d:.03,c:.02}, bt:'+3% к урону, +2% к шансу крита', cn:'purple'},
+ {id:'cur',nm:'Король проклятий',em:'👺',col:'#ff4d4d',per:'на месяц',
+  how:'больше всех убитых врагов за месяц (в любых боях)',
+  b:{d:.05}, bt:'+5% к урону', cn:'red'},
+ {id:'lud',nm:'Лудоман',         em:'🎰',col:'#3fcf6a',per:'навсегда',
+  how:'500 бросков дротиков за одно событие «Ярмарка дротиков»',
+  b:{d:.03,h:.03,f:.03}, bt:'+3% к здоровью, урону и защите', cn:'green'},
+ {id:'ar1',nm:'Сильнейший',      em:'🥇',col:'#5ec8ff',per:'на месяц',
+  how:'1 место по победам на арене за месяц',
+  b:{d:.04,h:.04,f:.04}, bt:'+4% к здоровью, урону и защите', cn:'light blue'},
+ {id:'ar2',nm:'Бедствие',        em:'🥈',col:'#ff9a2e',per:'на месяц',
+  how:'2 место по победам на арене за месяц',
+  b:{d:.03,h:.03,f:.03}, bt:'+3% к здоровью, урону и защите', cn:'orange'},
+ {id:'ar3',nm:'Король смертных', em:'🥉',col:'#ffd84a',per:'на месяц',
+  how:'3 место по победам на арене за месяц',
+  b:{d:.02,h:.02,f:.02}, bt:'+2% к здоровью, урону и защите', cn:'yellow'}];
+
+/* Порядок важности, когда у игрока несколько титулов: по нему выбирается цвет имени */
+const TITLE_PRI=['ar1','ar2','ar3','cur','aby','lud'];
+const titleOf=id=>TITLES.find(x=>x.id==id);
+
+/* Текущий месяц по UTC в виде «2026-12» (так же считает сервер) */
+const utcMonth=()=>new Date().toISOString().slice(0,7);
+
+/* Состояние титулов в сохранении (S.tt) с проверкой полей.
+     mo     месяц, к которому относятся счётчики ниже
+     kills  убито врагов за месяц; runs — завершено забегов Бездны; arena — побед на арене
+     held   месячные титулы, которые игрок носит сейчас (сообщил сервер)
+     lud    1 — Лудоман получен навсегда
+     sent   подпись последней отправки счётчиков на сервер */
+function TTs(){
+ let t=S.tt;
+ if(!t||typeof t!='object'||Array.isArray(t))t=S.tt={};
+ ['kills','runs','arena'].forEach(k=>{if(!(t[k]>=0)||!isFinite(t[k]))t[k]=0});
+ if(!Array.isArray(t.held))t.held=[];
+ t.held=t.held.filter(id=>{const x=titleOf(id);return x&&id!='lud'});
+ if(typeof t.sent!='string')t.sent='';
+ if(typeof t.mo!='string')t.mo='';
+ t.lud=t.lud?1:0;
+ /* начался новый месяц — счётчики идут с нуля */
+ const now=utcMonth();
+ if(t.mo!==now){t.mo=now;t.kills=0;t.runs=0;t.arena=0;t.sent=''}
+ return t}
+
+/* Прибавить к месячному счётчику (kills, runs, arena) */
+function ttAdd(k,n){const t=TTs();t[k]+=n}
+
+/* Проверка Лудомана: сразу после броска дротика (с сообщением) и раз в секунду для старых сохранений (тихо) */
+function ttLudCheck(quiet){
+ const t=TTs();
+ if(t.lud)return;
+ if(S.rl&&S.rl.ps>=500){t.lud=1;if(!quiet)msg='🎰 Новый титул «Лудоман»: 500 бросков за событие! +3% к здоровью, урону и защите.'}}
+
+/* Какие титулы носит игрок сейчас */
+function ttHeld(){const t=TTs();return TITLE_PRI.filter(id=>id=='lud'?t.lud:t.held.includes(id))}
+
+/* Сумма бонусов всех титулов игрока: {d,h,f,c}. Вызывается из расчёта характеристик (очень часто),
+   поэтому результат запоминается и пересчитывается, только когда набор титулов изменился. */
+let TB_KEY='',TB_VAL={d:0,h:0,f:0,c:0};
+function ttBonus(){
+ const t=S.tt;
+ if(!t||typeof t!='object')return{d:0,h:0,f:0,c:0};
+ const held=Array.isArray(t.held)?t.held:[];
+ const key=held.join(',')+'|'+(t.lud?1:0);
+ if(key!==TB_KEY){
+  const r={d:0,h:0,f:0,c:0};
+  TITLES.forEach(x=>{
+   const on=x.id=='lud'?!!t.lud:held.includes(x.id);
+   if(!on)return;
+   r.d+=x.b.d||0;r.h+=x.b.h||0;r.f+=x.b.f||0;r.c+=x.b.c||0});
+  TB_KEY=key;TB_VAL=r}
+ return TB_VAL}
+
+/* Цветной значок титула: <span> с эмодзи и названием */
+const ttSpan=x=>'<span class="tt" style="color:'+x.col+'" title="'+esc(x.nm+': '+x.bt)+'">'+x.em+' '+esc(x.nm)+'</span>';
+
+/* Титулы игрока в профиле */
+function ttBadges(){
+ const L=ttHeld().map(titleOf);
+ return L.length?'<br>'+L.map(ttSpan).join(' · '):''}
+
+/* ——— Связь с сервером ——— */
+const Titles={
+ hold:{},      /* user_id → список id титулов (итоги прошлого месяца) */
+ hmo:'',       /* за какой месяц эти титулы */
+ board:null,   /* лидеры текущего месяца для вкладки «Титулы» */
+ at:0,         /* когда в последний раз грузили итоги */
+ bat:0,        /* когда в последний раз грузили таблицу лидеров */
+ rat:0,        /* когда в последний раз отправляли свои цифры */
+ busy:0,err:'',
+
+ /* имя функции в сообщениях об ошибке */
+ msgOf(e){
+  const c=String((e&&e.code)||''),m=String((e&&e.message)||e||'');
+  if(c==='PGRST202'||c==='42883'||/could not find the function/i.test(m))return'Титулы ещё не подключены: выполните файл supabase-all-in-one-1.1.4.0.sql в SQL Editor проекта Supabase (один раз).';
+  if(/failed to fetch|networkerror|network request failed|load failed/i.test(m))return'Нет связи с сервером. Повторим автоматически.';
+  return m||'Неизвестная ошибка.'},
+
+ /* Отправить свои цифры месяца (только если они изменились и прошло 30 секунд) */
+ async report(force){
+  if(!PLAY||!Cloud.user||!Social.ok)return;
+  const t=TTs(),sg=[t.mo,t.kills,t.runs,t.arena].join('|');
+  if(!force&&(sg===t.sent||Date.now()-this.rat<30000))return;
+  this.rat=Date.now();
+  try{
+   const r=await Cloud.sb.rpc('title_report',{p_month:t.mo,p_kills:Math.floor(t.kills),p_runs:Math.floor(t.runs),p_arena:Math.floor(t.arena)});
+   if(r.error)throw r.error;
+   t.sent=sg;this.err='';
+  }catch(e){this.err=this.msgOf(e)}},
+
+ /* Загрузить итоги прошлого месяца: кто какой титул носит */
+ async load(force){
+  if(!PLAY||!Cloud.user||this.busy)return;
+  if(!force&&Date.now()-this.at<600000)return;
+  this.busy=1;
+  try{
+   const r=await Cloud.sb.rpc('title_holders');
+   if(r.error)throw r.error;
+   const d=r.data||{},map={};
+   (d.rows||[]).forEach(w=>{(map[w.user_id]=map[w.user_id]||[]).push(w.t)});
+   this.hold=map;this.hmo=String(d.month||'');
+   const mine=map[Cloud.user.id]||[];
+   const t=TTs();
+   t.held=mine.filter(id=>titleOf(id)&&id!='lud');
+   this.err='';
+  }catch(e){this.err=this.msgOf(e)}
+  this.at=Date.now();this.busy=0;
+  if(V=='pf'||V=='top'||V=='chat')render()},
+
+ /* Таблица лидеров текущего месяца (для вкладки «Титулы») */
+ async loadBoard(){
+  if(!PLAY||!Cloud.user)return;
+  try{
+   const r=await Cloud.sb.rpc('title_board');
+   if(r.error)throw r.error;
+   this.board=r.data||null;this.err='';
+  }catch(e){this.err=this.msgOf(e)}
+  this.bat=Date.now();
+  if(V=='pf')render()},
+
+ /* Титулы игрока user_id (для топа и чата): для себя — свои, для остальных — по итогам прошлого месяца */
+ of(uid){
+  if(Cloud.user&&uid===Cloud.user.id)return ttHeld();
+  const L=this.hold[uid]||[];
+  return TITLE_PRI.filter(id=>L.includes(id))},
+
+ /* Цвет имени игрока: цвет самого важного титула или '' */
+ col(uid){const L=this.of(uid);return L.length?titleOf(L[0]).col:''},
+
+ /* Значки титулов рядом с именем в топе и чате */
+ tag(uid){return this.of(uid).map(id=>{const x=titleOf(id);return'<span class="tt" title="'+esc(x.nm)+'" style="color:'+x.col+'">'+x.em+'</span>'}).join('')},
+
+ /* Вызывается раз в секунду вместе с остальными опросами */
+ tick(){
+  if(PLAY)ttLudCheck(true);
+  if(!PLAY||!Cloud.user||document.hidden||!Social.ok)return;
+  this.report();
+  this.load();
+  if(V=='pf'&&PFT=='t'&&Date.now()-this.bat>60000)this.loadBoard()}};
+
+/* ——— Вкладка «Титулы» в профиле ——— */
+function TTV(){
+ const t=TTs(),have=ttHeld();
+ let h='<div class="n"><b>🏅 Мои титулы</b><br>'+(have.length?have.map(id=>ttSpan(titleOf(id))).join('<br>'):'<small>Пока нет ни одного. Условия ниже.</small>')+'</div>';
+ h+='<div class="n"><b>📅 Мои цифры за этот месяц</b> <small>('+t.mo+', по UTC)</small><br>'
+   +'Забегов «Бездны волн»: <b>'+t.runs+'</b><br>Убито врагов: <b>'+fm(t.kills)+'</b><br>Побед на арене: <b>'+t.arena+'</b><br>'
+   +'<small>Итоги месяца подводит сервер в начале следующего месяца. Победители носят титул весь следующий месяц.</small></div>';
+ h+=TITLES.map(x=>{
+  const on=have.includes(x.id);
+  return'<div class="u" style="border-color:'+x.col+'"><b style="color:'+x.col+'">'+x.em+' '+esc(x.nm)+'</b> · '+x.per+(on?' · <b>✔ получен</b>':'')+'<br>'
+   +'<small>'+esc(x.how)+'<br>Бонус: '+esc(x.bt)+'</small></div>'}).join('');
+ if(Titles.err)h+='<div class="er">'+esc(Titles.err)+'</div>';
+ const b=Titles.board;
+ h+='<p><b>Лидеры этого месяца</b> <button onclick="Titles.loadBoard()">⟳</button></p>';
+ if(!b)h+='<small>⏳ Загрузка…</small>';
+ else{
+  const rows=(L,key)=>(L||[]).map((p,i)=>'<div class="tr"><span class="rk">'+(['🥇','🥈','🥉'][i]||i+1)+'</span><span class="nm">'+esc(p.nick)+'</span><span class="vl">'+fm(p.v)+'</span></div>').join('')||'<small>Пока никого.</small>';
+  h+='<div class="n"><b>'+titleOf('aby').em+' Забеги Бездны</b>'+rows(b.aby)+'</div>'
+    +'<div class="n"><b>'+titleOf('cur').em+' Убито врагов</b>'+rows(b.cur)+'</div>'
+    +'<div class="n"><b>🤺 Победы на арене</b>'+rows(b.arena)+'</div>'}
+ return h}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   1.1.4.0 · ВКЛАДКИ ПРОФИЛЯ И ЖУРНАЛ ОБНОВЛЕНИЙ
+   Чтобы добавить запись об обновлении, вставьте новый блок в начало списка UPD_LOG.
+   ═══════════════════════════════════════════════════════════════════════════ */
+const UPD_LOG=[
+ {v:'1.1.4.0',t:'Открытый мир, компаньоны, титулы, переработка снаряжения',L:[
+  '⚔️ Снаряжение: у каждой редкости свой предел уровня — обычное 20, необычное 30, редкое 40, сверхредкое 60, эпическое 80, легендарное 100, мифическое 120. Звёзд по-прежнему 4. Предметы, чей уровень уже выше нового предела, сохраняют его.',
+  '♻️ Сброс снаряжения теперь обнуляет и звёзды, а все предметы, потраченные на звёзды, возвращаются в инвентарь (нужно свободное место).',
+  '🗺️ Новое меню «Открытый мир» с картой по сюжету Хроник: шахты, подземелья и охота на компаньонов.',
+  '⛏️ Шахты рангов E, D, C, B, A: отправьте отряд сборщиков на 2, 4, 8, 12 или 24 часа. Чем выше ранг, тем больше добыча.',
+  '🕳️ Подземелья рангов E–S: ранг случайный, нужна определённая сила отряда, не больше 10 пройденных подземелий в день. За победу — лутбоксы, которые открываются в инвентаре: монеты, деньги, броня, камни переплавки и камни душ.',
+  '🐾 Компаньоны: Черепаха Бастион, Грифон, Дриада жизни, Кицунэ и Феникс возрождения. Поимка раз в 6 часов, приручение по 4 копиям (25% / 50% / 75% / 100%), прокачка камнями душ, отдельный слот в отряде, свои способности в бою и бонус героям своей стихии.',
+  '🏅 Титулы: Маг бездны, Король проклятий, Лудоман, Сильнейший, Бедствие и Король смертных — с цветом и бонусами к характеристикам. Месячные титулы выдаёт сервер по итогам месяца.',
+  '📜 В профиле появилась вкладка «Обновления» — то, что вы сейчас читаете.']},
+ {v:'1.1.3.7',t:'Торговый район, автоготовность, опыт профиля',L:[
+  '🛒 В торговом районе снаряжение можно покупать по 1, 10 и 50 штук; цена одного предмета — 100 000 монет.',
+  '😈 Демоническая схватка: второй игрок считается готовым сразу при входе в команду, подтверждать каждый раз не нужно.',
+  '📈 Опыт профиля: уровни 500–599 по 10 000 за уровень, 600–699 по 15 000 и так далее (каждая сотня дороже на 5 000).',
+  '🎒 Ковку снаряжения в инвентаре можно делать по 10 раз за нажатие.']},
+ {v:'1.1.3.6',t:'Починка Хроник, автодоход до 7 суток',L:[
+  '📖 Исправлена ошибка, из-за которой нельзя было пройти дальше в Хрониках (глава зависала).',
+  '💰 Автодоход копится до 7 суток вместо 8 часов.',
+  '🐲 Мировой босс: убран лимит урона за удар, урон засчитывается полностью.']},
+ {v:'1.1.3.5',t:'Автобой в бесконечной битве',L:[
+  '♾️ В «Бесконечной битве» появился автобой: игра сама проходит ярусы, пока вы заняты другим.']},
+ {v:'1.1.3.4',t:'Бездна волн',L:[
+  '🌀 Новый режим «Бездна волн»: забег по волнам врагов с дарами на выбор. Опыт профиля в нём в 1,5 раза выше обычного.']},
+ {v:'1.1.3.3',t:'Мировой босс и резонанс',L:[
+  '🛡️ У мирового босса первые 5 минут щит: урон копится в вашем счёте, но здоровье босса не снимается. Каждый следующий босс крепче на 10B здоровья.',
+  '📡 Резонанс растёт только вместе с уровнем профиля выше 500 и даёт больше мощи, чем обычный уровень.']},
+ {v:'1.1.3.1',t:'Новая шкала уровней героев',L:[
+  '⬆️ Уровни героев качаются в 4 раза дороже, но каждый уровень даёт больше мощи. Уже прокачанные герои сохранили свой уровень.']},
+ {v:'1.1.3',t:'Лагерь, кузница, ярмарка дротиков',L:[
+  '⛑️ Шлем и ботинки — новые слоты снаряжения.',
+  '🏕️ «Магический лагерь» и «Кузница»: аксессуары для героев делаются из фрагментов.',
+  '🎯 Ежемесячное событие «Ярмарка дротиков»: два колеса, лавка, наборы дротиков и награды за четыре дня.']},
+ {v:'1.1.2',t:'Осколки пробуждения',L:[
+  '🌟 Осколки пробуждения больше нигде не падают: их можно купить только в магазине «Лабиринта Рассвета».']},
+ {v:'1.1.1',t:'Классы героев, луны и солнца',L:[
+  '💚 Пять классов героев: Содействие, Стрелок, Ассасин, Авангард и Заклинатель.',
+  '🌙 После звёзд героев можно повышать лунами, а затем солнцами (только SSR, UR и UR+).']},
+ {v:'1.1.0',t:'Онлайн-версия',L:[
+  '☁️ Аккаунты и облачное сохранение, чат игроков, топ игроков.',
+  '😈 Демоническая схватка в командах до 5 игроков.',
+  '🐲 Общий мировой босс для всех игроков с наградами за первые три места.',
+  '🗺️ Новое главное меню в виде карты.']}];
+
+/* Вкладки профиля: p — профиль, t — титулы, u — обновления */
+let PFT='p';
+function pfTab(k){
+ PFT=k;
+ if(k=='t'){Titles.load(true);Titles.loadBoard()}
+ render()}
+function PFtabs(){
+ return'<div class="f">'+[['p','👤 Профиль'],['t','🏅 Титулы'],['u','📜 Обновления']].map(a=>'<button class="'+(PFT==a[0]?'on':'')+'" onclick="pfTab(\''+a[0]+'\')">'+a[1]+'</button>').join('')+'</div>'}
+
+/* Вкладка «Обновления»: все версии, новые сверху */
+function UPV(){
+ return'<div class="n">Версия игры: <b>'+VERSION+'</b></div>'
+  +UPD_LOG.map((u,k)=>'<div class="n"><b>'+esc(u.v)+'</b> · '+esc(u.t)+(k==0?' <span class="tt" style="color:#3fcf6a">новое</span>':'')+'<ul style="margin:6px 0 0;padding-left:18px">'+u.L.map(s=>'<li style="margin:3px 0">'+esc(s)+'</li>').join('')+'</ul></div>').join('')}
+
+/* Профиль: вкладки «Профиль» / «Титулы» / «Обновления» */
+function PF(){
+ if(PFT=='t')return'<p><b>👤 Профиль</b></p>'+PFtabs()+TTV();
+ if(PFT=='u')return'<p><b>👤 Профиль</b></p>'+PFtabs()+UPV();
+ return PFmain()}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   1.1.4.0 · ОТКРЫТЫЙ МИР
+   Отдельное меню с картой по сюжету Хроник. На карте три вида мест:
+     ⛏️ шахты рангов E–A (отряд сборщиков уходит на несколько часов и приносит ресурсы),
+     🕳️ подземелья рангов E–S («Разлом Печати»): бой, за победу — лутбоксы,
+     🐾 места поимки компаньонов (по одному на каждого).
+   Все числа для баланса собраны в константах ниже, менять можно прямо здесь.
+   Состояние игрока хранится в S.ow (см. OWs).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ─── Шахты ───
+   h — сколько часов идёт экспедиция; inc — сколько часов дохода (💵 и монет) приносит добыча;
+   sp — камни переплавки; gems — кристаллы; as — осколки артефактов. x, y — место на карте. */
+const MINES=[
+ {id:'E',nm:'Медные выработки',   em:'🪨',h:2, inc:1,  sp:5,  gems:20, as:0, x:372,y:372,
+  info:'У стен Академии Шести Стихий: неглубокие штольни, где первокурсники учатся держать кирку.'},
+ {id:'D',nm:'Громовые штольни',   em:'⚒️',h:4, inc:2.5,sp:12, gems:50, as:0, x:120,y:222,
+  info:'Под Перевалом Громов: воздух здесь трещит от молний, а руда звенит.'},
+ {id:'C',nm:'Недра Вулкана',      em:'🌋',h:8, inc:6,  sp:28, gems:120,as:3, x:690,y:318,
+  info:'Кузнечные ходы у подножия вулкана, где Хранитель Огня когда-то ковал клинки.'},
+ {id:'B',nm:'Жемчужные пещеры',   em:'🐚',h:12,inc:11, sp:50, gems:200,as:6, x:858,y:408,
+  info:'Грот на берегу Моря Забытых: прилив приносит сюда жемчуг и обломки старых кораблей.'},
+ {id:'A',nm:'Копи у Врат Бездны', em:'💠',h:24,inc:28, sp:110,gems:500,as:15,x:640,y:92,
+  info:'Серая пустошь у Врат Бездны. Здесь добывают камень, который помнит Безымянного.'}];
+
+/* ─── Подземелья ───
+   req — нужная сила отряда; w — вес при случайном выборе ранга (среди доступных по силе);
+   box — какие лутбоксы (по редкости снаряжения 0–6) даёт победа. */
+const DNG=[
+ {id:'E',req:5e7,w:40,box:[0]},
+ {id:'D',req:1e8,w:28,box:[0,2]},
+ {id:'C',req:2e8,w:16,box:[2,3]},
+ {id:'B',req:4e8,w:9, box:[3,4]},
+ {id:'A',req:6e8,w:5, box:[4,5]},
+ {id:'S',req:8e8,w:2, box:[5,6]}];
+const DNG_DAY=10;      /* сколько подземелий можно пройти за сутки */
+const DNG_FOE=.6;      /* сила врагов подземелья в долях от требуемой силы отряда */
+const DNG_X=500,DNG_Y=300;   /* где подземелье на карте */
+
+/* ─── Лутбоксы ───
+   Ключ — редкость брони (0 обычный … 6 мифический). h — часов дохода деньгами и монетами,
+   sp — камни переплавки, ss — камни душ. Внутри один предмет брони этой редкости. */
+const BOX={
+ 0:{nm:'Обычный',    em:'📦',h:.5, sp:10,ss:0},
+ 2:{nm:'Редкий',     em:'📦',h:1,  sp:10,ss:0},
+ 3:{nm:'Сверхредкий',em:'🎁',h:2,  sp:30,ss:40},
+ 4:{nm:'Эпический',  em:'🎁',h:4,  sp:30,ss:40},
+ 5:{nm:'Легендарный',em:'🧰',h:8,  sp:50,ss:120},
+ 6:{nm:'Мифический', em:'🧰',h:16, sp:50,ss:200}};
+const BOX_T=[0,2,3,4,5,6];
+const BOX_SLOTS=[1,3,4];   /* броня: доспех, шлем, ботинки */
+
+/* ─── Компаньоны ───
+   rar — редкость, el — стихия (0 Свет, 1 Тьма, 2 Гром, 3 Огонь, 4 Вода, 5 Лес);
+   need — сила отряда для поимки; ch — шанс поймать за одну попытку;
+   first и step — цена в камнях душ: первый уровень first, каждый следующий дороже на step; cap — предел уровня;
+   p0 и p1 — мощь компаньона на 1 уровне и на пределе (между ними растёт ровно). x, y — место поимки на карте. */
+const COMPS=[
+ {id:'turtle', nm:'Черепаха Бастион',    em:'🐢',rar:0,rn:'Обычный',   el:4,need:1e8, ch:.40,first:20, step:20, cap:100,p0:5e6, p1:5e8,
+  loc:'Берег Забытых',x:742,y:520,
+  info:'В тихой бухте Моря Забытых прилив выносит на песок древний панцирь, который не берёт ни одно заклятие.',
+  ab:'Раз в 4 раунда накрывает весь отряд щитом на 1 раунд: никто не получает урона. Герои стихии Воды получают +15% к защите.'},
+ {id:'griffon',nm:'Грифон',              em:'🦅',rar:1,rn:'Редкий',    el:2,need:1e9, ch:.30,first:40, step:40, cap:200,p0:1e7, p1:2e9,
+  loc:'Утёс Перевала Громов',x:215,y:100,
+  info:'Над башней Хранителя Грома, где молнии бьют третий день подряд, на утёсе гнездится грифон.',
+  ab:'Каждые 3 раунда бьёт всех врагов. Герои стихии Грома получают +15% к урону.'},
+ {id:'dryad',  nm:'Дриада жизни',        em:'🧚',rar:2,rn:'Эпический', el:5,need:5e9, ch:.20,first:80, step:80, cap:300,p0:1.5e7,p1:4.5e9,
+  loc:'Поляна Лесного Хранителя',x:160,y:470,
+  info:'В глубине леса, где дремлет Лесной Хранитель, на старой поляне танцует дриада, питающаяся светом.',
+  ab:'Каждый раунд лечит всех героев на 5–10% от максимального здоровья. Герои стихии Леса получают +15% к здоровью.'},
+ {id:'kitsune',nm:'Кицунэ',              em:'🦊',rar:3,rn:'Легендарный',el:1,need:1e10,ch:.12,first:160,step:160,cap:400,p0:2e7, p1:8e9,
+  loc:'Город без имён',x:478,y:520,
+  info:'Среди тумана и безымянных улиц между домами мелькает рыжий хвост: лис, который помнит всех забытых.',
+  ab:'Каждые 2 раунда бьёт весь вражеский отряд и даёт героям вампиризм (12% нанесённого урона возвращается здоровьем). Герои стихии Тьмы получают +15% к урону и здоровью.'},
+ {id:'phoenix',nm:'Феникс возрождения',  em:'🐦',rar:4,rn:'Мифический',el:3,need:5e10,ch:.06,first:320,step:320,cap:500,p0:2.5e7,p1:1.25e10,
+  loc:'Жерло Вулкана',x:790,y:178,
+  info:'В кратере вулкана, в горне Хранителя Огня, спит птица, которая рождается из пепла каждый раз заново.',
+  ab:'Каждые 4 раунда бьёт всех врагов и поджигает их на 2 раунда. В начале боя даёт щит в 50% здоровья трём сильнейшим героям, один раз за бой возрождает случайного героя. Герои стихии Огня получают +15% к урону и здоровью.'}];
+const compOf=id=>COMPS.find(c=>c.id==id);
+const CAP_CD=6*3600*1000;    /* между попытками поимки — 6 часов (одна общая) */
+const TAME_STEP=.25;         /* шанс приручения за каждую потраченную копию: 1 копия 25%, 4 копии 100% */
+const CP_CLASS=.15;          /* бонус героям стихии компаньона */
+const CP_VAMP=.12;           /* вампиризм Кицунэ */
+const CP_BURN=.35;           /* урон ожога Феникса за раунд (в долях атаки компаньона) */
+
+/* Атака компаньона: мощь считается как у героя (атака×3 + здоровье/3), поэтому берём шестую часть мощи */
+const cpPower=(c,lv)=>c.p0+(c.p1-c.p0)*(Math.max(1,lv)-1)/(c.cap-1);
+/* Цена перехода с уровня lv на следующий в камнях душ */
+const cpCost=(c,lv)=>c.first+c.step*(lv-1);
+
+/* ─── Состояние S.ow ───
+     mine  идущие экспедиции: ранг → {at: время старта, мс}
+     cap   время последней попытки поимки (мс)
+     pen   загон: пойманные, но не приручённые копии: id → сколько
+     own   приручённые компаньоны: id → {lv}
+     act   компаньон в слоте отряда ('' — слот пуст)
+     box   лутбоксы: редкость → сколько
+     ss    камни душ
+     dg    {d: сегодняшняя дата, n: сколько подземелий пройдено}
+     st    счётчики для статистики */
+function OWs(){
+ let o=S.ow;
+ if(!o||typeof o!='object'||Array.isArray(o))o=S.ow={};
+ const obj=k=>{if(!o[k]||typeof o[k]!='object'||Array.isArray(o[k]))o[k]={}};
+ ['mine','pen','own','box','dg','st'].forEach(obj);
+ Object.keys(o.mine).forEach(k=>{const m=o.mine[k];if(!MINES.some(x=>x.id==k)||!m||!(m.at>0))delete o.mine[k]});
+ COMPS.forEach(c=>{
+  o.pen[c.id]=Math.max(0,Math.floor(o.pen[c.id])||0);
+  const w=o.own[c.id];
+  if(w){
+   if(typeof w!='object')o.own[c.id]={lv:1};
+   o.own[c.id].lv=Math.min(c.cap,Math.max(1,Math.floor(o.own[c.id].lv)||1))}});
+ Object.keys(o.own).forEach(k=>{if(!compOf(k))delete o.own[k]});
+ BOX_T.forEach(t=>{o.box[t]=Math.max(0,Math.floor(o.box[t])||0)});
+ if(!(o.cap>=0))o.cap=0;
+ if(!(o.ss>=0))o.ss=0;
+ if(typeof o.act!='string'||!o.own[o.act])o.act='';
+ if(typeof o.dg.d!='string')o.dg.d='';
+ if(!(o.dg.n>=0))o.dg.n=0;
+ ['caught','tamed','lost','mines','dng'].forEach(k=>{if(!(o.st[k]>=0))o.st[k]=0});
+ return o}
+
+/* ─── Вспомогательное ─── */
+const owClock=ms=>{
+ const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),q=s%60,p=n=>String(n).padStart(2,'0');
+ return h+':'+p(m)+':'+p(q)};
+const owCapLeft=()=>Math.max(0,OWs().cap+CAP_CD-Date.now());
+function dngDay(){
+ const d=new Date();
+ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+/* Сколько подземелий пройдено сегодня (счётчик обнуляется в новые сутки по вашему времени) */
+function dngToday(){
+ const o=OWs();
+ if(o.dg.d!==dngDay()){o.dg.d=dngDay();o.dg.n=0}
+ return o.dg.n}
+const dngRank=id=>DNG.find(d=>d.id==id);
+
+/* ─── Шахты ─── */
+const mineLeft=m=>{const e=OWs().mine[m.id];return e?Math.max(0,e.at+m.h*3600000-Date.now()):0};
+const mineState=m=>{const e=OWs().mine[m.id];return!e?'idle':mineLeft(m)>0?'run':'ready'};
+/* Что принесёт шахта сейчас: деньги и монеты считаются от текущего дохода, остальное фиксировано */
+function mineLoot(m){
+ const r=ir();
+ return{cash:r[0]*3600*m.inc,gold:r[1]*3600*m.inc,sp:m.sp,gems:m.gems,as:m.as}}
+const mineLootTxt=l=>'💵 '+fm(l.cash)+' · <i class="cn"></i> '+fm(l.gold)+' · 🔷 '+l.sp+' · 💎 '+l.gems+(l.as?' · 🔹 '+l.as:'');
+
+function owMineGo(id){
+ const m=MINES.find(x=>x.id==id),o=OWs();
+ if(!m||mineState(m)!='idle')return;
+ o.mine[id]={at:Date.now()};
+ msg='⛏️ Отряд сборщиков ушёл в шахту «'+m.nm+'». Вернётся через '+m.h+' ч.';
+ save();render()}
+function owMineTake(id){
+ const m=MINES.find(x=>x.id==id),o=OWs();
+ if(!m||mineState(m)!='ready')return;
+ const l=mineLoot(m);
+ S.cash+=l.cash;S.gold+=l.gold;S.gems+=l.gems;S.as=(S.as||0)+l.as;FGS().sp+=l.sp;
+ delete o.mine[id];o.st.mines++;
+ msg='⛏️ Добыча из шахты «'+m.nm+'»: '+mineLootTxt(l);
+ save();render()}
+
+/* ─── Подземелья ─── */
+/* Случайный ранг среди тех, на которые хватает силы отряда */
+function dngPick(){
+ const P=tp(),L=DNG.filter(d=>P>=d.req);
+ if(!L.length)return null;
+ let r=Math.random()*L.reduce((s,d)=>s+d.w,0);
+ for(let k=0;k<L.length;k++){r-=L[k].w;if(r<0)return L[k]}
+ return L[L.length-1]}
+/* Пять стражей подземелья: общая мощь — DNG_FOE от требуемой силы отряда, поровну; мощь считается как у героя */
+function dngFoes(rk){
+ const p=rk.req*DNG_FOE/5,em=['👹','🧟','🦂','🐍','👁️'];
+ return[0,1,2,3,4].map(j=>({nm:'Страж '+rk.id+'-'+(j+1),em:em[j],e:Math.random()*6|0,hp:p*1.5,mx:p*1.5,a:p/6}))}
+function dngStart(){
+ const o=OWs();
+ if(dngToday()>=DNG_DAY){msg='Сегодня вы уже прошли '+DNG_DAY+' подземелий. Новые откроются завтра.';V='ow';return render()}
+ if(!S.team.some(i=>S.hs[i])){msg='Соберите отряд';V='her';return render()}
+ const rk=dngPick();
+ if(!rk){msg='Для подземелий нужна сила отряда от '+fm(DNG[0].req)+' (сейчас '+fm(tp())+').';V='ow';return render()}
+ FM=1;
+ B={mode:'dng',n:0,rk:rk.id,run:false,end:0,r:0,auto:B?B.auto:false,a:mkA(),b:dngFoes(rk)};
+ V='bat';render()}
+/* Победа в подземелье (вызывается из rnd0): считаем день и выдаём лутбоксы */
+function dngWon(){
+ const o=OWs(),rk=dngRank(B.rk);
+ dngToday();
+ o.dg.n++;o.st.dng++;
+ rk.box.forEach(t=>{o.box[t]=(o.box[t]||0)+1});
+ B.dngMsg='🎁 Лутбоксы: '+rk.box.map(t=>BOX[t].nm).join(' + ')+'. Откройте их в инвентаре. Сегодня пройдено: '+o.dg.n+'/'+DNG_DAY+'.'}
+function dngHead(){
+ return'Подземелье · ранг '+B.rk+' · сегодня '+dngToday()+'/'+DNG_DAY}
+
+/* ─── Лутбоксы (открываются в инвентаре) ─── */
+/* Открыть n лутбоксов редкости t. Броня занимает место в инвентаре, поэтому открывается не больше, чем помещается. */
+function owBoxOpen(t,n){
+ const o=OWs(),b=BOX[t];
+ if(!b)return;
+ n=Math.min(n,o.box[t]||0,INV_MAX-S.inv.length);
+ if(n<1){msg=(o.box[t]||0)?'В инвентаре нет места для брони ('+S.inv.length+'/'+INV_MAX+').':'';return render()}
+ const r=ir();let sp=0,ss=0,ar=[];
+ for(let k=0;k<n;k++){
+  o.box[t]--;
+  sp+=b.sp;ss+=b.ss;
+  const it={s:BOX_SLOTS[Math.random()*BOX_SLOTS.length|0],t:t,l:0};
+  S.inv.push(it);ar.push(it)}
+ const cash=r[0]*3600*b.h*n,gold=r[1]*3600*b.h*n;
+ S.cash+=cash;S.gold+=gold;FGS().sp+=sp;o.ss+=ss;
+ msg=b.em+' Лутбоксы «'+b.nm+'» ×'+n+': 💵 '+fm(cash)+' · <i class="cn"></i> '+fm(gold)+' · 🔷 '+sp+(ss?' · 👻 '+ss:'')+' · броня: '+(n>3?TN[t]+' ×'+n:ar.map(inm).join(', '));
+ save();render()}
+/* Блок в инвентаре: лутбоксы и камни */
+function owBoxes(){
+ const o=OWs(),f=FGS();
+ let h='<div class="n"><b>📦 Лутбоксы подземелий</b> <small>🔷 камни переплавки: '+fm(f.sp)+' · 👻 камни душ: '+fm(o.ss)+'</small>';
+ const L=BOX_T.filter(t=>o.box[t]>0);
+ if(!L.length)h+='<br><small>Пока нет. Лутбоксы падают за победы в подземельях («Открытый мир» → «Разлом Печати»).</small>';
+ L.forEach(t=>{
+  const b=BOX[t],c=o.box[t];
+  h+='<div class="u">'+b.em+' <b>'+b.nm+'</b> ×'+c+' <small style="display:inline">· 💵 и монеты за '+String(b.h).replace('.',',')+' ч дохода, броня, 🔷 '+b.sp+(b.ss?', 👻 '+b.ss:'')+'</small><br>'
+   +'<button class="p" onclick="owBoxOpen('+t+',1)">Открыть</button> <button '+(c>=2?'':'disabled ')+'onclick="owBoxOpen('+t+',10)">Открыть ×'+Math.min(10,c)+'</button></div>'});
+ return h+'</div>'}
+
+/* ─── Компаньоны: поимка, приручение, прокачка, слот ─── */
+function owCapture(id){
+ const o=OWs(),c=compOf(id);
+ if(!c)return;
+ if(o.own[id]){msg=c.nm+' уже приручён(а).';return render()}
+ const left=owCapLeft();
+ if(left>0){msg='Следующая попытка поимки через '+owClock(left)+'.';return render()}
+ if(tp()<c.need){msg='Чтобы поймать «'+c.nm+'», нужна сила отряда от '+fm(c.need)+' (сейчас '+fm(tp())+').';return render()}
+ o.cap=Date.now();
+ if(Math.random()<c.ch){
+  o.pen[id]++;o.st.caught++;
+  msg=c.em+' Удача! Вы поймали «'+c.nm+'». Теперь в загоне: '+o.pen[id]+'. Приручить можно во вкладке «Компаньоны».'}
+ else msg='🍃 «'+c.nm+'» ускользнул(а). Следующая попытка через 6 часов.';
+ save();render()}
+/* Приручение: тратятся n копий (до 4) из загона, шанс 25% за каждую. При неудаче копии исчезают. */
+function owTame(id,n){
+ const o=OWs(),c=compOf(id);
+ if(!c||o.own[id])return;
+ n=Math.min(4,n|0,o.pen[id]||0);
+ if(n<1)return;
+ o.pen[id]-=n;
+ if(Math.random()<TAME_STEP*n){
+  o.own[id]={lv:1};o.st.tamed++;
+  if(!o.act)o.act=id;
+  msg='🎉 «'+c.nm+'» приручён(а)! Шанс был '+Math.round(TAME_STEP*n*100)+'%. Компаньон встал в дополнительный слот отряда.'}
+ else{
+  o.st.lost+=n;
+  msg='💨 Приручение не удалось (шанс был '+Math.round(TAME_STEP*n*100)+'%): '+n+' шт. «'+c.nm+'» исчезли из загона.'}
+ save();render()}
+/* Прокачка камнями душ: n уровней подряд (или сколько хватит) */
+function owLevel(id,n){
+ const o=OWs(),c=compOf(id),w=o.own[id];
+ if(!c||!w)return;
+ let k=0;
+ while(k<n&&w.lv<c.cap){
+  const cost=cpCost(c,w.lv);
+  if(o.ss<cost)break;
+  o.ss-=cost;w.lv++;k++}
+ msg=k?'👻 «'+c.nm+'»: уровень '+w.lv+' из '+c.cap+'.':'Не хватает камней душ.';
+ save();render()}
+function owSlot(id){
+ const o=OWs();
+ if(!o.own[id])return;
+ o.act=o.act==id?'':id;
+ save();render()}
+
+
+/* ═══════════ Компаньон в бою ═══════════
+   Компаньон не получает урона и не занимает цель: он помогает отряду. Подключается к rnd0 в пяти местах:
+     cpBegin()      первый раунд боя: готовим щит Феникса и вампиризм Кицунэ
+     cpRoundStart() начало раунда: щит Черепахи
+     cpAct()        после хода героев: удары Грифона, Кицунэ, Феникса
+     cpFix()        после каждого хода: щиты и неуязвимость гасят полученный урон
+     cpRoundEnd()   конец раунда: ожоги, лечение Дриады, возрождение Феникса
+   В Демонической схватке компаньон не участвует: там бой идёт по общему зерну у всех игроков. */
+
+/* Бонус героям стихии компаньона. Вызывается при сборе отряда для боя (mkA). */
+function cpClassBonus(A){
+ const o=S.ow&&OWs(),c=o&&o.act&&compOf(o.act);
+ if(!c)return;
+ A.forEach(u=>{
+  if(u.e!==c.el)return;
+  if(c.id=='turtle')u.dr=Math.min(.8,(u.dr||0)+CP_CLASS);
+  if(c.id=='griffon')u.a*=1+CP_CLASS;
+  if(c.id=='dryad'){u.hp*=1+CP_CLASS;u.mx*=1+CP_CLASS}
+  if(c.id=='kitsune'||c.id=='phoenix'){u.a*=1+CP_CLASS;u.hp*=1+CP_CLASS;u.mx*=1+CP_CLASS}})}
+
+/* Компаньон, который выйдет в бой (или null) */
+function cpActive(){
+ const o=S.ow&&OWs(),c=o&&o.act&&compOf(o.act);
+ return c&&o.own[c.id]?{c:c,lv:o.own[c.id].lv}:null}
+
+function cpBegin(){
+ B.cpi=1;B.cp=null;
+ if(B.mode=='dp')return;
+ const a=cpActive();
+ if(!a)return;
+ const P=cpPower(a.c,a.lv);
+ B.cp={id:a.c.id,c:a.c,lv:a.lv,P:P,ca:P/6,rez:0,txt:''};
+ const A=B.a;
+ if(a.c.id=='phoenix')
+  A.slice().sort((x,y)=>(y.a*3+y.mx/3)-(x.a*3+x.mx/3)).slice(0,3).forEach(u=>{u.shd=(u.shd||0)+u.mx*.5});
+ if(a.c.id=='kitsune')A.forEach(u=>{u.vamp=(u.vamp||0)+CP_VAMP});
+ A.forEach(u=>{u.h0=u.hp})}
+
+function cpRoundStart(){
+ const cp=B.cp;
+ cp.txt='';
+ B.a.forEach(u=>{u.h0=u.hp});
+ if(cp.id=='turtle'&&B.r%4==1){
+  B.a.forEach(u=>{if(u.hp>0)u.inv=1});
+  cp.txt='🐢 «Бастион» накрыл отряд щитом: в этом раунде урона нет'}}
+
+function cpAct(){
+ const cp=B.cp,r=B.r,hit=k=>B.b.forEach(v=>{if(v.hp>0)v.hp-=cp.ca*k*mu(cp.c.el,v.e)*(.9+Math.random()*.2)});
+ if(cp.id=='griffon'&&r%3==2){hit(1.2);cp.txt='🦅 Грифон обрушился на всех врагов'}
+ if(cp.id=='kitsune'&&r%2==1){hit(.8);cp.txt='🦊 Кицунэ ударила по всему вражескому отряду'}
+ if(cp.id=='phoenix'&&r%4==2){hit(.7);B.b.forEach(v=>{if(v.hp>0)v.burn=2});cp.txt='🐦 Феникс поджёг врагов на 2 раунда'}}
+
+/* Щит и неуязвимость: сравниваем здоровье с тем, что было после прошлого хода, и возвращаем поглощённый урон */
+function cpFix(){
+ B.a.forEach(v=>{
+  if(v.h0===undefined)v.h0=v.hp;
+  const lost=v.h0-v.hp;
+  if(lost>0){
+   if(v.inv)v.hp=v.h0;
+   else if(v.shd>0){const k=Math.min(v.shd,lost);v.shd-=k;v.hp+=k}}
+  v.h0=v.hp})}
+
+function cpRoundEnd(){
+ const cp=B.cp,A=B.a;
+ A.forEach(u=>{u.inv=0});
+ B.b.forEach(v=>{if(v.burn>0){if(v.hp>0)v.hp-=cp.ca*CP_BURN*mu(3,v.e);v.burn--}});
+ if(cp.id=='dryad'){
+  const k=.05+Math.random()*.05;
+  A.forEach(u=>{if(u.hp>0)u.hp=Math.min(u.mx,u.hp+u.mx*k)});
+  cp.txt='🧚 Дриада исцелила отряд на '+Math.round(k*100)+'%'}
+ if(cp.id=='phoenix'&&!cp.rez){
+  const d=A.filter(u=>u.hp<=0);
+  if(d.length){const u=d[Math.random()*d.length|0];u.hp=u.mx*.6;cp.rez=1;cp.txt='🔥 Феникс возродил героя: '+u.nm}}
+ A.forEach(u=>{u.h0=u.hp})}
+
+/* Строка про компаньона над полем боя */
+function CPB(){
+ if(B&&B.mode=='dp')return'';
+ const cp=B&&B.cp,a=cp?{c:cp.c,lv:cp.lv}:cpActive();
+ if(!a)return'';
+ return'<div class="n" style="text-align:center;margin:6px 0"><b>'+a.c.em+' '+esc(a.c.nm)+'</b> · ур. '+a.lv+(cp&&cp.txt?'<br><small>'+cp.txt+'</small>':'<br><small>помогает отряду в бою</small>')+'</div>'}
+
+/* Компаньон в экране «Состав отряда» */
+function CPS(){
+ const o=OWs(),L=COMPS.filter(c=>o.own[c.id]);
+ let h='<div class="n"><b>🐾 Компаньон</b> <small>(дополнительный слот отряда, в бою помогает всей команде)</small>';
+ if(!L.length)return h+'<br><small>Приручённых компаньонов пока нет. Их ловят в «Открытом мире».</small></div>';
+ h+='<div class="f">'+L.map(c=>'<button class="'+(o.act==c.id?'p':'')+'" onclick="owSlot(\''+c.id+'\')">'+c.em+' '+esc(c.nm)+' · ур. '+o.own[c.id].lv+(o.act==c.id?' ✔':'')+'</button>').join('')+'</div>';
+ const a=o.act&&compOf(o.act);
+ if(a)h+='<small>'+esc(a.ab)+'</small>';
+ return h+'</div>'}
+
+/* ═══════════ Карта и экраны «Открытого мира» ═══════════ */
+let OW={tab:'map',sel:''};
+function gow(){OW.tab='map';go('ow')}
+function owSel(k){OW.sel=OW.sel==k?'':k;render()}
+function owTab(k){OW.tab=k;render()}
+
+/* Небольшой генератор псевдослучайных чисел, чтобы деревья и горы на карте всегда стояли одинаково */
+function owRng(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+
+/* Метка над местом на карте: что там происходит сейчас */
+function owBadge(k){
+ if(k=='d')return dngToday()+'/'+DNG_DAY;
+ if(k[0]=='m'){const m=MINES.find(x=>x.id==k.slice(2)),s=mineState(m);return s=='ready'?'✔':s=='run'?'⏳':''}
+ const c=compOf(k.slice(2)),o=OWs();
+ if(o.own[c.id])return'🐾';
+ if(o.pen[c.id])return'×'+o.pen[c.id];
+ return owCapLeft()<=0&&tp()>=c.need?'●':''}
+
+function owMap(){
+ const rng=owRng(11);
+ let g='<defs>'
+  +'<linearGradient id="owSea" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#13324f"/><stop offset="1" stop-color="#1d6a9c"/></linearGradient>'
+  +'<linearGradient id="owLand" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5f8a4a"/><stop offset="1" stop-color="#8c9a54"/></linearGradient>'
+  +'<radialGradient id="owLava" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd36b"/><stop offset="1" stop-color="#e2461d"/></radialGradient>'
+  +'<filter id="owGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
+  +'</defs>'
+  +'<rect width="1000" height="620" fill="url(#owSea)"/>';
+ /* волны на море */
+ for(let k=0;k<26;k++){
+  const x=620+rng()*370,y=400+rng()*210;
+  g+='<path d="M'+x.toFixed(0)+','+y.toFixed(0)+' q8,-7 16,0 t16,0" fill="none" stroke="#9fd3f0" stroke-opacity=".45" stroke-width="2"/>'}
+ /* материк */
+ g+='<path d="M60,130 C110,40 300,28 480,38 C700,26 880,70 942,200 C985,300 930,372 880,400 C840,440 790,452 745,498 C700,556 540,604 380,592 C220,592 78,560 50,432 C22,330 30,210 60,130 Z" fill="url(#owLand)" stroke="#33502d" stroke-width="4"/>';
+ /* Серая пустошь у Врат Бездны */
+ g+='<path d="M430,70 C470,40 600,40 700,60 C760,90 740,130 660,138 C560,150 450,140 430,100 Z" fill="#8b8996" fill-opacity=".85"/>';
+ for(let k=0;k<7;k++){
+  const x=470+rng()*230,y=70+rng()*60;
+  g+='<path d="M'+x.toFixed(0)+','+y.toFixed(0)+' l10,12 l-6,10 l12,14" fill="none" stroke="#4d4b58" stroke-width="2"/>'}
+ /* Врата Бездны */
+ g+='<g transform="translate(560,92)"><rect x="-30" y="-30" width="12" height="46" fill="#3b3748"/><rect x="18" y="-30" width="12" height="46" fill="#3b3748"/><path d="M-18,16 V-8 Q0,-34 18,-8 V16Z" fill="#150f2b" stroke="#a45cff" stroke-width="2" filter="url(#owGlow)"/></g>';
+ /* горы Перевала Громов */
+ for(let k=0;k<11;k++){
+  const x=70+rng()*220,y=70+rng()*150,s=20+rng()*14;
+  g+='<path d="M'+(x-s).toFixed(0)+','+(y+s).toFixed(0)+' L'+x.toFixed(0)+','+(y-s).toFixed(0)+' L'+(x+s).toFixed(0)+','+(y+s).toFixed(0)+'Z" fill="#7c7f8f" stroke="#4b4d5c" stroke-width="2"/>'
+   +'<path d="M'+(x-s*.35).toFixed(0)+','+(y-s*.35).toFixed(0)+' L'+x.toFixed(0)+','+(y-s).toFixed(0)+' L'+(x+s*.35).toFixed(0)+','+(y-s*.35).toFixed(0)+'Z" fill="#f2f6ff"/>'}
+ /* молнии над Перевалом */
+ g+='<path d="M248,40 l-10,22 h12 l-9,22" fill="none" stroke="#ffe36b" stroke-width="3" filter="url(#owGlow)"/>';
+ /* вулкан */
+ g+='<path d="M680,330 L750,170 L830,170 L900,330Z" fill="#5a3b2e" stroke="#2f1d16" stroke-width="3"/>'
+  +'<ellipse cx="790" cy="170" rx="42" ry="12" fill="url(#owLava)" filter="url(#owGlow)"/>'
+  +'<path d="M776,178 q-8,40 -2,70 M804,180 q10,50 -4,90" fill="none" stroke="#ff6a2b" stroke-width="5" stroke-linecap="round" opacity=".8"/>'
+  +'<circle cx="780" cy="136" r="14" fill="#5b5864" opacity=".6"/><circle cx="798" cy="112" r="18" fill="#5b5864" opacity=".5"/><circle cx="780" cy="86" r="20" fill="#5b5864" opacity=".4"/>';
+ /* лес Хранителя */
+ for(let k=0;k<34;k++){
+  const x=72+rng()*210,y=410+rng()*130;
+  g+='<path d="M'+(x-9).toFixed(0)+','+(y+12).toFixed(0)+' L'+x.toFixed(0)+','+(y-14).toFixed(0)+' L'+(x+9).toFixed(0)+','+(y+12).toFixed(0)+'Z" fill="'+(rng()<.5?'#2c6b3a':'#3a8247')+'" stroke="#1b4125" stroke-width="1.5"/>'}
+ /* Академия Шести Стихий */
+ g+='<g transform="translate(290,300)"><rect x="-58" y="-6" width="116" height="40" fill="#5a5470" stroke="#2c2740" stroke-width="2"/>';
+ [[-48,-34],[-24,-52],[0,-42],[24,-52],[48,-34]].forEach(p=>{
+  g+='<rect x="'+(p[0]-9)+'" y="'+p[1]+'" width="18" height="'+(34-p[1]-8)+'" fill="#6b6588" stroke="#2c2740" stroke-width="2"/>'
+   +'<path d="M'+(p[0]-12)+','+p[1]+' L'+p[0]+','+(p[1]-20)+' L'+(p[0]+12)+','+p[1]+'Z" fill="#8a3b4d" stroke="#2c2740" stroke-width="2"/>'});
+ g+='<rect x="-9" y="10" width="18" height="24" fill="#241d3a"/></g>';
+ /* Город без имён */
+ for(let k=0;k<9;k++){
+  const x=432+k*13+rng()*4,h=16+rng()*30;
+  g+='<rect x="'+x.toFixed(0)+'" y="'+(500-h).toFixed(0)+'" width="11" height="'+h.toFixed(0)+'" fill="#4b4764" stroke="#2c2740" stroke-width="1.5"/>'}
+ g+='<path d="M430,505 Q480,470 548,505" fill="none" stroke="#c9c6e6" stroke-opacity=".35" stroke-width="10"/>';
+ /* дороги */
+ [[290,330,500,300],[500,300,690,318],[290,300,215,130],[290,330,170,460],[500,300,478,510],[500,300,600,100],[690,318,745,510]].forEach(r=>{
+  g+='<path d="M'+r[0]+','+r[1]+' Q'+((r[0]+r[2])/2+14)+','+((r[1]+r[3])/2-14)+' '+r[2]+','+r[3]+'" fill="none" stroke="#e8d9a0" stroke-width="3" stroke-dasharray="7 7" stroke-opacity=".75"/>'});
+ /* подписи областей */
+ const lab=(x,y,t)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="17" font-weight="700" fill="#fff" stroke="#1b1b2a" stroke-width="4" paint-order="stroke" style="letter-spacing:1px">'+t+'</text>';
+ g+=lab(290,262,'Академия Шести Стихий')+lab(170,60,'Перевал Громов')+lab(810,370,'Вулкан')+lab(850,560,'Море Забытых')+lab(150,568,'Лес Хранителя')+lab(560,36,'Серая пустошь')+lab(488,452,'Город без имён');
+ /* места на карте */
+ const nodes=[{k:'d',x:DNG_X,y:DNG_Y,em:'🕳️',nm:'Разлом Печати',col:'#e35252'}]
+  .concat(MINES.map(m=>({k:'m:'+m.id,x:m.x,y:m.y,em:m.em,nm:'Шахта '+m.id,col:'#e8b53a'})))
+  .concat(COMPS.map(c=>({k:'c:'+c.id,x:c.x,y:c.y,em:c.em,nm:c.loc,col:'#5ec8ff'})));
+ nodes.forEach(n=>{
+  const on=OW.sel==n.k,b=owBadge(n.k);
+  g+='<g style="cursor:pointer" onclick="owSel(\''+n.k+'\')">'
+   +'<circle cx="'+n.x+'" cy="'+n.y+'" r="'+(on?29:24)+'" fill="#10173a" stroke="'+n.col+'" stroke-width="'+(on?5:3)+'"'+(on?' filter="url(#owGlow)"':'')+'/>'
+   +'<text x="'+n.x+'" y="'+(n.y+9)+'" text-anchor="middle" font-size="26">'+n.em+'</text>'
+   +'<text x="'+n.x+'" y="'+(n.y+46)+'" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" stroke="#1b1b2a" stroke-width="3.5" paint-order="stroke">'+esc(n.nm)+'</text>'
+   +(b?'<g><circle cx="'+(n.x+20)+'" cy="'+(n.y-20)+'" r="'+(b.length>2?15:11)+'" fill="#d94b4b" stroke="#fff" stroke-width="2"/><text x="'+(n.x+20)+'" y="'+(n.y-15)+'" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">'+b+'</text></g>':'')
+   +'</g>'});
+ /* на узком экране карту можно прокручивать вбок, чтобы подписи оставались читаемыми */
+ return'<div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><svg viewBox="0 0 1000 620" style="width:100%;min-width:780px;height:auto;display:block;border-radius:12px;border:1px solid var(--bd)" role="img" aria-label="Карта открытого мира">'+g+'</svg></div>'}
+
+/* Панель под картой: что выбрано */
+function owPanel(){
+ const k=OW.sel;
+ if(!k)return'<div class="n"><small>Нажмите на место на карте: ⛏️ шахты (золотые), 🕳️ подземелье (красное), 🐾 места поимки компаньонов (голубые).</small></div>';
+ if(k=='d')return owPanelDng();
+ if(k[0]=='m')return owPanelMine(MINES.find(m=>m.id==k.slice(2)));
+ return owPanelCap(compOf(k.slice(2)))}
+
+function owPanelMine(m){
+ const s=mineState(m),l=mineLoot(m);
+ let h='<div class="n"><b>'+m.em+' '+esc(m.nm)+' · ранг '+m.id+'</b><br><small>'+esc(m.info)+'</small><br>Экспедиция: <b>'+m.h+' ч</b><br>Добыча: '+mineLootTxt(l)+'<br>';
+ if(s=='idle')h+='<button class="p" style="width:100%;margin-top:6px" onclick="owMineGo(\''+m.id+'\')">⛏️ Отправить отряд сборщиков</button>';
+ else if(s=='run')h+='<div style="margin-top:6px">⏳ Отряд в шахте. Вернётся через <b>'+owClock(mineLeft(m))+'</b></div>';
+ else h+='<button class="p" style="width:100%;margin-top:6px" onclick="owMineTake(\''+m.id+'\')">✔ Отряд вернулся — забрать добычу</button>';
+ return h+'</div>'}
+
+function owPanelDng(){
+ const P=tp(),n=dngToday();
+ let h='<div class="n"><b>🕳️ Разлом Печати</b><br><small>Трещина в Печати, из которой лезут стражи Бездны. Ранг подземелья выбирается случайно среди тех, на которые хватает силы вашего отряда ('+fm(P)+'). За победу — лутбоксы, они открываются в инвентаре. Не больше '+DNG_DAY+' пройденных подземелий в сутки.</small><br>Сегодня пройдено: <b>'+n+'/'+DNG_DAY+'</b>';
+ h+=DNG.map(d=>'<div class="u"'+(P>=d.req?'':' style="opacity:.55"')+'><b>Ранг '+d.id+'</b> · сила от '+fm(d.req)+' · лутбоксы: '+d.box.map(t=>BOX[t].nm).join(' + ')+(P>=d.req?'':' 🔒')+'</div>').join('');
+ const can=n<DNG_DAY&&P>=DNG[0].req;
+ h+='<button class="p" style="width:100%;margin-top:6px"'+(can?'':' disabled')+' onclick="start(\'dng\')">⚔️ Войти в подземелье</button>';
+ return h+'</div>'}
+
+function owPanelCap(c){
+ const o=OWs(),own=o.own[c.id],left=owCapLeft(),P=tp(),okP=P>=c.need;
+ let h='<div class="n"><b>'+c.em+' '+esc(c.nm)+'</b> · '+c.rn+' · '+EL[c.el][1]+' '+EL[c.el][0]+'<br><b>📍 '+esc(c.loc)+'</b><br><small>'+esc(c.info)+'</small><br><small>'+esc(c.ab)+'</small><br>';
+ h+='Мощь: '+fm(c.p0)+' → '+fm(c.p1)+' (до '+c.cap+' ур.)<br>';
+ if(own)h+='<b>🐾 Уже приручён(а)</b> · ур. '+own.lv+'/'+c.cap;
+ else{
+  h+='Нужна сила отряда: <b>'+fm(c.need)+'</b> '+(okP?'✔':'(сейчас '+fm(P)+')')+'<br>Шанс поймать: <b>'+Math.round(c.ch*100)+'%</b> за попытку · пойманных копий: <b>'+o.pen[c.id]+'</b><br>';
+  h+='<button class="p" style="width:100%;margin-top:6px"'+(left>0||!okP?' disabled':'')+' onclick="owCapture(\''+c.id+'\')">🪤 Попытка поимки'+(left>0?' · через '+owClock(left):'')+'</button>'}
+ return h+'</div>'}
+
+/* Вкладка «Компаньоны»: загон, приручённые, камни душ */
+function owPets(){
+ const o=OWs();
+ let h='<div class="n"><b>👻 Камни душ: '+fm(o.ss)+'</b> <small>падают из лутбоксов подземелий (ранги C и выше) и нужны для прокачки компаньонов</small></div>';
+ h+='<p><b>🪢 Загон</b> <small>пойманные, но ещё не приручённые. Приручение тратит копии: 1 копия — 25%, 2 — 50%, 3 — 75%, 4 — 100%. При неудаче потраченные копии исчезают.</small></p>';
+ const pen=COMPS.filter(c=>o.pen[c.id]>0&&!o.own[c.id]);
+ if(!pen.length)h+='<div class="n"><small>Загон пуст. Попытку поимки можно делать раз в 6 часов на карте.</small></div>';
+ pen.forEach(c=>{
+  const n=Math.min(4,o.pen[c.id]);
+  h+='<div class="u">'+c.em+' <b>'+esc(c.nm)+'</b> · '+c.rn+' · копий: <b>'+o.pen[c.id]+'</b><div class="row" style="grid-template-columns:repeat('+n+',1fr);margin:6px 0 0">'
+   +[1,2,3,4].filter(k=>k<=n).map(k=>'<button class="'+(k==4?'p':'')+'" onclick="owTame(\''+c.id+'\','+k+')">'+k+' шт. · '+k*25+'%</button>').join('')+'</div></div>'});
+ h+='<p><b>🐾 Приручённые</b></p>';
+ const own=COMPS.filter(c=>o.own[c.id]);
+ if(!own.length)h+='<div class="n"><small>Пока никого.</small></div>';
+ own.forEach(c=>{
+  const w=o.own[c.id],full=w.lv>=c.cap,cost=full?0:cpCost(c,w.lv);
+  h+='<div class="u"'+(o.act==c.id?' style="border-color:var(--ac)"':'')+'>'+c.em+' <b>'+esc(c.nm)+'</b> · '+c.rn+' · ур. <b>'+w.lv+'/'+c.cap+'</b> · мощь '+fm(cpPower(c,w.lv))+'<br><small>'+esc(c.ab)+'</small><div class="row" style="grid-template-columns:repeat(3,1fr);margin:6px 0 0">'
+   +'<button '+(full||o.ss<cost?'disabled ':'class="p" ')+'onclick="owLevel(\''+c.id+'\',1)">'+(full?'Максимум':'Ур+ · 👻 '+fm(cost))+'</button>'
+   +'<button '+(full||o.ss<cost?'disabled ':'')+'onclick="owLevel(\''+c.id+'\',10)">+10</button>'
+   +'<button class="'+(o.act==c.id?'on':'')+'" onclick="owSlot(\''+c.id+'\')">'+(o.act==c.id?'✔ В отряде':'В отряд')+'</button></div></div>'});
+ return h}
+
+/* Экран «Открытый мир» */
+function OWV(){
+ const o=OWs(),f=FGS();
+ const tab=(k,t)=>'<button class="'+(OW.tab==k?'on':'')+'" onclick="owTab(\''+k+'\')">'+t+'</button>';
+ let h='<p><b>🗺️ Открытый мир</b> <small>🔷 '+fm(f.sp)+' · 👻 '+fm(o.ss)+'</small></p><div class="f">'+tab('map','🗺️ Карта')+tab('pets','🐾 Компаньоны')+'<button onclick="go(\'inv\')">🎒 Лутбоксы</button></div>';
+ if(OW.tab=='pets')return h+owPets();
+ return h+owMap()+owPanel()}
+
 let q=0,bgA=0;setInterval(()=>{if(!PLAY)return;if(B&&B.run&&!B.end&&V=='bat'){acc+=.1*S.spd;let k=0;while(acc>=.5&&!B.end&&k++<20){acc-=.5;rnd()}if(B.end)render();else $('bf').innerHTML=bat()}
- if((S.bg||S.bgi)&&!(B&&B.run&&!B.end)){bgA+=.1*S.spd;if(bgA>=2){bgA=0;if(S.bg)bg();const bi=V!='bat'&&bgInf();if(V=='home'||(V=='inf'&&bi))render()}}wbTick();if(V=='wb'&&q%10==0)render();upd();if(++q%50==0)save()},100);
+ if((S.bg||S.bgi)&&!(B&&B.run&&!B.end)){bgA+=.1*S.spd;if(bgA>=2){bgA=0;if(S.bg)bg();const bi=V!='bat'&&bgInf();if(V=='home'||(V=='inf'&&bi))render()}}wbTick();if(V=='wb'&&q%10==0)render();if(V=='ow'&&q%10==0&&$('owc'))$('owc').innerHTML=OWBody();upd();if(++q%50==0)save()},100);
 Auth.init();
 </script></body></html>
